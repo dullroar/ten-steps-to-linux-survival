@@ -22,7 +22,7 @@ The skill has two real copies: `.agents/skills/prit/SKILL.md` (Codex) and `.clau
 | 2 | `scripts/prit-02-push.sh` | Pushes the branch if needed. Never forces. |
 | 3 | `scripts/prit-03-open-pr.sh` | Opens a PR, or shows the open one. Rejects a body over 4000 characters. |
 | 4 | `scripts/prit-04-merge.sh` | Squash-merges when checks pass. Never bypasses protection. |
-| 5 | `scripts/prit-05-cleanup.sh` | Deletes the merged branch (remote and local) and lists stale branches. |
+| 5 | `scripts/prit-05-cleanup.sh` | Deletes the merged branch (remote and local) and lists finished branches. On the default branch it runs in prune mode (see below). |
 
 ## Why REST
 
@@ -35,6 +35,15 @@ The scripts use only the REST API (`gh api`), never `gh pr ...`. Those commands 
 - A PR body is short. The diff, the history and the archived plan carry the detail.
 - Squash merge leaves the local branch "unmerged" for Git. Step 5 checks the PR on the host, then uses `git branch -D`.
 - In a linked work tree, step 5 deletes the remote branch and asks before it removes the work tree.
+
+## Prune mode (step 5 on the default branch)
+
+Run `scripts/prit-05-cleanup.sh` while the default branch is checked out. It pulls the default branch and lists finished branches. Add `--also <branch>` for each branch that you confirm. A branch is finished only when both are true:
+
+- No PR is open for it.
+- Each copy (remote and local) is the head commit of a merged PR, or is already inside the default branch.
+
+A copy with newer commits than its merged PR is kept. A branch that sits at the tip of the default branch has no proof of merge and is kept. A local branch that is checked out in another work tree is never deleted. Its remote copy can be. Work trees are never removed in this mode.
 
 ## Limits of PR text
 
@@ -54,7 +63,7 @@ The target is 1500 characters.
 
 The two install scripts live only in repo-template. They are not copied to other repositories.
 
-Run `scripts/prit-install-into.sh <path-of-repository>`. It copies the skill (both copies) and the scripts, and it never overwrites a different file.
+Run `scripts/prit-install-into.sh <path-of-repository>`. Add `--update` to replace an older copy of the skill files. It copies the skill (both copies) and the scripts, and it never overwrites a different file.
 
 ## Install for your user account
 

@@ -60,7 +60,8 @@ Run `scripts/prit-04-merge.sh`. It squash-merges when checks pass. If checks are
 Run `scripts/prit-05-cleanup.sh`.
 
 - In a linked work tree it deletes the remote branch and stops. Ask the user before you run `scripts/prit-05-cleanup.sh --remove-worktree`.
-- The script ends with a list of stale branch candidates. Show the list to the user. Delete a branch only after the user confirms it: `scripts/prit-05-cleanup.sh --also <branch>`.
+- The script ends with a list of finished branch candidates. A branch is on the list only if no PR is open and each copy is the head of a merged PR or is already in the default branch. Show the list to the user. Delete a branch only after the user confirms it: `scripts/prit-05-cleanup.sh --also <branch>`.
+- **Prune mode.** To remove obsolete branches without a PR to merge, check out the default branch and run the same script. It pulls the default branch and prints the list. With `--also <branch>` it deletes the branches that the user confirmed. A local branch that is checked out in another work tree is kept. Its remote copy goes.
 
 ## Finish
 
