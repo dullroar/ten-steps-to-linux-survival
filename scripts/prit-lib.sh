@@ -99,3 +99,34 @@ ci_state() {
     *) echo pass ;;
   esac
 }
+
+# Head commits of the merged PRs of a branch, one per line.
+merged_pr_head_shas() {
+  gh api "repos/{owner}/{repo}/pulls?head={owner}:$1&state=closed&per_page=100" \
+    --jq '.[] | select(.merged_at != null) | .head.sha'
+}
+
+# Path of the work tree where a branch is checked out, or nothing.
+branch_checkout_path() {
+  git worktree list --porcelain | awk -v b="refs/heads/$1" '/^worktree /{p=substr($0,10)} $0=="branch " b {print p}'
+}
+
+# Succeeds when a branch is finished and safe to delete: it is not the default branch, no PR is open
+# for it, and every copy of it (remote and local) is either the head commit of a merged PR or already
+# inside the default branch. A copy with newer commits than its merged PR is not finished.
+# A branch that sits exactly at the tip of the default branch has no proof of merge, so it is kept.
+branch_is_done() {
+  local b=$1 def=$2 shas ref tip found=0
+  [ "$b" != "$def" ] || return 1
+  [ -z "$(open_pr_number "$b")" ] || return 1
+  shas=$(merged_pr_head_shas "$b")
+  for ref in "refs/remotes/origin/$b" "refs/heads/$b"; do
+    git show-ref --verify --quiet "$ref" || continue
+    found=1
+    tip=$(git rev-parse "$ref")
+    if [ -n "$shas" ] && printf '%s\n' "$shas" | grep -qx "$tip"; then continue; fi
+    [ "$tip" != "$(git rev-parse "origin/$def")" ] || return 1
+    git merge-base --is-ancestor "$tip" "origin/$def" 2>/dev/null || return 1
+  done
+  [ "$found" -eq 1 ]
+}

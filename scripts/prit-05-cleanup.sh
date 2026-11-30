@@ -4,15 +4,20 @@
 # Run me when: step 4 of /prit merged the PR, or the user asks to remove obsolete branches.
 #
 # Usage: prit-05-cleanup.sh [--remove-worktree] [--also <branch>]...
-#   (no option)         delete the merged branch on the remote. In the main work tree, switch to the
-#                       default branch, pull it, and delete the local branch. In a linked work tree,
-#                       stop before removing the work tree and say how to finish.
+#   Two modes. The mode depends on the branch you are on.
+#   On a merged branch (after step 4): delete the merged branch on the remote. In the main work tree,
+#     switch to the default branch, pull it, and delete the local branch. In a linked work tree, stop
+#     before removing the work tree and say how to finish.
+#   On the default branch (prune mode): pull the default branch, delete the branches named by --also,
+#     and list the other finished branches. With no --also, it only lists.
 #   --remove-worktree   in a linked work tree, remove it (never forced), then delete the local branch.
 #                       Use this only after the user agrees.
-#   --also <branch>     also delete this stale branch, local and remote. Use this only for branches
+#   --also <branch>     also delete this finished branch, local and remote. Use this only for branches
 #                       that the user confirmed from the list this script prints.
-# A branch is deleted only if its PR is merged. A squash merge leaves the branch "unmerged" for Git,
-# so the script checks the PR on the host and then uses git branch -D.
+# A branch is deleted only if it is finished: no PR is open, and each copy is the head commit of a merged
+# PR, or is already inside the default branch. A copy with newer commits is kept. A squash merge leaves the
+# branch "unmerged" for Git, so the script checks the PR on the host and then uses git branch -D.
+# A local branch that is checked out in another work tree is never deleted (its remote copy can be).
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=prit-lib.sh
@@ -38,29 +43,46 @@ need_gh
 git fetch --quiet --prune origin || die "git fetch failed"
 def=$(default_branch)
 
-# Delete a branch (remote and local) when its PR is merged and no PR is open.
+# Delete a finished branch (remote and local). See branch_is_done in prit-lib.sh.
 delete_merged_branch() {
-  local b=$1 rootdir=$2
+  local b=$1 rootdir=$2 p
   [ "$b" != "$def" ] || die "refusing to delete the default branch '$def'"
-  [ -z "$(open_pr_number "$b")" ] || die "branch '$b' has an open PR. Not deleting."
-  [ -n "$(merged_pr_number "$b")" ] || die "branch '$b' has no merged PR. Not deleting."
+  branch_is_done "$b" "$def" || die "branch '$b' is not finished (open PR, no merged PR at its tip, or newer commits). Not deleting."
   if git show-ref --verify --quiet "refs/remotes/origin/$b"; then
     git push origin --delete "$b"
   fi
   if git show-ref --verify --quiet "refs/heads/$b"; then
-    git -C "$rootdir" branch -D "$b"
+    p=$(branch_checkout_path "$b")
+    if [ -n "$p" ]; then
+      echo "NOTE: local branch '$b' is checked out in $p. Not deleted."
+    else
+      git -C "$rootdir" branch -D "$b"
+    fi
   fi
 }
 
 branch=$(current_branch)
-[ "$branch" != "$def" ] || die "you are on the default branch '$def'. Run this from the merged branch."
-[ -n "$(merged_pr_number "$branch")" ] || die "branch '$branch' has no merged PR. Run prit-04-merge.sh first."
-[ -z "$(git status --porcelain)" ] || die "the tree is dirty. Resolve the files first."
+prune_only=0
+if [ "$branch" = "$def" ]; then
+  prune_only=1
+  [ "$remove_wt" -eq 0 ] || die "--remove-worktree only applies on a merged branch"
+  if [ -z "$(git status --porcelain)" ]; then
+    git pull --ff-only --quiet origin "$def" || die "cannot fast-forward '$def'"
+  else
+    echo "NOTE: the tree is dirty. '$def' is not updated."
+  fi
+  echo "prune mode: on the default branch '$def'."
+else
+  [ -n "$(merged_pr_number "$branch")" ] || die "branch '$branch' has no merged PR. Run prit-04-merge.sh first."
+  [ -z "$(git status --porcelain)" ] || die "the tree is dirty. Resolve the files first."
+fi
 
-if is_linked_worktree; then
+if [ "$prune_only" -eq 1 ]; then
+  :
+elif is_linked_worktree; then
   wt=$(git rev-parse --show-toplevel)
   primary=$(primary_worktree)
-  [ -z "$(open_pr_number "$branch")" ] || die "branch '$branch' has an open PR."
+  branch_is_done "$branch" "$def" || die "branch '$branch' is not finished (open PR, no merged PR at its tip, or newer commits). Not deleting."
   if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
     git push origin --delete "$branch"
   fi
@@ -93,23 +115,24 @@ for b in ${also[@]+"${also[@]}"}; do
   echo "cleanup: deleted $b"
 done
 
-# List other stale branches for the user to decide on. Nothing is deleted here.
-echo "-- stale branch candidates (ask the user; delete only with --also <branch>):"
+# List other finished branches for the user to decide on. Nothing is deleted here.
+echo "-- finished branch candidates (ask the user; delete only with --also <branch>):"
 found=0
-while read -r name track; do
-  [ "$name" = "$def" ] && continue
-  case "$track" in *gone*)
-    echo "   local $name (its remote branch is gone)"
-    found=1
-    ;;
-  esac
-done < <(git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads)
-while read -r name; do
-  b=${name#origin/}
-  [ "$b" = "$def" ] || [ "$b" = "HEAD" ] || [ "$name" = "origin" ] && continue
-  if [ -z "$(open_pr_number "$b")" ] && [ -n "$(merged_pr_number "$b")" ]; then
-    echo "   remote $b (its PR is merged)"
-    found=1
-  fi
-done < <(git for-each-ref --format='%(refname:short)' refs/remotes/origin)
+names=$({
+  git for-each-ref --format='%(refname:short)' refs/heads
+  git for-each-ref --format='%(refname:short)' refs/remotes/origin | sed 's#^origin/##'
+} | sort -u)
+while read -r b; do
+  [ -n "$b" ] || continue
+  case "$b" in HEAD | origin) continue ;; esac
+  [ "$b" != "$def" ] || continue
+  [ "$b" != "$(git symbolic-ref --quiet --short HEAD || true)" ] || continue
+  branch_is_done "$b" "$def" || continue
+  where=""
+  git show-ref --verify --quiet "refs/remotes/origin/$b" && where="remote"
+  if git show-ref --verify --quiet "refs/heads/$b"; then where="${where:+$where, }local"; fi
+  p=$(branch_checkout_path "$b")
+  echo "   $b ($where)${p:+ - local copy is checked out in $p}"
+  found=1
+done <<<"$names"
 [ "$found" -eq 1 ] || echo "   none"
