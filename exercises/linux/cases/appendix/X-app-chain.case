@@ -1,0 +1,36 @@
+# Appendices: chain commands with && in a scratch directory (not /tmp/foo).
+@inventory Appendices-b03 Appendices-b04
+@note Variation - when the first command fails, && stops the chain and nothing after it runs.
+@script
+mkdir -p scratch/foo/d && cd scratch/foo && touch a b c d/e
+pwd | sed 's|.*/scratch|scratch|'
+ls
+echo "--- long way"
+cd ..
+rm -r foo
+mkdir -p foo
+cd foo
+mkdir -p d
+touch a b c d/e
+ls
+echo "--- variation"
+cd ..
+cd nodir && touch should-not-exist || echo "chain stopped"
+ls foo
+@stdout
+scratch/foo
+a
+b
+c
+d
+--- long way
+a
+b
+c
+d
+--- variation
+chain stopped
+a
+b
+c
+d

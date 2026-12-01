@@ -476,6 +476,9 @@ Step04.md:./FileCheckers/pdfpwdchecker: if [ $rc != 0 -a "$pdfinfo" = "C...
 What makes this simple? Finding `[` with the first `grep` and then simply piping it to a second
 `grep` and inverting the match logic (`-v`) on `]`.
 
+**Try it:** run `python3 exercises/linux/verify.py appendix` to replay this chain on two small
+Markdown files. Add `| wc -l` to the chain to count the lines it finds.
+
 ### Chain Gangs{.unnumbered}
 
 Remembering that `&&` only executes the next command if the prior one is successful, we can do
@@ -502,6 +505,9 @@ That is roughly equivalent to:
 ~ $ ls
 a  b  c  d
 ```
+
+**Try it:** do both versions in a scratch directory (not `/tmp/foo`). Then run `cd nodir && touch x`
+and use `ls` to check that `&&` stopped the chain.
 
 ### Simple Scripts{.unnumbered}
 
@@ -549,3 +555,7 @@ directly from source. In this case, though, `freerdp` in the Mint repositories i
 enough behind the new RDP protocol version 8 support that I want to use the latest and greatest
 `freerdp` from GitHub for performance reasons. But now it's up to me to track and update the
 software (if I care).
+
+**Try it:** do not run this script as it is. It needs `sudo`, the network and a long build. The
+exercise `X-app-script` uses local stub commands in the same shape (`cd`, a `\` continuation,
+`which`, a version check). Change its package list and run it again.

@@ -1,0 +1,29 @@
+# Appendices: a simple script that runs commands in order, with \ line continuation.
+@inventory Appendices-b05
+@note The book script installs packages with sudo. The exercise keeps its shape (cd, a long command split with a backslash, which, a version) but uses local stubs. Variation - change the package list and run again.
+@script
+mkdir -p bin work
+printf '%s\n' '#!/bin/bash' 'echo "installing: $*"' > bin/fakeinstall
+printf '%s\n' '#!/bin/bash' 'echo "fakertd 1.0"' > bin/fakertd
+chmod u+x bin/fakeinstall bin/fakertd
+printf '%s\n' '#!/bin/bash' \
+  'cd work' \
+  './bin/fakeinstall -y git' \
+  './bin/fakeinstall -y build-essential cmake \' \
+  '  libssl-dev libx11-dev \' \
+  '  libxml2' \
+  'which ./bin/fakertd' \
+  './bin/fakertd --version' > installtest
+chmod u+x installtest
+sed -i 's|\./bin/|../bin/|g; s|which \.\./bin/fakertd|ls ../bin/fakertd|' installtest
+./installtest
+echo "--- variation"
+sed -i 's|libxml2|libxml2 doxygen|' installtest
+./installtest | grep -c doxygen
+@stdout
+installing: -y git
+installing: -y build-essential cmake libssl-dev libx11-dev libxml2
+../bin/fakertd
+fakertd 1.0
+--- variation
+1
