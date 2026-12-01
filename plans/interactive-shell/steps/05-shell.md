@@ -1,6 +1,6 @@
 ---
 id: 05-shell
-status: pending
+status: done
 depends_on: [03-verifier]
 touches:
   - Step01.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 exercises/linux/verify.py shell
 requirements: [R1, R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-01T21:42:12Z"
+evidence: gate passed 2026-12-01 (driver-verified)
 ---
 
 # Try shell built-ins and environment changes
