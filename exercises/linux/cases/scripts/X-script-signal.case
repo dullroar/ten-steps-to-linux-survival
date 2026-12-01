@@ -1,0 +1,16 @@
+# Step10: SIGKILL ends a child process. The three spellings are the same signal.
+@inventory Step10-b17 Step10-b18 Step10-b19
+@note The book uses a made-up PID (14302). The case starts its own sleep, so the reader kills a process that is theirs. wait shows 137, which is 128 + 9. Variation - kill -l 9 prints the name of signal 9.
+@script
+for form in "-s 9" "-9" "-s SIGKILL"; do
+  sleep 60 &
+  pid=$!
+  kill $form "$pid"
+  wait "$pid" 2>/dev/null || echo "kill $form: status $?"
+done
+kill -l 9
+@stdout
+kill -s 9: status 137
+kill -9: status 137
+kill -s SIGKILL: status 137
+KILL
