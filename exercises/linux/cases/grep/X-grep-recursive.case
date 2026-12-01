@@ -1,0 +1,50 @@
+@inventory Step04-b12 Step04-b13 Step04-b14
+@fixture practice
+@note Recursive grep, find with -exec grep, and the newer-only log. The book used > for the log, which empties the result; the exercise uses the first run plus >>.
+@script
+mkdir -p FileCheckers
+echo '# pdfinfo, too. If pdfinfo thinks it is junk' > FileCheckers/otschecker
+echo 'pdfinfo=`pdfinfo "$1"`' > FileCheckers/pdfchecker
+echo 'nothing to see' > FileCheckers/README.md
+echo "--R"
+grep -R -i pdfinfo * | sort
+echo "--dot"
+grep -R -i pdfinfo FileCheckers | sort | head -1
+echo "--l"
+grep -R -i -l pdfinfo FileCheckers | sort
+echo "--find"
+find FileCheckers -type f -exec grep -H -i pdfinfo \{\} \; | sort
+diff <(find FileCheckers -type f -exec grep -H -i pdfinfo \{\} \; | sort) <(grep -R -i pdfinfo FileCheckers | sort)
+echo "--log"
+find . ! -name pdfinfo.log -type f -exec grep -H -i pdfinfo \{\} \; > pdfinfo.log
+wc -l < pdfinfo.log
+sleep 1
+echo 'one more pdfinfo line' > FileCheckers/newchecker
+find . ! -name pdfinfo.log -newer pdfinfo.log -type f -exec grep -H \
+    -i pdfinfo \{\} \; >> pdfinfo.log
+wc -l < pdfinfo.log
+tail -1 pdfinfo.log
+echo "--bad"
+sleep 1
+echo 'another pdfinfo line' > FileCheckers/laterchecker
+find . ! -name pdfinfo.log -newer pdfinfo.log -type f -exec grep -H \
+    -i pdfinfo \{\} \; > pdfinfo.log
+wc -l < pdfinfo.log
+@stdout
+--R
+FileCheckers/otschecker:# pdfinfo, too. If pdfinfo thinks it is junk
+FileCheckers/pdfchecker:pdfinfo=`pdfinfo "$1"`
+--dot
+FileCheckers/otschecker:# pdfinfo, too. If pdfinfo thinks it is junk
+--l
+FileCheckers/otschecker
+FileCheckers/pdfchecker
+--find
+FileCheckers/otschecker:# pdfinfo, too. If pdfinfo thinks it is junk
+FileCheckers/pdfchecker:pdfinfo=`pdfinfo "$1"`
+--log
+2
+3
+./FileCheckers/newchecker:one more pdfinfo line
+--bad
+0

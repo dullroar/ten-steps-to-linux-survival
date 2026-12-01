@@ -1,0 +1,20 @@
+@inventory Step04-b15
+@fixture practice
+@note awk reads a local passwd-style file, not /etc/passwd. Totals come from the Invoices files - trucks 1500, combines 4400, tractors 3300.
+@script
+cat Invoices/* | sort > invoices
+printf 'root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n' > passwd.txt
+awk -F":" '{ print "username: " $1 "\t\tuid:" $3 }' passwd.txt
+echo "--total"
+awk '{ total += $3 } END { print total }' invoices
+awk '$1 == "Truck" { total += $3 } END { print total }' invoices
+awk '$1 == "Combine" { total += $3 } END { print total }' invoices
+awk '$1 == "Tractor" { total += $3 } END { print total }' invoices
+@stdout
+username: root		uid:0
+username: daemon		uid:1
+--total
+9200
+1500
+4400
+3300
