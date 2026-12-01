@@ -41,6 +41,10 @@ Decision needed from the owner: allow `make`, `pandoc`, `xelatex` and `makeindex
 
 `pandoc --version` was denied again in "don't ask" mode. The step needs `make`, `pandoc`, `xelatex` and `makeindex`, and the new check must run them. The pandoc MCP tool cannot replace the Makefile, the PDF build or Beamer. I did not work around the denial. Allow these tools, then restart.
 
+### 2026-12-01 - blocked again (third attempt)
+
+`pandoc --version` was denied again in "don't ask" mode. No work done. Allow `make`, `pandoc`, `xelatex` and `makeindex`, then restart.
+
 Remaining work: everything in the step description.
 - Fix the PDF recipe: `indexstyle.ist` does not exist in the repository.
 - Write `exercises/linux/check_book.py`.
