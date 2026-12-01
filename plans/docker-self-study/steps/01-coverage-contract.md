@@ -1,6 +1,6 @@
 ---
 id: 01-coverage-contract
-status: pending
+status: done
 depends_on: []
 touches:
   - exercises/linux/coverage/check.py
@@ -11,7 +11,7 @@ gate: python3 exercises/linux/coverage/test_check.py && python3 exercises/linux/
 requirements: [R1, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Gate `python3 exercises/linux/coverage/test_check.py && python3 exercises/linux/check_inventory.py` run from the worktree root on 2026-12-01: 44 tests OK (each protected failure case plus a good case, mutation-checked); inventory ok: 283 entries. Contract in exercises/linux/coverage/README.md; 7 groups, 14 catalog columns, 14 kinds, 10 report columns. check_context.py ok."
 ---
 
 # Define how a printed example earns a passing result
