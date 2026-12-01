@@ -52,7 +52,7 @@ $(BUILD)/markdown/$(BOOKNAME).md: $(CHAPTERS)
 	mkdir -p $(BUILD)/markdown
 	mkdir -p $(BUILD)/markdown/images
 	cp images/* $(BUILD)/markdown/images/.
-	pandoc $(TOC) $(SYNTAX) --standalone --to=gfm -o $@ $^
+	pandoc $(TOC) $(SYNTAX) --standalone --to=gfm-footnotes -o $@ $^
 	cp $(BUILD)/markdown/$(BOOKNAME).md README.md
 
 $(BUILD)/pdf/$(BOOKNAME).pdf: $(CHAPTERS)

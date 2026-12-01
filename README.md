@@ -342,8 +342,8 @@ book](https://github.com/dullroar/ten-steps-to-linux-survival/releases).
 ## Caveat Administrator
 
 Even so, anything like this is incomplete. Anyone truly knowledgable of
-Linux will splutter their coffee into their neckbeard[^1] at least once
-a chapter because I don’t mention a parameter on a command or an entire
+Linux will splutter their coffee into their neckbeard[1] at least once a
+chapter because I don’t mention a parameter on a command or an entire
 subject at all! And that’s right - because this “survival guide” is
 already long enough.
 
@@ -3185,7 +3185,7 @@ it apart:
 How does this all work? Remembering the three steps at the beginning:
 
 1.  **Starting at location `//myserver/myshare/logs/000[4-9]`** - in
-    this case a CIFS/SMB share running under Cygwin[^2] (this won’t work
+    this case a CIFS/SMB share running under Cygwin[2] (this won’t work
     on Linux). Note the regular expression (which we will cover later),
     in this case saying to look only in directories `0004` through
     `0009`.
@@ -7547,7 +7547,7 @@ systems restrict the use of `ping`!
   to a specific location.
 
 - [**`pacman`**](https://www.archlinux.org/pacman/pacman.8.html) -
-  package manager for Arch Linux. [^3]
+  package manager for Arch Linux. [3]
 
 - [**`passwd`**](http://linux.die.net/man/1/passwd) - change password.
 
@@ -7759,10 +7759,9 @@ Logan and Hannah; and alpha wolf to Merv. He has been “in computers”
 since 1980. His hobbies include reading, running, hiking, climbing and
 apparently writing books.
 
-[^1]: Stereotype intentional.
+[1] Stereotype intentional.
 
-[^2]: In fact, `find` is one of the main reasons I use Cygwin on
-    Windows.
+[2] In fact, `find` is one of the main reasons I use Cygwin on Windows.
 
-[^3]: Not to be confused with the game.
-    <http://linux.die.net/man/1/pacman>
+[3] Not to be confused with the game.
+<http://linux.die.net/man/1/pacman>
