@@ -1,0 +1,10 @@
+@inventory Step01-b13
+@fixture practice
+@note Start a fresh interactive Bash. Set HISTIGNORE, type two commands and read the history. The command that matches the pattern is not in it.
+@script
+printf '%s\n' 'export HISTIGNORE="*smbclient*"' 'echo visible-command' 'echo smbclient-secret' 'history' | bash --norc --noprofile -i > out.txt 2> /dev/null
+echo "in history: $(grep -c '[0-9]  echo visible-command' out.txt)"
+echo "hidden: $(grep -c '[0-9]  echo smbclient' out.txt || true)"
+@stdout
+in history: 1
+hidden: 0
