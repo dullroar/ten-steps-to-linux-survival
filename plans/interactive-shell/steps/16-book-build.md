@@ -1,6 +1,6 @@
 ---
 id: 16-book-build
-status: pending
+status: done
 depends_on: [04-intro, 05-shell, 06-files, 07-find, 08-grep, 09-pipes, 10-vi, 11-network, 12-process, 13-help, 14-scripts, 15-appendix]
 touches:
   - Makefile
@@ -16,9 +16,9 @@ touches:
 lane: none
 gate: python3 exercises/linux/check_book.py
 requirements: [R1, R4]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-01T22:02:36Z"
+evidence: gate passed 2026-12-01 (driver-verified)
 ---
 
 # Regenerate and inspect the reader editions
