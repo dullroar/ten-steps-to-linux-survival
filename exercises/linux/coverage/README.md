@@ -97,7 +97,7 @@ The `anchor` is a literal part of the source line, at least one visible word, sp
 For each chapter, the checker finds, independently of any case:
 
 - every fenced block (`fence`);
-- every prompted command line inside a fence (`cmd`): prompts `$ `, `% `, a decorated prompt such as `~ $ ` or `user@host:~$ `, a root prompt `# ` followed by a known command word, and the Windows prompts `C:\>` and `PS>`. A mixed command and output block gets one `cmd` candidate for each command line. Output lines belong to the command above them;
+- every prompted command line inside a fence (`cmd`): prompts `$ `, `% `, a decorated prompt such as `~ $ ` or `user@host:~$ `, a root prompt `# ` followed by a known command word, and the Windows prompts `C:\>` and `PS>`. A decorated prompt word never ends with `:`, so grep-style output such as `./dir/file:# text` or `file:12:# text` is output, not a command. A mixed command and output block gets one `cmd` candidate for each command line. Output lines belong to the command above them;
 - every inline `Try it`, `Check` and `Variation` marker outside a fence;
 - every image reference.
 

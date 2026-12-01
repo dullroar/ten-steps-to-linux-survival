@@ -333,6 +333,38 @@ class AuditTests(Base):
         errs = w.audit()
         self.assertEqual([e for e in errs if "legacy entry" not in e], [])
 
+    def test_grep_output_is_not_a_decorated_prompt(self):
+        text = ("# Demo\n\n```\n$ grep -R pdfinfo .\n"
+                "./FileCheckers/ots:# pdfinfo, too.\n"
+                "./FileCheckers/pdf:        # pdfinfo again\n"
+                "./a.txt:12:# pdfinfo line\n"
+                "me@host:~$ pwd\n"
+                "me@host:/tmp# ls\n"
+                "~ $ ls\n"
+                "/tmp # ls\n```\n")
+        tags = [(c["tag"], c["line"]) for c in check.enumerate_candidates(text)]
+        cmds = [l for t, l in tags if t == "cmd"]
+        self.assertEqual(cmds, [4, 8, 9, 10, 11])
+        w = World(self, text)
+        w.rows = [row(id="C-Demo-001", base_loc="Demo.md:3#fence", cur_loc="Demo.md:3#fence",
+                      anchor="grep -R", kind="exercise", action="grep -R pdfinfo .", legacy="Demo-b01")]
+        w.rows[0]["cur_loc"] = w.rows[0]["base_loc"] = "Demo.md:3#fence"
+        for i, ln in enumerate((4, 8, 9, 10, 11), 2):
+            lines = text.split("\n")
+            w.rows.append(row(id="C-Demo-%03d" % i, base_loc="Demo.md:%d#cmd" % ln,
+                              cur_loc="Demo.md:%d#cmd" % ln,
+                              anchor=check.norm(lines[ln - 1])[:12], action=lines[ln - 1]))
+        w.rows.append(row(id="C-Demo-020", base_loc="Demo.md:5-7#prose", cur_loc="Demo.md:5-7#prose",
+                          anchor="FileCheckers/ots", kind="output", reason="grep output lines"))
+        errs = [e for e in w.audit() if "legacy entry" not in e]
+        self.assertEqual(errs, [])
+        # a real decorated-prompt command is still required, and still protected
+        w.drop(cur_loc="Demo.md:9#cmd")
+        self.assertFails(w.audit(), "missing row for cmd at Demo.md:9")
+        w.rows.append(row(id="C-Demo-021", base_loc="Demo.md:9#cmd", cur_loc="Demo.md:9#cmd",
+                          anchor="me@host", kind="output", reason="Looks like output"))
+        self.assertFails(w.audit(), "excludes the command at line 9")
+
     def test_output_only_row(self):
         w = World(self)
         out = w.find(kind="output")
