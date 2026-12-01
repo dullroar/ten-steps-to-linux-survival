@@ -1,0 +1,48 @@
+# Step06: the ^ and $ anchors and the capture group. Start from the text the g and i flags produced.
+@inventory Step06-b18 Step06-b19 Step06-b20 Step06-b21 Step06-b22 Step06-b23 Step06-b24
+@note Variation: run the capture-group command a second time. A line that ends in a comma still does not end in a period, so it gains a second comma. Run it only once.
+@script
+printf '%s\n' 'that is a new line' 'that is a word' 'and so is that' 'that and thus' 'that and that and that' > practice.txt
+vim -u NONE -N -es practice.txt
+echo "-- ^t becomes T"
+cat a1.txt
+echo "-- that\$ becomes that."
+cat a2.txt
+echo "-- capture group adds a comma"
+cat a3.txt
+echo "-- the same command again"
+cat practice.txt
+@keys
+1,$s/^t/T/
+w! a1.txt
+1,$s/that$/that./
+w! a2.txt
+1,$s/\([^.]$\)/\1,/
+w! a3.txt
+1,$s/\([^.]$\)/\1,/
+wq
+@stdout
+-- ^t becomes T
+That is a new line
+That is a word
+and so is that
+That and thus
+That and that and that
+-- that$ becomes that.
+That is a new line
+That is a word
+and so is that.
+That and thus
+That and that and that.
+-- capture group adds a comma
+That is a new line,
+That is a word,
+and so is that.
+That and thus,
+That and that and that.
+-- the same command again
+That is a new line,,
+That is a word,,
+and so is that.
+That and thus,,
+That and that and that.

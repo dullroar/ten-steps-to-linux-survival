@@ -1,0 +1,37 @@
+# Step06: the range 0,$ that the book printed, next to the fixed ranges.
+@inventory Step06-b11
+@note Before: the book showed ":0,$s/this/that/". Vim accepts line 0 here and treats it as line 1, but strict vi implementations reject it, so the text was not portable. After: the book shows ":1,$s/this/that/". Variation: ":%s" means the same as "1,$s".
+@script
+printf '%s\n' 'This is a new line' 'and so is this' > zero.txt
+cp zero.txt one.txt
+cp zero.txt pct.txt
+echo "-- 0,\$ range"
+vim -u NONE -N -es zero.txt <<'EOF' 2>&1
+0,$s/this/that/
+wq
+EOF
+echo "exit $?"
+cat zero.txt
+echo "-- 1,\$ range"
+vim -u NONE -N -es one.txt <<'EOF'
+1,$s/this/that/
+wq
+EOF
+cat one.txt
+echo "-- % range"
+vim -u NONE -N -es pct.txt <<'EOF'
+%s/this/that/
+wq
+EOF
+cat pct.txt
+@stdout
+-- 0,$ range
+exit 0
+This is a new line
+and so is that
+-- 1,$ range
+This is a new line
+and so is that
+-- % range
+This is a new line
+and so is that

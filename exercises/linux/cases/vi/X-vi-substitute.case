@@ -1,0 +1,49 @@
+# Step06: :s with a range, the i flag and the g flag. Each "w!" saves a copy so the shell can show the buffer after each step.
+@inventory Step06-b10 Step06-b11 Step06-b12 Step06-b13 Step06-b14 Step06-b15 Step06-b16 Step06-b17
+@note Defect - the book shows ":0,$s/this/that/". Line 0 is not a line in vim, so the range is wrong. The fix is ":1,$s/this/that/" (or ":%s/this/that/"). See defects.md.
+@script
+printf '%s\n' 'This is a new line' 'This is a word' 'and so is this' 'This and thus' 'This and this and this' > practice.txt
+vim -u NONE -N -es practice.txt
+echo "-- :s/this/that/ on every line (case sensitive, first match)"
+cat s1.txt
+echo "-- add the i flag"
+cat s2.txt
+echo "-- add the g flag"
+cat s3.txt
+echo "-- the saved file"
+cat practice.txt
+@keys
+1,$s/this/that/
+w! s1.txt
+undo
+1,$s/this/that/i
+w! s2.txt
+undo
+1,$s/this/that/gi
+w! s3.txt
+wq
+@stdout
+-- :s/this/that/ on every line (case sensitive, first match)
+This is a new line
+This is a word
+and so is that
+This and thus
+This and that and this
+-- add the i flag
+that is a new line
+that is a word
+and so is that
+that and thus
+that and this and this
+-- add the g flag
+that is a new line
+that is a word
+and so is that
+that and thus
+that and that and that
+-- the saved file
+that is a new line
+that is a word
+and so is that
+that and thus
+that and that and that
