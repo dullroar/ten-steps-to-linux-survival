@@ -1,0 +1,16 @@
+# Step10: the current directory is not on PATH, so foo needs ./ or a full path.
+@inventory Step10-b10 Step10-b11 Step10-b12
+@note PATH is set to system directories only. Variation - the full path from pwd works like ./foo.
+@script
+export PATH=/usr/bin:/bin
+printf '#!/bin/bash\necho foo ran\n' > foo
+chmod +x foo
+ls -l foo | cut -c1-10
+foo 2>/dev/null || echo "foo alone: status $?"
+./foo
+"$PWD/foo"
+@stdout
+-rwxr-xr-x
+foo alone: status 127
+foo ran
+foo ran

@@ -1,0 +1,20 @@
+# Step10: $? holds the exit status of the last command.
+@inventory Step10-b20 Step10-b25
+@note ls of a missing file is the intended failure. Variation - true gives 0 and false gives 1.
+@script
+touch foo
+ls foo
+echo $?
+ls bar 2>/dev/null
+echo $?
+true
+echo $?
+false
+echo $?
+@no-errexit
+@stdout
+foo
+0
+2
+0
+1

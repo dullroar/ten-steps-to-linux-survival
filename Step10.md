@@ -45,6 +45,16 @@ brlapi.key              kbd                   rc6.d
 ...and so on...
 ```
 
+**Try it:** Your list will differ from this one. Look for names that every system has:
+
+```bash
+$ ls /etc | grep -x group
+$ ls /etc | grep -x hosts
+```
+
+Check: each command prints the name it looked for. Variation: `ls -d /etc/h*` shows only the names
+that start with `h`.
+
 Depending on what you are trying to configure, you may need to be in one or many files in `/etc`.
 This is a ***very short*** list of files and directories you may need to examine there:
 
@@ -298,6 +308,16 @@ Luckily we have the [`which`](http://linux.die.net/man/1/which) command for just
 /usr/bin/curl
 ```
 
+**Try it:** Ask `which` for a command every system has, then for one that does not exist:
+
+```bash
+$ which sh
+$ which no-such-command-here; echo $?
+```
+
+Check: the first prints an absolute path that ends in `/sh`. The second prints nothing and the
+exit code is non-zero. Variation: `which -a ls` lists every `ls` on your `PATH`.
+
 How can you tell if you have multiple versions of something installed? One way is with the
 [`locate`](http://linux.die.net/man/1/locate) command:
 \drfnd{locate}{locate files}
@@ -329,6 +349,18 @@ How can you tell if you have multiple versions of something installed? One way i
 /usr/lib/x86_64-linux-gnu/sasl2/libdigestmd5.so
 ...and so on...
 ```
+
+**Try it:** `locate` may be missing, and its database is old. `find -name` reads the disk now, so
+make a file and find it:
+
+```bash
+$ mkdir lib
+$ touch lib/md5demo.txt lib/other.txt
+$ find . -name 'md5*'
+```
+
+Check: only `./lib/md5demo.txt` prints. Variation: if `locate` is installed, try `locate md5demo`.
+It finds nothing until the database updates.
 
 The `locate` command, if installed, is basically a database of all of the file names on the system
 (collected periodically - not in real time). You are simply searching the database for a pattern.
@@ -373,6 +405,19 @@ Or you can prepend the `./` relative path to it, to indicate "the `foo` in the c
 ~ $ ./foo
 ```
 
+**Try it:** Make your own `foo` and run it the three ways:
+
+```bash
+$ printf '#!/bin/bash\necho foo ran\n' > foo
+$ chmod +x foo
+$ foo
+$ ./foo
+$ "$PWD/foo"
+```
+
+Check: plain `foo` fails with `command not found` (exit code 127). The other two print `foo ran`.
+Variation: run `echo $PATH` and look for `.` in it. It should not be there.
+
 ## Over and Over and Over{.unnumbered}
 
 The function of scheduled tasks in Windows is performed by [`cron`](http://linux.die.net/man/8/cron)
@@ -412,6 +457,17 @@ fine example of the syntax of the `crontab` file:
 #
 # m h  dom mon dow   command
 ```
+
+**Try it:** Read the fields of a crontab line without touching your own `crontab`. Save a sample
+file and split it:
+
+```bash
+$ printf '# m h  dom mon dow   command\n0 5 * * 1 tar -zcf /var/backups/home.tgz /home/\n' > sample.cron
+$ grep -v '^#' sample.cron | awk '{print "minute=" $1, "hour=" $2, "dom=" $3, "mon=" $4, "dow=" $5}'
+```
+
+Check: `minute=0 hour=5 dom=* mon=* dow=1`, which is 5 a.m. every Monday. Variation: change the
+line to `30 22 * * *` followed by a command, and read the fields again.
 
 If you have `sudo` privileges you can edit the `crontab` file for another user with:
 
@@ -471,8 +527,8 @@ immediately with:
 kill -s 9 14302
 ```
 
-The `-s 9` is for signal #9, which is the `SIGKILL` signal (it is the tenth signal in the signal
-list, which is 0-relative, hence #9).
+The `-s 9` is for signal #9, which is the `SIGKILL` signal (it is the ninth signal in the signal
+list, which is 1-relative, hence #9).
 
 You can also use the following "shorthand" for `SIGKILL`:
 
@@ -487,6 +543,24 @@ Or if you want to get all verbose:
 ```bash
 kill -s SIGKILL 14302
 ```
+
+**Try it:** The number `14302` is only an example. Start a harmless `sleep` of your own and kill it
+with each form in turn:
+
+```bash
+$ sleep 60 &
+$ kill -s 9 $!
+$ wait $!; echo $?
+$ sleep 60 &
+$ kill -9 $!
+$ wait $!; echo $?
+$ sleep 60 &
+$ kill -s SIGKILL $!
+$ wait $!; echo $?
+```
+
+Check: each `wait` prints `137`, which is 128 plus the signal number 9. Your shell may also print
+`Killed`. Variation: `kill -l 9` prints the name of signal 9.
 
 **Note:** `SIGKILL` should be used as a last resort, because a program is not allowed to catch it
 or be notified of it and hence can perform no closing logic or cleanup and that may lead to data
@@ -514,6 +588,17 @@ ls: cannot access bar: No such file or directory
 ~ $ echo $?
 2
 ```
+
+**Try it:** Run `ls` on a file that exists and on one that does not, and read `$?` after each:
+
+```bash
+$ touch foo
+$ ls foo; echo $?
+$ ls bar; echo $?
+```
+
+Check: `0` after the first, `2` after the second, with the error message above the `2`. Variation:
+run `ls bar 2>/dev/null; echo $?` and see that the message goes away but the code stays.
 
 **Note:** In many cases the exit codes come from the ANSI Standard C library's [`errno.h`
 file](http://mazack.org/unix/errno.php). All of this is much handier when handling errors in
@@ -595,6 +680,21 @@ to "do nothing, unsuccessfully!"
 ~ $ echo $?
 1
 ```
+
+**Try it:** Make `foo` and run the four chains from this section. Send the error text of `ls bar`
+to `/dev/null` so the exit codes stand out:
+
+```bash
+$ touch foo
+$ ls foo && ls bar 2>/dev/null; echo $?
+$ ls foo || ls bar 2>/dev/null; echo $?
+$ ls bar 2>/dev/null && ls foo; echo $?
+$ ls bar 2>/dev/null || ls foo; echo $?
+```
+
+Check: the codes are `2`, `0`, `2` and `0`. The word `foo` prints in the first, second and fourth
+chains, but not the third. Variation: swap `foo` and `bar` and predict the codes before you run
+them. Then run `true; echo $?` and `false; echo $?`.
 
 ## The End{.unnumbered}
 
