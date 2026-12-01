@@ -1,6 +1,6 @@
 ---
 id: 04-audit-search
-status: pending
+status: done
 depends_on: [01-coverage-contract]
 touches:
   - exercises/linux/coverage/catalog/search.tsv
@@ -9,7 +9,7 @@ gate: python3 exercises/linux/coverage/check.py audit search
 requirements: [R1, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-01 gate python3 exercises/linux/coverage/check.py audit search: audit ok: search, 189 rows (exercise 145, variation 20, check 12, error 7, script 2, keys 1, output 2). IDs C-Step04-053 to -055 are a gap (removed, never reused). Difficult row C-Step04-014: echo cart | grep -c ca*t, kind error, status 1, stdout 0 (a no-match count exits 1). Execution evidence belongs to the lab steps."
 ---
 
 # Inventory the reader actions in Step03.md, Step04.md, Step05.md
@@ -20,4 +20,4 @@ Write one catalog shard. For each runnable action record the printed sequence, r
 
 ## Resume notes
 
-Record the last verified result and the next action here if interrupted.
+Step complete. The audit gate passes. Lab step 13 fills bindings and fixtures.
