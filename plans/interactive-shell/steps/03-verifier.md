@@ -1,6 +1,6 @@
 ---
 id: 03-verifier
-status: pending
+status: done
 depends_on: [02-workspace]
 touches:
   - exercises/linux/verify.py
@@ -9,9 +9,9 @@ touches:
 lane: none
 gate: python3 exercises/linux/test_verify.py
 requirements: [R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-01T21:40:40Z"
+evidence: gate passed 2026-12-01 (driver-verified)
 ---
 
 # Check commands and results in an isolated shell
