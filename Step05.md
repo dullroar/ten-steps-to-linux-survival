@@ -55,6 +55,10 @@ writing to stdout." and hit `Enter` and that line was echoed to *stdout* as well
 `Ctrl-D`, which ended the process.
 \drstd{stdout}
 
+**Try it:** Start from your practice directory. Run `cat <<< "This shows reading from stdin"`. The
+text comes back, because `cat` read it from *stdin*. Now run `printf '%s\n' 'first line' 'second line' | cat`
+and see both lines. Change the words and run it again.
+
 ## All Magic is Redirection{.unnumbered}
 
 One way to string things together in "the UNIX way" is with file redirection. This is a concept
@@ -78,6 +82,9 @@ Hello, world
 In this case the `> hw` tells `bash` to take the output that `echo` sends to *stdout* and send it
 to the file `hw` instead.
 \drstd{stdout}
+
+**Try it:** Run `echo Hello, world > hw` and then `cat hw`. Run `echo Hello again > hw` and `cat hw`
+again. The second text replaced the first, because `>` rewrites the file.
 \index{*@\texttt{>} (output redirection)}
 \index{I/O!redirection!output (\texttt{>})}
 
@@ -115,6 +122,10 @@ cat: ./d: Is a directory
 This is e
 ```
 
+**Try it:** In your practice directory, run `mkdir data` and `cd data`. Make the files `a`, `b`, `c`
+and `d/e` there with the commands above. Run `find . -exec cat \{\} \; 2>/dev/null | sort`. The two
+`cat:` lines are gone, so they were on *stderr*.
+
 In the above, between echoing the contents of the `a`, `b`, `c` and `e` files, we see two error
 messages from `cat` complaining that `.` and `d` are directories. These are being emitted on
 *stderr*, but there is no good way of visually telling that. One way to get rid of them would be to
@@ -150,6 +161,10 @@ cat: ./d: Is a directory
 
 The `2>/tmp/finderrors.log` is the magic that is redirecting file descriptor 2 (*stderr*) to the
 log file `/tmp/finderrors.log`.
+
+**Try it:** Stay in `data` and write the log one level up, so `find` does not read it:
+`find . -exec cat \{\} \; 2>../finderrors.log | sort`, then `sort ../finderrors.log`. The log holds
+only the two errors.
 \index{*@\texttt{2>} (\textit{stderr} redirection)}
 \index{I/O!redirection!error (\texttt{2>})}
 
@@ -174,6 +189,11 @@ Now we see *stdout* being redirected to `/tmp/find.log` with `>/tmp/find.log`, a
 descriptor 2) being sent to the same place as *stdout* (file descriptor 1) with `2>&1`. Note that
 this works in `CMD.EXE`, too!
 \drshl{CMD.EXE}
+
+**Try it:** Run `find . -exec cat \{\} \; >../find.log 2>&1`, then `wc -l < ../find.log`. It
+prints 6: four lines of text and two errors. Now run
+`find . -exec cat \{\} \; >../out.log 2>../err.log` and count `Is a directory` in each log with
+`grep -c 'Is a directory' ../out.log ../err.log`. The first count is 0 and the second is 2.
 
 If we want to send *stdout* to one file and *stderr* to another, you can do it like this:
 
@@ -208,6 +228,10 @@ otherwise appends to it:
 ```bash
 ~ $ find . -exec cat \{\} \; >>/tmp/find.log
 ```
+
+**Try it:** Go to your practice directory and run `echo This is a > a` and `echo This is b > b`.
+Run `find . -type f -name '[ab]' -exec cat \{\} \; >find.log` twice, then `wc -l < find.log`. It
+prints 2. Now run the same command with `>>` and count again. It prints 4.
 
 **Note:** There is also a variation on input redirection using `<<`, but it is used mostly in
 scripting and is outside the scope of this book.
@@ -250,6 +274,12 @@ transform the data, before sending each line to the custom code in `mycmd`, that
 single line or value each time it is run. It has no idea about the `.txt` files or the
 transformation or the pipeline!
 
+**Try it:** `./mycmd` does not exist on your system, so make a stub. In your practice directory run
+`printf '%s\n' 'dir\one' > a.txt`, `printf '%s\n' 'dir\two' > b.txt`, and
+`printf '%s\n' '#!/bin/bash' 'echo "mycmd got: $1"' > mycmd`, then `chmod u+x mycmd`. Run
+`cat *.txt`, then `cat *.txt | tr '\\' '/'`, then the whole pipeline. Each stage adds one change:
+the backslashes become slashes, then `mycmd` prints each line.
+
 ***That*** is the "UNIX philosophy" at work.
 
 There are some nice performance benefits for this approach, too. In general Linux & Co. will
@@ -263,9 +293,15 @@ time, that is where the [`tee`](http://linux.die.net/man/1/tee) command comes in
 \drtxt{tee}
 
 ```bash
-~ $ find . -name error.log | tee > errorlogs.txt
+~ $ find . -name error.log | tee errorlogs.txt
 ```
 
 This would write the results of finding all files names `error.log` to the console and also to
 `errorlogs.txt`. This is useful when you are manually running things and want to see the results
 immediately, but also want a log of what you did.
+
+**Try it:** Run `mkdir -p x/y`, then `touch error.log x/error.log x/y/error.log`. Run
+`find . -name error.log | sort | tee errorlogs.txt`. The three names show on the screen, and
+`cat errorlogs.txt` shows the same three. Earlier editions of this book had `tee > errorlogs.txt`.
+That form gives `tee` no file name, so the shell sends the output to the file and the screen stays
+empty.

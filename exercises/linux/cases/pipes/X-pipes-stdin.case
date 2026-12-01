@@ -1,0 +1,10 @@
+# Step05: cat with no file name reads standard input.
+@inventory Step05-b01
+@note Variation - a here-string stands in for typed lines and Ctrl-D.
+@script
+cat <<< "This shows reading from stdin"
+printf '%s\n' 'first line' 'second line' | cat
+@stdout
+This shows reading from stdin
+first line
+second line

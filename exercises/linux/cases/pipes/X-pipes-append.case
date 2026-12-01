@@ -1,0 +1,14 @@
+# Step05: > replaces a file; >> adds to it.
+@inventory Step05-b09 Step05-b10 Slides05-b07 Slides05-b08
+@note Variation - run the append twice more and count the lines again.
+@script
+echo This is a > a
+echo This is b > b
+find . -type f -name '[ab]' -exec cat \{\} \; >find.log
+find . -type f -name '[ab]' -exec cat \{\} \; >find.log
+wc -l < find.log
+find . -type f -name '[ab]' -exec cat \{\} \; >>find.log
+wc -l < find.log
+@stdout
+2
+4

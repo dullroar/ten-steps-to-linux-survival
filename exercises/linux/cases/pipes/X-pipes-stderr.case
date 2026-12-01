@@ -1,0 +1,48 @@
+# Step05: stderr is file descriptor 2. Logs go beside the tree, so find does not read them.
+@inventory Step05-b05 Step05-b06 Step05-b07 Step05-b08 Slides05-b04 Slides05-b05 Slides05-b06
+@note The book logs to /tmp; the exercise logs in the scratch directory, outside the tree that find reads. Variation - 2>&1 shows errors on the screen.
+@script
+mkdir data
+cd data
+echo This is a > a
+echo This is b > b
+echo This is c > c
+mkdir d
+echo This is e > d/e
+echo "--- stdout only to the pipe"
+find . -exec cat \{\} \; 2>/dev/null | sort
+echo "--- 2> ../finderrors.log"
+find . -exec cat \{\} \; 2>../finderrors.log | sort
+sort ../finderrors.log
+echo "--- both in ../find.log"
+find . -exec cat \{\} \; >../find.log 2>&1
+wc -l < ../find.log
+grep -c 'Is a directory' ../find.log
+echo "--- separate logs"
+find . -exec cat \{\} \; >../out.log 2>../err.log
+grep -c 'Is a directory' ../out.log || true
+grep -c 'Is a directory' ../err.log
+sort ../out.log
+@stdout
+--- stdout only to the pipe
+This is a
+This is b
+This is c
+This is e
+--- 2> ../finderrors.log
+This is a
+This is b
+This is c
+This is e
+cat: ./d: Is a directory
+cat: .: Is a directory
+--- both in ../find.log
+6
+2
+--- separate logs
+0
+2
+This is a
+This is b
+This is c
+This is e
