@@ -1,0 +1,9 @@
+# Keep the standard and light tiers on Sonnet for this course.
+jobs: 3
+max_attempts: 4
+step_timeout_minutes: 120
+gate_timeout_minutes: 60
+claude_model_standard: sonnet
+claude_model_light: sonnet
+claude_effort_standard: medium
+claude_effort_light: medium

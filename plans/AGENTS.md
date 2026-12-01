@@ -19,6 +19,8 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
 
 <!-- BEGIN GENERATED INDEX -->
 
+* [docker-self-study/plan.md](./docker-self-study/plan.md)
+  Read me when: building and verifying the Docker practice lab, study guide and self-study curriculum for the Linux book.
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
 
