@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Run me when: I moved or edited a Markdown link or heading.
 """Check local Markdown links and heading anchors in context files.
 
 Scope: README.md, AGENTS.md, CLAUDE.md, docs/, memory/, references/, plans/, scripts/.

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+# Run me when: I created a plan or changed a step, dependency, requirement or gate.
 """Validate plan step files, check parallel safety, and print derived status.
 
-Layout: plans/<plan>/spec.md and plans/<plan>/steps/<id>.md (plans/TEMPLATE and plans/archive
+Layout: plans/<plan>/spec.md and plans/<plan>/steps/<id>.md (plans/for-each-plan and plans/archive
 are skipped). Each step has front matter: id, status (pending|in_progress|done|blocked),
 depends_on, touches, lane, gate, requirements, and (once done) evidence.
 Requirements are headings in spec.md such as `### R1. Title`.
@@ -56,6 +57,11 @@ def check_plan(plan: Path, root: Path) -> list[str]:
             errors.append(f"{name}/steps/{path.name}: empty gate")
         steps[path.stem] = meta
 
+    for filename in ("goal.md", "plan.md"):
+        if not (plan / filename).is_file():
+            errors.append(f"{name}: missing {filename}")
+    if not steps:
+        errors.append(f"{name}: no valid steps")
     spec = plan / "spec.md"
     spec_reqs = set(re.findall(r"^#{2,4}\s+(R\d+)\b", spec.read_text(encoding="utf-8"), re.M)) if spec.exists() else set()
     if not spec.exists():
@@ -127,7 +133,7 @@ def main(argv: list[str]) -> int:
     plans = root / "plans"
     errors: list[str] = []
     if plans.is_dir():
-        for plan in sorted(p for p in plans.iterdir() if p.is_dir() and p.name not in {"TEMPLATE", "archive"}):
+        for plan in sorted(p for p in plans.iterdir() if p.is_dir() and p.name not in {"for-each-plan", "archive"}):
             errors.extend(check_plan(plan, root))
     for err in errors:
         print(f"ERROR {err}")

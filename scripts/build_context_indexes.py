@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Run me when: I added a routed design or documentation file, or changed its gist.
 """Generate the routing index inside each folder README that carries index markers.
 
 Every routed Markdown file declares `gist: "Read when: ..."` in its front matter.

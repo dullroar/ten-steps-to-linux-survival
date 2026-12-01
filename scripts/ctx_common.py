@@ -1,3 +1,4 @@
+# Run me when: I need to change shared front matter or file discovery for the context checks.
 """Shared helpers for the context-governance scripts (standard library only)."""
 from __future__ import annotations
 
