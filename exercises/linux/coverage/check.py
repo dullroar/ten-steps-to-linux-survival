@@ -85,7 +85,8 @@ smbclient smbtree mkfifo test tput stty tty yes seq basename dirname
 """.split())
 
 UNIX_PROMPT = re.compile(r"^\s*([$%])(?: (.*))?$")
-DECORATED_PROMPT = re.compile(r"^\s*\S*[@~:/]\S*\s*[$#%]\s+(\S.*)$")
+# A prompt word never ends with ':' so grep output 'path:# text' is not a prompt.
+DECORATED_PROMPT = re.compile(r"^\s*\S*[@~:/]\S*(?<!:)\s*[$#%]\s+(\S.*)$")
 ROOT_PROMPT = re.compile(r"^\s*#\s+(\S.*)$")
 WIN_PROMPT = re.compile(r"^\s*(?:[A-Za-z]:\\[^>\s]*>|PS [^>]*>|PS>)\s*(.*)$")
 FENCE = re.compile(r"^\s*```")

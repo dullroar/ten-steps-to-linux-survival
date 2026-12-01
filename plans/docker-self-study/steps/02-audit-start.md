@@ -1,6 +1,6 @@
 ---
 id: 02-audit-start
-status: pending
+status: done
 depends_on: [01-coverage-contract]
 touches:
   - exercises/linux/coverage/catalog/start.tsv
@@ -9,7 +9,7 @@ gate: python3 exercises/linux/coverage/check.py audit start
 requirements: [R1, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Gate: python3 exercises/linux/coverage/check.py audit start -> audit ok: start, 104 rows, 0 problems (2026-12-01). Counts: artwork 2, check 12, error 4, exercise 56, keys 11, narrative 1, platform-excluded 7, script 5, variation 6; blocked 0. Difficult row: C-Step01-013 (Step01.md:154 ./hello.sh with a missing interpreter): the book prints the old bad interpreter wording; bash 5.2.21 prints cannot execute: required file not found with status 127, so the row expects 127 and that wording."
 ---
 
 # Inventory the reader actions in Step-1.md, Step00.md, Step01.md, Colophon.md
