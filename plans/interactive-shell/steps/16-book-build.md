@@ -1,6 +1,6 @@
 ---
 id: 16-book-build
-status: pending
+status: blocked
 depends_on: [04-intro, 05-shell, 06-files, 07-find, 08-grep, 09-pipes, 10-vi, 11-network, 12-process, 13-help, 14-scripts, 15-appendix]
 touches:
   - Makefile
