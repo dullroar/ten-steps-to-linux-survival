@@ -278,6 +278,15 @@ this:
 ...and so on...
 ```
 
+**Try it:** the book has a practice directory so you can type these commands safely. *Start* it
+from the book directory with `bash exercises/linux/workspace.sh start`, then
+`cd "$(bash exercises/linux/workspace.sh path)"`. Run `ps -AH > tree.txt`. Your list will differ
+from the one above, but it must begin with the same `PID TTY TIME CMD` header, and `grep bash
+tree.txt` must show your shell. For a variation, run `ps -A` without the `H` and compare the
+indentation. *Check* with `head -1 tree.txt`. To *reset* and start again, run
+`bash exercises/linux/workspace.sh reset`. Run `python3 exercises/linux/verify.py intro` to replay
+the checked examples of this chapter.
+
 All such blocks have been normalized to only show a maximum of 80x24 characters. This is
 intentional. While most modern "UNIX" systems and terminal windows like `ssh` can handle any
 geometry, there are still systems and situations where you get the same terminal size that your
@@ -333,6 +342,10 @@ On Windows there are generally two ways to establish SSH sessions with "UNIX" sy
 
 \drnet{ssh}
 \drunx{Cygwin}
+
+**Try it:** the practice machine has no remote host, but `ssh -G` only reads the configuration and
+makes no connection. Run `ssh -G remotehost | grep '^hostname'` and you see `hostname remotehost`.
+For a variation, run `ssh -G myuser@remotehost | grep '^user'` and you see `user myuser`.
 
 With either PuTTY or `ssh`, you typically must supply credentials. On PuTTY you can specify them in
 advance in the Windows UI, or answer the userid and password prompts when the terminal window
