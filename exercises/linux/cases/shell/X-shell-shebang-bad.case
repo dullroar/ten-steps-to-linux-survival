@@ -1,0 +1,18 @@
+@inventory Step01-b03 Step01-b04
+@fixture practice
+@note The script names an interpreter that does not exist. The file exists, but the run fails. Linux says "bad interpreter"; FreeBSD says "Command not found". The check accepts either wording.
+@script
+printf '%s\n' '#!/nonexistent/dash' 'echo Hello, World!' > hello.sh
+chmod u+x hello.sh
+test -x hello.sh
+rc=0
+./hello.sh > out.txt 2> err.txt || rc=$?
+test "$rc" -ne 0
+grep -Eq 'bad interpreter|not found|No such file' err.txt
+echo "failed although hello.sh exists"
+test ! -s out.txt
+printf '%s\n' '#!/bin/bash' 'echo Hello, World!' > hello.sh
+./hello.sh
+@stdout
+failed although hello.sh exists
+Hello, World!

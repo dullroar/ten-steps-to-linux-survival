@@ -1,0 +1,12 @@
+@inventory Step01-b06 Step01-b08 Slides01-b01 Slides01-b03
+@fixture practice
+@note set shows shell variables. echo shows one of them. Variation - bash is case-sensitive, so $home is empty.
+@script
+set > set.txt
+grep -c '^HOME=' set.txt
+grep -c '^PATH=' set.txt
+echo $HOME
+echo "[$home]"
+@stdout-contains
+1
+[]

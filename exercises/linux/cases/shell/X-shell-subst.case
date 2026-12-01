@@ -1,0 +1,12 @@
+@inventory Step01-b12
+@fixture practice
+@note Capture the output of file in a variable. Variation - $(...) gives the same result as back ticks.
+@script
+printf '%s\n' 'Plain text header' > header.tex
+FILETYPE=`file --brief --mime-type header.tex`
+echo $FILETYPE
+FILETYPE2=$(file --brief --mime-type header.tex)
+test "$FILETYPE" = "$FILETYPE2" && echo same
+@stdout
+text/plain
+same

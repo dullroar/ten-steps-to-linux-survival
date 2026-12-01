@@ -1,0 +1,14 @@
+@inventory Step01-b14 Step01-b15
+@fixture practice
+@note USER is a variable that the login sets. whoami asks the system. Variation - change USER and see that whoami does not follow.
+@script
+echo $USER
+test "$(whoami)" = "$(id -un)" && echo whoami-matches-id
+USER=somebody-else
+echo $USER
+test "$(whoami)" = "$(id -un)" && echo whoami-unchanged
+@stdout
+learner
+whoami-matches-id
+somebody-else
+whoami-unchanged

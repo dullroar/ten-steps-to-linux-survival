@@ -1,0 +1,20 @@
+@inventory Step01-b19 Step01-b20 Step01-b21
+@fixture practice
+@note A file name with spaces needs backslashes or quotes. Tab completion adds the backslashes. The check asks Bash for the completion with compgen, which is what the Tab key uses.
+@script
+mkdir Documents
+cd Documents
+mkdir elsewhere
+touch "Disabled User Accounts.csv" LOLcatz.jpg MyResume.md
+compgen -f -- D | sed 's/.*/found: &/'
+printf 'completed: %q\n' "$(compgen -f -- D)"
+mv Disabled\ User\ Accounts.csv elsewhere/.
+ls elsewhere
+ls
+@stdout
+found: Disabled User Accounts.csv
+completed: Disabled\ User\ Accounts.csv
+Disabled User Accounts.csv
+LOLcatz.jpg
+MyResume.md
+elsewhere

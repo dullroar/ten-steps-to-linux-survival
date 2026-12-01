@@ -91,6 +91,10 @@ A star (*) next to a name means that the command is disabled.
 ...and so on...
 ```
 
+**Try it:** Start from your practice directory. Run `help > help.txt`, then `grep ' cd ' help.txt`.
+The line for `cd` is there. Now run `type cd` and `type ls`. Bash says that `cd` is a shell builtin
+and that `ls` is a file. Change the name to `echo` and predict the answer before you press Enter.
+
 Why does this matter? Because if you are in an environment and something as fundamental as `echo`
 isn't working, you may not be working in a shell that is going to act like a "`sh`" shell. ***In
 general***, `sh`, `ash`, `bash`, `dash` and `ksh` all act similarly enough that you don't care, but
@@ -140,6 +144,19 @@ Hello, World!
 Note that on some systems `#!/bin/sh` points to an alias of `bash`, and on some it is a different
 implementation of the original `sh` command, such as `ash` or `dash`. Now you know what to search
 for if you hit problems as simple as an expected "built-in" command not being found.
+
+**Try it:** You do not need FreeBSD to see this. In your practice directory, make the script and
+run it:
+
+```bash
+printf '%s\n' '#!/nonexistent/dash' 'echo Hello, World!' > hello.sh
+chmod u+x hello.sh
+./hello.sh
+```
+
+The file exists, but the run fails. Linux says `bad interpreter: No such file or directory`, and
+FreeBSD says `Command not found`. Both name the missing interpreter problem in different words. Now
+change the first line to `#!/bin/bash` and run `./hello.sh` again. It prints `Hello, World!`.
 
 ## Everything You Know is (Almost) Wrong{.unnumbered}
 
@@ -228,6 +245,10 @@ contents of an environment variable like `HOME` on `bash`:
 /home/myuser
 ```
 
+**Try it:** Run `set > set.txt` and then `grep -E '^(HOME|PATH)=' set.txt`. Both lines appear.
+Now run `echo $home` and compare it with `echo $HOME`. The first line is empty because `bash` is
+case-sensitive.
+
 Versus the `HOMEPATH` variable under `CMD.EXE`:
 
 \drcap{\texttt{echo} the \texttt{HOMEPATH} environment variable in \texttt{CMD.EXE}}
@@ -276,6 +297,19 @@ execution of a program, to the point that `bash` has built-in "one-line" support
 This sets the environment variable `FOO` to "myval" but only for the duration and scope of running
 `myscript`.
 
+**Try it:** In your practice directory, make a script that prints `FOO`, then run it with and
+without the prefix:
+
+```bash
+printf '%s\n' '#!/bin/bash' 'echo "FOO=$FOO"' > myscript
+chmod u+x myscript
+FOO=myval ./myscript
+echo "after: [$FOO]"
+```
+
+The script prints `FOO=myval`, and the next line shows `after: []`. The value did not stay in your
+shell. Change the prefix to `FOO=other` and run it again.
+
 By convention, environment variables are named all uppercase, whereas all scripts and programs tend
 to be named all lowercase. Remember, almost without exception "UNIX" is case-sensitive and Windows
 is not.
@@ -306,6 +340,10 @@ it with paired \` ("back ticks", or "grave accents"):
 text/plain
 ```
 
+**Try it:** Make a text file with `echo Plain text > header.tex`, then run the two lines above. Now
+write the same command as `` FILETYPE=$(file --brief --mime-type header.tex) ``. The result is the
+same.
+
 Sometimes you want to keep certain sensitive commands from being records in your `.bash_history`
 file, since it is a simple text file and if you ever got hacked, the attacker could peruse it.
 For example, some commands take userids and passwords as parameters. To keep a command like that
@@ -317,6 +355,18 @@ or `.bashrc` scripts in your home directory:
 ```bash
 export HISTIGNORE="*smbclient*"
 ```
+
+**Try it:** Start a fresh `bash` and type these lines:
+
+```bash
+export HISTIGNORE="*smbclient*"
+echo visible-command
+echo smbclient-secret
+history
+```
+
+The history lists `echo visible-command` but not `echo smbclient-secret`. Exit the shell to return
+to your usual settings.
 
 ### Who Am I?{.unnumbered}
 
@@ -341,6 +391,9 @@ The second is with a command with one of the best names, ever -
 myuser
 ```
 
+**Try it:** Run `echo $USER` and `whoami`. They show the same name. Now run `USER=somebody-else`
+and then `echo $USER` again. The variable changed, but `whoami` still shows your real name.
+
 Some environments set the `USER` environment variable, some set a `USERNAME` variable, and some
 like Mint set both. I think it is better to use `whoami`, which tends to be on almost all systems.
 \drenv{USERNAME}{current user}
@@ -358,6 +411,20 @@ environment variable under `bash`:
 ~ $ echo $PATH
 /usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
 ```
+
+**Try it:** Make a script in a new directory and add that directory to the end of `PATH`:
+
+```bash
+mkdir -p bin
+printf '%s\n' '#!/bin/bash' 'echo found-by-path' > bin/mytool
+chmod u+x bin/mytool
+mytool
+PATH="$PATH:$PWD/bin"
+mytool
+```
+
+The first `mytool` fails with `command not found`. The second prints `found-by-path`. Run
+`type -P mytool` to see where `bash` found it. The change lasts only until you close the shell.
 
 Echoing the `PATH` environment variable under `CMD.EXE` works, too: 
 \drenv{PATH}{execution search path}
@@ -453,6 +520,20 @@ file name for us:
 
 Then we can go about our business of finishing our command.
 
+**Try it:** Make the files, then ask `bash` what the `Tab` key would fill in:
+
+```bash
+mkdir -p Documents/elsewhere
+cd Documents
+touch "Disabled User Accounts.csv" LOLcatz.jpg MyResume.md
+compgen -f -- D
+mv Disabled\ User\ Accounts.csv elsewhere/.
+ls elsewhere
+```
+
+`compgen` prints the one name that starts with "D". The `mv` moves it, and `ls elsewhere` shows it
+there. Now type `ls Dis` and press `Tab` yourself.
+
 One place tab completion in `bash` is different than `CMD.EXE` is that in `bash` if you hit `Tab`
 and there are multiple candidates, it will expand as far as it can and then show you a list of
 files that match up to that point and allow you to type in more characters and hit `Tab` again to
@@ -489,6 +570,9 @@ stores it in one of your hidden "profile" or "dot" files in your home directory 
 .cache         Documents  .linuxmint       Public
 .cinnamon      Downloads  .local           .ssh
 ```
+
+**Try it:** Run `mkdir lsa; cd lsa; touch .hidden shown`. Then run `ls` and `ls -a`. Only the
+second command shows `.hidden`.
 
 Inside, `.bash_history` is just a text file, with the most recent commands at the bottom.
 

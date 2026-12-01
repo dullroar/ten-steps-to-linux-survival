@@ -1,0 +1,17 @@
+@inventory Step01-b10 Step01-b11 Slides01-b05
+@fixture practice
+@note A variable set in front of a command lasts only for that command. Variation - set three at once.
+@script
+printf '%s\n' '#!/bin/bash' 'echo "FOO=$FOO"' > myscript
+chmod u+x myscript
+FOO=myval ./myscript
+echo "after: [$FOO]"
+printf '%s\n' '#!/bin/bash' 'echo "$FOO $BAR $BAZ"' > myscript3
+chmod u+x myscript3
+FOO=myval BAR=yourval BAZ=ourvals ./myscript3
+echo "after: [$FOO$BAR$BAZ]"
+@stdout
+FOO=myval
+after: []
+myval yourval ourvals
+after: []

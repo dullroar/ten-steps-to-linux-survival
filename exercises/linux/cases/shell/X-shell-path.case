@@ -1,0 +1,18 @@
+@inventory Step01-b16 Step01-b18 Slides01-b06
+@fixture practice
+@note PATH is a list of directories that Bash searches from left to right. Add a directory, then run a script from it by name.
+@script
+echo $PATH | tr ':' '\n' | grep -c '^/'
+mkdir -p bin
+printf '%s\n' '#!/bin/bash' 'echo found-by-path' > bin/mytool
+chmod u+x bin/mytool
+rc=0
+mytool 2> /dev/null || rc=$?
+echo "before: status $rc"
+PATH="$PATH:$PWD/bin"
+mytool
+type -P mytool | sed "s|$PWD|.|"
+@stdout-contains
+before: status 127
+found-by-path
+./bin/mytool
