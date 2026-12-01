@@ -1,0 +1,284 @@
+id	source	line	heading	kind	purpose	fixture	observable	owner	exercise	reason	defect
+Step-1-i01	Step-1.md	2	Title page	artwork	Merv mascot "Don't panic"			04-intro		Teaching mascot; keep unchanged	
+Step-1-i02	Step-1.md	20	License	artwork	CC BY-SA license badge			04-intro		Licence credit; keep unchanged	
+Step-1-b01	Step-1.md	254	Conventions	exercise	Show prompt style and a process tree with ps -AH	scratch dir	ps -AH lists a nested tree that includes the shell	04-intro	X-intro-ps		
+Step-1-b02	Step-1.md	328	How to Get There	exercise	Show ssh to a host name	none (ssh -G reads config only)	ssh -G remotehost prints the resolved host name without a connection	04-intro	X-intro-ssh	Documented equivalent: no remote host exists on the practice machine	
+Step-1-b03	Step-1.md	350	How to Get There	shared	Show ssh with user and host	none	ssh -G myuser@remotehost prints user myuser	04-intro	X-intro-ssh		
+Step00-b01	Step00.md	130	Why Does This Matter	narrative	Windows COPY with wildcards			04-intro		Windows CMD text; compared with Linux in prose only	
+Step00-b02	Step00.md	136	Why Does This Matter	narrative	Windows COPY with quoted name and UNC path			04-intro		Windows CMD text; needs a Windows host	
+Step00-b03	Step00.md	161	Why Does This Matter	shared	Linux ps -a shows terminal processes	scratch dir	ps -a prints a header and at least one row	04-intro	X-intro-ps		
+Step00-b04	Step00.md	174	Why Does This Matter	shared	Same ps -a with a % prompt	scratch dir	same as ps -a	04-intro	X-intro-ps	Different prompt only	Prompt "%" implies csh, not bash; check wording
+Step01-b01	Step01.md	67	bash Built-Ins	exercise	List built-ins with help	scratch dir	help prints a list that includes cd and echo	05-shell	X-shell-help		
+Step01-b02	Step01.md	107	bash Built-Ins	exercise	Write a script with a bash shebang	scratch dir hello.sh	hello.sh prints Hello, World! after chmod u+x	05-shell	X-shell-shebang		
+Step01-b03	Step01.md	117	bash Built-Ins	intentional-failure	Script whose shebang names a missing shell (dash)	scratch dir hello.sh with #!/nonexistent/dash	run fails with a not-found style error although the file exists	05-shell	X-shell-shebang-bad	Exercise uses a path that does not exist so the error is portable	
+Step01-b04	Step01.md	125	bash Built-Ins	intentional-failure	Error text from the missing interpreter	scratch dir	run exits non-zero; message names the interpreter or the file	05-shell	X-shell-shebang-bad	FreeBSD wording; Linux says "bad interpreter"	Error text differs on Linux; exercise must accept either wording
+Step01-b05	Step01.md	135	bash Built-Ins	shared	Fixed script prints Hello, World!	scratch dir	output is Hello, World!	05-shell	X-shell-shebang		
+Step01-b06	Step01.md	162	Everything You Know	exercise	Show shell variables with set	scratch dir	set output contains HOME= and PATH=	05-shell	X-shell-vars		
+Step01-b07	Step01.md	192	Everything You Know	narrative	CMD.EXE SET output			05-shell		Windows CMD text; optional Windows Sandbox only	
+Step01-b08	Step01.md	226	Everything You Know	shared	Print one variable with echo $HOME	scratch dir	prints the home path	05-shell	X-shell-vars		
+Step01-b09	Step01.md	234	Everything You Know	narrative	CMD.EXE ECHO %HOMEPATH%			05-shell		Windows CMD text	
+Step01-b10	Step01.md	272	Product of Your Environment	exercise	Set a variable for one command only	scratch dir script that prints FOO	script prints myval; FOO is unset afterwards	05-shell	X-shell-envprefix		
+Step01-b11	Step01.md	287	Product of Your Environment	shared	Set several variables for one command	scratch dir script	script prints all three values	05-shell	X-shell-envprefix		
+Step01-b12	Step01.md	303	Product of Your Environment	exercise	Capture command output with backticks	scratch dir header.tex copy	FILETYPE holds a MIME type; echo shows it	05-shell	X-shell-subst		
+Step01-b13	Step01.md	317	Product of Your Environment	exercise	Use HISTIGNORE to keep commands out of history	scratch dir (bash -i)	a matching command is absent from history	05-shell	X-shell-histignore		
+Step01-b14	Step01.md	329	Who Am I	exercise	Print the user name from USER	scratch dir	prints the current user	05-shell	X-shell-whoami		
+Step01-b15	Step01.md	339	Who Am I	shared	Print the user name with whoami	scratch dir	same name as USER	05-shell	X-shell-whoami		
+Step01-b16	Step01.md	357	Paths	exercise	Print PATH	scratch dir	prints colon-separated directories	05-shell	X-shell-path		
+Step01-b17	Step01.md	366	Paths	narrative	CMD.EXE ECHO %PATH%			05-shell		Windows CMD text	
+Step01-b18	Step01.md	392	Paths	shared	Longer PATH example	scratch dir	reader appends a directory and finds a script in it	05-shell	X-shell-path		
+Step01-b19	Step01.md	433	Getting Lazy	exercise	Tab completion and escaped spaces	scratch dir with a file whose name has spaces	file name is completed or escaped and mv works	05-shell	X-shell-escape		
+Step01-b20	Step01.md	441	Getting Lazy	shared	mv with backslash-escaped spaces	scratch dir	file ends up in the target directory	05-shell	X-shell-escape		
+Step01-b21	Step01.md	450	Getting Lazy	shared	Partial typing to be completed with Tab	scratch dir	completion fills the name	05-shell	X-shell-escape	Keystroke demonstration; check uses a scripted equivalent	
+Step01-b22	Step01.md	483	Getting Lazy	exercise	Show hidden files with ls -a	scratch dir with .hidden	hidden name appears only with -a	05-shell	X-shell-lsa		
+Step02-b01	Step02.md	36	File Under Directories	exercise	List the root directory	none	ls / lists bin, etc, home or usr	06-files	X-files-ls		
+Step02-b02	Step02.md	57	Looking at Files	shared	Plain ls	Foo tree (samples/setup)	lists a b c d	06-files	X-files-ls		
+Step02-b03	Step02.md	69	Looking at Files	shared	ls -a shows dot entries	Foo tree	shows . and ..	06-files	X-files-ls		
+Step02-b04	Step02.md	84	Looking at Files	shared	ls -l long listing	Foo tree	columns for mode, owner, size, date	06-files	X-files-ls		
+Step02-b05	Step02.md	100	Looking at Files	shared	ls -al combined flags	Foo tree	same as -a plus -l	06-files	X-files-ls		
+Step02-b06	Step02.md	143	Brief Detour Around Parameters	exercise	Reverse and recursive flags differ in case	Foo tree	ls -r reverses; ls -R recurses	06-files	X-files-params		Text calls -r recursive for ls; check in the exercise
+Step02-b07	Step02.md	152	Brief Detour Around Parameters	shared	tar xvf as bundled flags	scratch dir tar file	extracts verbosely	06-files	X-files-tar		
+Step02-b08	Step02.md	159	Brief Detour Around Parameters	shared	Long options spelled out	Foo tree	long options work like short ones	06-files	X-files-params		
+Step02-b09	Step02.md	174	More Poking at Files	exercise	Show a file with cat	scratch dir sample text file	contents print in full	06-files	X-files-cat	Original example installrdp is not in the repo; a sample text file stands in	
+Step02-b10	Step02.md	240	More Poking at Files	exercise	Show the end of a file with tail	scratch dir 30-line log	last 10 lines print	06-files	X-files-tail	Uses a local log, not /var/log	
+Step02-b11	Step02.md	257	More Poking at Files	shared	tail -n 15	scratch dir log	last 15 lines print	06-files	X-files-tail		
+Step02-b12	Step02.md	280	More Poking at Files	exercise	tail -f follows growth	scratch dir log; background append	new lines appear after append	06-files	X-files-tail-f		
+Step02-b13	Step02.md	308	More Poking at Files	exercise	Identify a file type with file	scratch dir script and text file	file names the type of each	06-files	X-files-file		
+Step02-b14	Step02.md	329	Sorting Things Out	exercise	Enter the Invoices directory	Invoices (samples/setup)	pwd ends in Invoices	06-files	X-files-sort		
+Step02-b15	Step02.md	347	Sorting Things Out	shared	cat * joins all files	Invoices	11 lines print	06-files	X-files-sort		
+Step02-b16	Step02.md	368	Sorting Things Out	shared	sort *	Invoices	lines sorted by whole line	06-files	X-files-sort		
+Step02-b17	Step02.md	387	Sorting Things Out	shared	sort -k 2	Invoices	sorted by the second field	06-files	X-files-sort		
+Step02-b18	Step02.md	405	Sorting Things Out	shared	sort -k 3 text order	Invoices	1500 sorts before 200	06-files	X-files-sort		
+Step02-b19	Step02.md	424	Sorting Things Out	shared	sort -k 3 -n numeric order	Invoices	200 sorts before 1500	06-files	X-files-sort		
+Step02-b20	Step02.md	444	Sorting Things Out	shared	Pipe sort into tail -n 3	Invoices	three largest lines print	06-files	X-files-sort		Prompt shows ~ but command needs Invoices directory
+Step02-b21	Step02.md	454	Sorting Things Out	shared	sort -u removes duplicates	Invoices	duplicate Truck tires line appears once	06-files	X-files-sort		
+Step02-b22	Step02.md	469	Sorting Things Out	shared	Long-option form of the same sort	Invoices	same output as -k 3 -n -u	06-files	X-files-sort		
+Step02-b23	Step02.md	490	Rearranging Deck Chairs	exercise	Copy a file with cp	scratch dir diary.txt	diary.bak equals diary.txt	06-files	X-files-cpmv		
+Step02-b24	Step02.md	497	Rearranging Deck Chairs	shared	cp -r copies a directory	scratch dir thisdir	thatdir has the same files	06-files	X-files-cpmv		
+Step02-b25	Step02.md	504	Rearranging Deck Chairs	shared	cp --recursive long form	scratch dir	same result as -r	06-files	X-files-cpmv		
+Step02-b26	Step02.md	512	Rearranging Deck Chairs	shared	mv renames a file	scratch dir thismonth.log	only lastmonth.log remains	06-files	X-files-cpmv		
+Step02-b27	Step02.md	527	Making Files Disappear	exercise	Remove a file with rm	scratch dir desktop.ini	file is gone and the shell does not ask	06-files	X-files-rm		
+Step02-b28	Step02.md	539	Making Files Disappear	shared	rm -rf * in a disposable directory	scratch dir MyDissertation	directory is empty afterwards	06-files	X-files-rm	Destructive; the exercise runs it only inside the scratch directory	
+Step02-b29	Step02.md	566	Making Files Disappear	shared	Remove only *.bak files	scratch dir	only .bak files vanish	06-files	X-files-rm		
+Step02-b30	Step02.md	581	touch Me	exercise	Create an empty file with touch	scratch dir	file exists with size 0	06-files	X-files-touch		
+Step02-b31	Step02.md	596	touch Me	shared	touch updates the time of an existing file	scratch dir	mtime moves forward	06-files	X-files-touch		
+Step02-b32	Step02.md	608	touch Me	shared	touch -t sets a time	scratch dir	ls -l shows the set date	06-files	X-files-touch		
+Step02-b33	Step02.md	619	touch Me	shared	mkdir and ls in Foo	Foo tree	new directory appears in listing	06-files	X-files-touch		
+Step02-b34	Step02.md	640	touch Me	intentional-failure	mkdir without parents fails	Foo tree	mkdir exits non-zero with No such file or directory	06-files	X-files-mkdir-parents		
+Step02-b35	Step02.md	648	touch Me	shared	mkdir --parents succeeds	Foo tree	Xyzzy/Something exists	06-files	X-files-mkdir-parents		
+Step02-b36	Step02.md	669	Navigating Through Life	exercise	cd to an absolute path	none	pwd prints /etc	06-files	X-files-cd		
+Step02-b37	Step02.md	686	Navigating Through Life	shared	cd with no argument goes home	none	pwd prints the home directory	06-files	X-files-cd		
+Step02-b38	Step02.md	698	Navigating Through Life	shared	cd ~ goes home	none	same as bare cd	06-files	X-files-cd		
+Step02-b39	Step02.md	708	Navigating Through Life	shared	cd ~user goes to another home	none	pwd prints the named user's home (own user)	06-files	X-files-cd		Prompt shows # (root) for an ordinary-user command
+Step02-b40	Step02.md	740	Navigating Through Life	exercise	Relative paths, . and .. through symlinks	Foo tree	ls shows entries reached by ./ and ../	06-files	X-files-relative		
+Step02-b41	Step02.md	789	May I	exercise	Read mode bits of /etc entries	none	ls -l /etc shows mode, owner and group columns	06-files	X-files-perms-read		
+Step02-b42	Step02.md	828	May I	shared	Read modes of a second directory	none	ls -l on a system directory shows modes	06-files	X-files-perms-read		
+Step02-b43	Step02.md	864	May I	exercise	Create a file and read its owner	scratch dir	owner is the current user	06-files	X-files-perms-change		
+Step02-b44	Step02.md	878	May I	shared	chgrp changes the group	scratch dir	group column changes to a group the user belongs to	06-files	X-files-perms-change	Original uses group git; exercise uses the user's own group	
+Step02-b45	Step02.md	893	May I	shared	chmod symbolic g+x,o-r	scratch dir	mode string changes as stated	06-files	X-files-perms-change		
+Step02-b46	Step02.md	922	May I	shared	chmod with longer symbolic list	scratch dir	mode is rwxrwx---	06-files	X-files-perms-change		
+Step02-b47	Step02.md	932	May I	shared	chmod 770 octal	scratch dir	mode is rwxrwx---	06-files	X-files-perms-change		
+Step02-b48	Step02.md	946	May I	intentional-failure	Script fails with Permission denied until chmod u+x	scratch dir foo	first run fails; after chmod it prints Hello world	06-files	X-files-exec-bit		
+Step02-b49	Step02.md	972	Tar Ball	exercise	Check what an archive tool sees	Foo tree	listing names files in Foo	06-files	X-files-tar		
+Step02-b50	Step02.md	990	Tar Ball	exercise	Unpack a zip archive	Foo tree	unzip lists Foo members	06-files	X-files-zip	unzip is optional; exercise skips with a message when unzip is absent and uses a BusyBox container if available	Command "unzip Foo" omits .zip and is not a recipe
+Step02-b51	Step02.md	1015	Tar Ball	shared	tar cvf creates an archive	Foo tree	Foo.tar lists members	06-files	X-files-tar		
+Step02-b52	Step02.md	1038	Tar Ball	shared	tar with separate flags	Foo tree	same archive as cvf	06-files	X-files-tar		
+Step02-b53	Step02.md	1047	Tar Ball	shared	tar cvzf makes a gzip archive	Foo tree	Foo.tgz is smaller or equal and passes gzip -t	06-files	X-files-tar		
+Step02-b54	Step02.md	1069	Tar Ball	shared	tar xvf extracts into a new place	Foo tree	extracted tree matches the original	06-files	X-files-tar		
+Step02-b55	Step02.md	1093	Link Up	exercise	Make a soft link and a hard link	Foo tree	ls -l shows l and link count 2	06-files	X-files-links		
+Step02-b56	Step02.md	1137	Link Up	shared	Edit through a link	Foo tree	change shows in both names	06-files	X-files-links		
+Step02-b57	Step02.md	1168	Go Away	shared	Remove the original of a hard link	Foo tree	other name still has the data	06-files	X-files-links		
+Step02-b58	Step02.md	1201	Go Away	shared	Remove the target of a soft link	Foo tree	soft link is dangling	06-files	X-files-links		
+Step02-b59	Step02.md	1219	Go Away	shared	Read a dangling link	Foo tree	cat reports No such file	06-files	X-files-links		
+Step02-b60	Step02.md	1249	mount It	exercise	Show file system usage with df	none	df lists a header and at least one file system	06-files	X-files-df		
+Step02-b61	Step02.md	1271	mount It	exercise	Show directory usage with du	scratch dir	du prints a size for each directory	06-files	X-files-du		
+Step02-b62	Step02.md	1312	Seeing Double	exercise	Symlink loops through . and ..	scratch Foo tree	ls d/f lists e and f; ls d/g lists a b c d	06-files	X-files-symlink-loop		
+Step02-b63	Step02.md	1345	What's the diff	exercise	Compare two versions of a file	scratch dir two files	diff prints changed lines and exits 1	06-files	X-files-diff	Original compares the book source; the exercise uses two small files	
+Step02-b64	Step02.md	1363	What's the diff	shared	Show the original config	scratch dir orig.conf	prints the lines	06-files	X-files-diff		
+Step02-b65	Step02.md	1377	What's the diff	shared	Show the new config	scratch dir new.conf	prints the lines	06-files	X-files-diff		
+Step02-b66	Step02.md	1389	What's the diff	shared	diff of the two configs	scratch dir	diff shows < and > lines	06-files	X-files-diff		
+Step03-b01	Step03.md	28	Finding Meaning	exercise	List everything below the current directory with find	Foo tree	find prints . and every entry below it	07-find	X-find-list	The original shows a book-source tree; the Foo tree stands in	
+Step03-b02	Step03.md	56	Finding Meaning	exercise	find with a name test, a time test and -exec	scratch tree with .dat files and a marker file	only newer .dat files are processed	07-find	X-find-exec	Original uses a CIFS share under Cygwin; a local tree stands in	
+Step03-b03	Step03.md	88	What's With the Backslashes	shared	Same command with each backslash explained	scratch tree	removing a backslash changes the result	07-find	X-find-exec		
+Step03-b04	Step03.md	170	Useful find Actions	exercise	Show find -print, -ls and -delete style actions	scratch dir a b c	each action acts on the matched names	07-find	X-find-actions		
+Step04-b01	Step04.md	24	Grokking grep	exercise	Use grep with the shell wildcard	scratch dir a b c d	grep is * prints d:This sequence...	08-grep	X-grep-first		Intro says file finds entries by attributes; it means find. Intro calls the shell wildcard * a regex; grep is * uses shell globbing, whereas a regex * means repeat
+Step04-b02	Step04.md	42	Expressing Yourself	narrative	A string shown as text			08-grep		Plain text sample, no command	
+Step04-b03	Step04.md	54	Expressing Yourself	narrative	A very long URL regular expression			08-grep		Illustrates complexity; stays as an exhibit. The pattern has a stray (?b prefix and is not valid in grep -E	
+Step04-b04	Step04.md	76	Expressing Yourself	exercise	Show the invoices file	invoices file built by the exercise	cat prints the lines	08-grep	X-grep-invoices	samples/setup builds an Invoices directory but no invoices file	samples/setup creates ~/Invoices (directory), not the invoices file the text reads
+Step04-b05	Step04.md	94	Expressing Yourself	shared	grep a lower-case word	invoices file	only lower-case matches	08-grep	X-grep-invoices		
+Step04-b06	Step04.md	101	Expressing Yourself	shared	grep Tractor is case sensitive	invoices file	matches only Tractor lines	08-grep	X-grep-invoices		
+Step04-b07	Step04.md	111	Expressing Yourself	shared	grep -i ignores case	invoices file	matches Tractor lines	08-grep	X-grep-invoices		
+Step04-b08	Step04.md	121	Expressing Yourself	shared	Long form --ignore-case	invoices file	same output as -i	08-grep	X-grep-invoices		
+Step04-b09	Step04.md	131	Expressing Yourself	shared	grep -i -n adds line numbers	invoices file	each line has a number prefix	08-grep	X-grep-invoices		
+Step04-b10	Step04.md	142	Expressing Yourself	shared	grep -E with alternation	invoices file	Tractor and Truck lines match	08-grep	X-grep-invoices		
+Step04-b11	Step04.md	192	Expressing Yourself	shared	grep -E for lines ending in 400	invoices file	only lines ending in 400 match	08-grep	X-grep-invoices		Pattern "^*400$" has a pointless * after ^; "400$" is the intended pattern; list entry [n|y] wrongly treats | as alternation inside brackets
+Step04-b12	Step04.md	205	Groveling With grep	exercise	Search a tree recursively	scratch tree with pdfinfo.log	grep -R lists file:line matches	08-grep	X-grep-recursive		
+Step04-b13	Step04.md	221	Groveling With grep	shared	find with -exec grep -H	scratch tree	same hits as grep -R	08-grep	X-grep-recursive		
+Step04-b14	Step04.md	236	Groveling With grep	shared	find newer files only, then grep	scratch tree	older file is skipped	08-grep	X-grep-recursive		
+Step04-b15	Step04.md	275	Gawking at awk	exercise	Print fields with awk -F	scratch passwd-style file	prints username and uid pairs	08-grep	X-grep-awk	Reads a local passwd-style file instead of the real /etc/passwd	
+Step05-b01	Step05.md	43	Series of Pipes	exercise	Read standard input with cat	scratch dir (stdin from here-string)	cat echoes what it reads	09-pipes	X-pipes-stdin		
+Step05-b02	Step05.md	69	All Magic is Redirection	exercise	Redirect output to a file	scratch dir	file hw holds the text	09-pipes	X-pipes-redirect		
+Step05-b03	Step05.md	93	All Magic is Redirection	shared	Redirect input from a file	scratch dir hw	cat < hw prints the file	09-pipes	X-pipes-redirect		
+Step05-b04	Step05.md	103	All Magic is Redirection	shared	Build files a b c	scratch dir	three files exist	09-pipes	X-pipes-redirect		
+Step05-b05	Step05.md	124	All Magic is Redirection	exercise	find -exec cat prints error output too	scratch dir with an unreadable file	stderr text appears on the screen	09-pipes	X-pipes-stderr		
+Step05-b06	Step05.md	140	All Magic is Redirection	shared	2> sends errors to a log	scratch dir	log holds only the error	09-pipes	X-pipes-stderr	Original logs to /tmp; the exercise logs inside the scratch dir	
+Step05-b07	Step05.md	162	All Magic is Redirection	shared	>file 2>&1 captures both	scratch dir	log holds output and errors	09-pipes	X-pipes-stderr		
+Step05-b08	Step05.md	181	All Magic is Redirection	shared	Separate logs for out and err	scratch dir	two logs, each with its stream	09-pipes	X-pipes-stderr		
+Step05-b09	Step05.md	198	All Magic is Redirection	exercise	> overwrites	scratch dir	second run replaces the log	09-pipes	X-pipes-append		
+Step05-b10	Step05.md	208	All Magic is Redirection	shared	>> appends	scratch dir	second run adds to the log	09-pipes	X-pipes-append		
+Step05-b11	Step05.md	226	Everyone Line Up	exercise	Build a pipeline with tr and while read	scratch dir txt files	each stage output can be inspected	09-pipes	X-pipes-chain		Uses ./mycmd which does not exist; exercise supplies a stub
+Step05-b12	Step05.md	265	Everyone Line Up	exercise	Write to a file and the screen with tee	scratch tree with error.log	screen and file show the same names	09-pipes	X-pipes-tee		"tee > errorlogs.txt" gives tee no file name; it should be "tee errorlogs.txt"
+Step06-b01	Step06.md	64	Command Me	exercise	vi cursor on a text line (x deletes)	scratch dir text file	line text after keystrokes matches	10-vi	X-vi-delete	Text diagram of buffer state; replaced by a keystroke exercise run with ex or vim -es	
+Step06-b02	Step06.md	72	Command Me	shared	Delete to end of word	scratch dir	text changes as shown	10-vi	X-vi-delete		
+Step06-b03	Step06.md	81	Command Me	shared	Delete rest of line	scratch dir	text changes as shown	10-vi	X-vi-delete		
+Step06-b04	Step06.md	98	Command Me	shared	Repeat count deletes	scratch dir	text changes as shown	10-vi	X-vi-delete		
+Step06-b05	Step06.md	105	Command Me	shared	Delete characters before cursor	scratch dir	text changes as shown	10-vi	X-vi-delete		
+Step06-b06	Step06.md	143	Circumnavigating vi	exercise	Move around a multi-line file	scratch dir text file	cursor lands on the named line and column	10-vi	X-vi-move		
+Step06-b07	Step06.md	223	Ctrl-X Ctrl-C Ctrl-V	exercise	Yank and put a line	scratch dir	line is duplicated	10-vi	X-vi-yank		
+Step06-b08	Step06.md	231	Ctrl-X Ctrl-C Ctrl-V	shared	Cursor position before yank	scratch dir	buffer matches	10-vi	X-vi-yank		
+Step06-b09	Step06.md	240	Ctrl-X Ctrl-C Ctrl-V	shared	Buffer after put	scratch dir	buffer matches	10-vi	X-vi-yank		
+Step06-b10	Step06.md	264	Change Machine	exercise	Substitute with :s	scratch dir	first match on each line changes	10-vi	X-vi-substitute		
+Step06-b11	Step06.md	275	Change Machine	shared	:0,$s/this/that/	scratch dir	command is accepted	10-vi	X-vi-substitute		Range 0,$ is invalid in vim (line 0); 1,$ or % is correct
+Step06-b12	Step06.md	282	Change Machine	shared	Buffer after first substitute	scratch dir	buffer matches	10-vi	X-vi-substitute		
+Step06-b13	Step06.md	302	Change Machine	shared	Case-insensitive flag i	scratch dir	capital This also changes	10-vi	X-vi-substitute		
+Step06-b14	Step06.md	309	Change Machine	shared	Buffer after /i	scratch dir	buffer matches	10-vi	X-vi-substitute		
+Step06-b15	Step06.md	322	Change Machine	shared	Global flag g changes all matches on a line	scratch dir	every match changes	10-vi	X-vi-substitute		
+Step06-b16	Step06.md	329	Change Machine	shared	Buffer after /gi	scratch dir	buffer matches	10-vi	X-vi-substitute		
+Step06-b17	Step06.md	344	Change Machine	shared	Substitute from/to	scratch dir	text changes	10-vi	X-vi-substitute		
+Step06-b18	Step06.md	369	Change Machine	shared	Buffer before anchors	scratch dir	buffer matches	10-vi	X-vi-anchors		
+Step06-b19	Step06.md	380	Change Machine	exercise	Anchor with ^	scratch dir	only line start changes	10-vi	X-vi-anchors		
+Step06-b20	Step06.md	387	Change Machine	shared	Buffer after ^	scratch dir	buffer matches	10-vi	X-vi-anchors		
+Step06-b21	Step06.md	398	Change Machine	shared	Anchor with $	scratch dir	only line end changes	10-vi	X-vi-anchors		
+Step06-b22	Step06.md	405	Change Machine	shared	Buffer after $	scratch dir	buffer matches	10-vi	X-vi-anchors		
+Step06-b23	Step06.md	417	Change Machine	shared	Capture group and back reference	scratch dir	comma appended to lines lacking a period	10-vi	X-vi-anchors		
+Step06-b24	Step06.md	424	Change Machine	shared	Buffer after capture	scratch dir	buffer matches	10-vi	X-vi-anchors		
+Step06-b25	Step06.md	441	X Marks the Spot	exercise	Set marks m and n	scratch dir	marks point at the named lines	10-vi	X-vi-marks		
+Step06-b26	Step06.md	465	X Marks the Spot	shared	Substitute between marks	scratch dir	only lines between marks change	10-vi	X-vi-marks		
+Step06-b27	Step06.md	486	Executing External Commands	exercise	Filter the whole buffer through sort	scratch dir	lines are in sorted order after save	10-vi	X-vi-filter		
+Step06-b28	Step06.md	493	Executing External Commands	shared	Filter between marks through sort	scratch dir	only marked lines sort	10-vi	X-vi-filter		
+Step06-b29	Step06.md	539	The Unseen World	exercise	Replace tabs with spaces	scratch dir file with tabs	no tab remains (grep -c with a tab pattern is 0)	10-vi	X-vi-tabs		
+Step06-b30	Step06.md	564	Let's Get Small	narrative	nano screen picture			10-vi		Screen drawing of nano; nano is not required	
+Step06-b31	Step06.md	628	Editing on the Command Line	exercise	Replace text in a stream with sed	scratch dir mysqlbak.sql	output has the new host name	10-vi	X-vi-sed		
+Step07-b01	Step07.md	15	The Whole Wide World	exercise	Test reachability with ping	local loopback	ping -c 2 127.0.0.1 reports replies	11-network	X-net-ping	Original pings www.yahoo.com; loopback replaces a third party	
+Step07-b02	Step07.md	46	The Whole Wide World	exercise	Trace a route	local loopback	traceroute or tracepath reaches 127.0.0.1 in one hop, or skips if the tool is missing	11-network	X-net-trace		
+Step07-b03	Step07.md	65	The Whole Wide World	exercise	Look up a name with dig	local hosts file	localhost resolves via getent hosts	11-network	X-net-resolve	dig needs a DNS server; getent is the local equivalent	
+Step07-b04	Step07.md	93	The Whole Wide World	reference	Whois record for a domain			11-network		Needs a live third-party service; output is a reference sample	
+Step07-b05	Step07.md	142	sudo Make Me a Sandwich	intentional-failure	apt-get update fails without root	none	a root-only action as an ordinary user fails with a permission error	11-network	X-net-sudo-fail	No package action is run; the check reads a root-only file instead	
+Step07-b06	Step07.md	154	sudo Make Me a Sandwich	reference	sudo apt-get update output			11-network		Host-changing and network dependent; shown as sample output	
+Step07-b07	Step07.md	188	sudo Make Me a Sandwich	reference	sudo first-use lecture text			11-network		Fixed text from sudo	
+Step07-b08	Step07.md	206	Surfin the Command Prompt	reference	Text-mode web browser screen			11-network		Needs a live web page; not reproduced	
+Step07-b09	Step07.md	243	Surfin the Command Prompt	exercise	Show why piping a download into bash is risky	local files	reader fetches a local file, reads it, then runs it	11-network	X-net-fetch	Local file:// URL replaces foocorp.com	
+Step07-b10	Step07.md	250	Surfin the Command Prompt	shared	curl piped into bash	local files	same risk, shown with a local file	11-network	X-net-fetch		
+Step07-b11	Step07.md	260	Surfin the Command Prompt	shared	Save the script to a file first	local files	file exists and can be read before running	11-network	X-net-fetch		
+Step07-b12	Step07.md	273	Surfin the Command Prompt	shared	Inspect and run the saved script	local files	script runs after inspection	11-network	X-net-fetch		
+Step07-b13	Step07.md	309	It's Nice to Share	reference	smbclient with a password on the command line			11-network		Needs an SMB server; the password-on-command-line risk is covered in prose	
+Step07-b14	Step07.md	348	You've Got Mail	reference	email command sends a blank mail			11-network		Needs a mail relay; no local equivalent	
+Step07-b15	Step07.md	366	Let's Connect	exercise	Speak HTTP by hand with a client	local listener (nc or python http.server)	reader types a request and sees the status line	11-network	X-net-http	Local listener replaces google.com	
+Step07-b16	Step07.md	396	Let's Connect	exercise	Speak SMTP by hand to a local listener	local listener that prints greeting	reader sees 220 greeting and QUIT reply	11-network	X-net-smtp	Local fake server replaces smtp	
+Step07-b17	Step07.md	438	Let's Connect	reference	ssh to a remote server			11-network		Needs a remote host; see X-intro-ssh for ssh -G	
+Step07-b18	Step07.md	451	Let's Connect	reference	scp -r copy to a remote server			11-network		Needs a remote host; the local equivalent is cp -r	
+Step07-b19	Step07.md	462	Let's Connect	reference	ssh host key prompt output			11-network		Needs a remote host	
+Step07-b20	Step07.md	508	Let's Connect	exercise	rsync dry run between two local directories	two scratch dirs	rsync -n lists changes; real run makes them equal	11-network	X-net-rsync	rsync availability to be checked; use cp -r fallback if absent	
+Step07-b21	Step07.md	538	Let's Connect	shared	rsync with --delete removes extras	two scratch dirs	extra file in target is removed	11-network	X-net-rsync		
+Step07-b22	Step07.md	553	Network Configuration	exercise	Show interfaces	none	ip addr or ifconfig lists lo with 127.0.0.1	11-network	X-net-config	ifconfig may be missing; ip is the equivalent	
+Step07-b23	Step07.md	578	Network Configuration	exercise	Show resolver config	none	cat /etc/resolv.conf prints nameserver lines or notes none	11-network	X-net-config		
+Step07-b24	Step07.md	590	Network Configuration	shared	Show the hosts file	none	/etc/hosts has a localhost line	11-network	X-net-config		
+Step08-b01	Step08.md	19	All Part of the Process	exercise	List own processes with ps	scratch dir	ps lists the shell and ps itself	12-process	X-proc-ps		
+Step08-b02	Step08.md	30	All Part of the Process	shared	ps -AH shows the tree	scratch dir	child shown indented under parent	12-process	X-proc-ps		
+Step08-b03	Step08.md	63	All Part of the Process	exercise	Find and kill a process by name	scratch dir with a sleep process	process is gone after kill	12-process	X-proc-kill		The pipeline as written does not work: kill reads no stdin and grep vi also matches grep and other names; use pgrep or kill with a PID
+Step08-b04	Step08.md	94	All Part of the Process	exercise	Read a top snapshot	scratch dir	top -b -n 1 prints a header and a process table	12-process	X-proc-top		
+Step08-b05	Step08.md	132	When All You Have is a Hammer	exercise	Browse /proc	none	ls /proc shows numeric directories	12-process	X-proc-proc		
+Step08-b06	Step08.md	162	When All You Have is a Hammer	shared	Long listing of /proc	none	entries owned by users	12-process	X-proc-proc		
+Step08-b07	Step08.md	193	When All You Have is a Hammer	shared	Inspect one process directory	own shell PID	/proc/$$ has cmdline and status	12-process	X-proc-proc	Original reads PID 1 as root; own PID needs no root	
+Step08-b08	Step08.md	225	When All You Have is a Hammer	shared	Read /proc/PID/io	own shell PID	file lists read and write counts	12-process	X-proc-proc		
+Step08-b09	Step08.md	241	When All You Have is a Hammer	shared	Read /proc/cpuinfo	none	file lists processor entries	12-process	X-proc-proc		
+Step08-b10	Step08.md	276	Sawing Logs	exercise	List log files	scratch dir log files	ls names the logs	12-process	X-proc-log	Local log directory replaces /var/log	
+Step08-b11	Step08.md	321	Sawing Logs	shared	Filter a log with grep -i error	scratch dir log	only error lines print	12-process	X-proc-log		Useless use of cat; grep reads the file directly
+Step09-b01	Step09.md	28	man info apropos	exercise	Open a man page and find the ls options	none	man ls prints a page that names -l	13-help	X-help-man	Page output is piped to a file for checking	
+Step09-b02	Step09.md	77	man info apropos	exercise	Open man passwd and name its section	none	man 1 passwd and man 5 passwd show different pages	13-help	X-help-section	passwd page may be missing; man -k fallback	
+Step09-b03	Step09.md	108	man info apropos	shared	Section 5 passwd page	none	section differs from section 1	13-help	X-help-section		
+Step09-b04	Step09.md	149	man info apropos	exercise	Read an info node	none	info find shows a node, or the exercise skips with a message if info is absent	13-help	X-help-info		
+Step09-b05	Step09.md	187	man info apropos	exercise	Search page titles with apropos	none	apropos edit lists lines with (1) and (8)	13-help	X-help-apropos	Needs the man database; skip message otherwise	
+Step09-b06	Step09.md	225	man info apropos	shared	Filter apropos for section 8	none	only (8) lines print	13-help	X-help-apropos		
+Step09-b07	Step09.md	242	man info apropos	exercise	Search a man page with grep	none	man cp | grep recurs prints option lines	13-help	X-help-grep		
+Step10-b01	Step10.md	21	One-Stop Shopping	exercise	List /etc	none	ls /etc lists configuration files	14-scripts	X-script-etc		
+Step10-b02	Step10.md	88	Service Station	reference	List init scripts			14-scripts		Needs init.d on the host; not present on every system	
+Step10-b03	Step10.md	112	Service Station	reference	Stop the samba service			14-scripts		Host-changing; needs root and samba	
+Step10-b04	Step10.md	154	Package Management	reference	apt-get update output			14-scripts		Host-changing and network dependent	
+Step10-b05	Step10.md	187	Package Management	reference	apt-get dist-upgrade output			14-scripts		Host-changing and network dependent	
+Step10-b06	Step10.md	210	Package Management	reference	apt-get install output			14-scripts		Host-changing and network dependent	
+Step10-b07	Step10.md	258	Other Sources	reference	dpkg -i install			14-scripts		Host-changing; needs a .deb and root	
+Step10-b08	Step10.md	296	Which which is Which	exercise	Find a command with which	none	which prints the path of a command on PATH	14-scripts	X-script-which		
+Step10-b09	Step10.md	306	Which which is Which	exercise	Find files by name with locate	scratch dir	locate or find -name lists the match	14-scripts	X-script-locate	locate may be missing; find is the fallback	
+Step10-b10	Step10.md	345	Which which is Which	exercise	Show why ./ is needed	scratch dir foo script	foo alone is not found; ./foo runs	14-scripts	X-script-dotslash		
+Step10-b11	Step10.md	364	Which which is Which	shared	Run with a full path	scratch dir foo	script runs	14-scripts	X-script-dotslash		
+Step10-b12	Step10.md	372	Which which is Which	shared	Run with ./	scratch dir foo	script runs	14-scripts	X-script-dotslash		
+Step10-b13	Step10.md	391	Over and Over and Over	exercise	Read crontab format	scratch dir crontab file	crontab -l or a parsed file shows five time fields	14-scripts	X-script-cron	Reads a sample file; the user crontab is not changed	
+Step10-b14	Step10.md	419	Over and Over and Over	reference	Edit another user's crontab			14-scripts		Needs sudo and a second user	
+Step10-b15	Step10.md	443	Start Me Up	reference	sudo reboot			14-scripts		Would restart the host	
+Step10-b16	Step10.md	453	Start Me Up	reference	sudo shutdown -h now			14-scripts		Would halt the host	
+Step10-b17	Step10.md	470	Turn on Your Signals	exercise	Send signal 9 by number	scratch dir sleep process	process ends; wait shows status 137	14-scripts	X-script-signal		
+Step10-b18	Step10.md	480	Turn on Your Signals	shared	kill -9 short form	scratch dir sleep process	same as -s 9	14-scripts	X-script-signal		
+Step10-b19	Step10.md	487	Turn on Your Signals	shared	kill -s SIGKILL by name	scratch dir sleep process	same as -s 9	14-scripts	X-script-signal		
+Step10-b20	Step10.md	507	Exit Smiling	intentional-failure	ls of a missing file sets a non-zero exit code	scratch dir	echo $? prints non-zero after ls foo	14-scripts	X-script-exit		
+Step10-b21	Step10.md	536	Exit Smiling	exercise	&& runs second command only after success	scratch dir	second command runs only when first succeeds	14-scripts	X-script-and-or		
+Step10-b22	Step10.md	548	Exit Smiling	shared	|| runs second command only after failure	scratch dir	second command runs only when first fails	14-scripts	X-script-and-or		
+Step10-b23	Step10.md	560	Exit Smiling	shared	&& with first command failing	scratch dir	second command is skipped	14-scripts	X-script-and-or		
+Step10-b24	Step10.md	572	Exit Smiling	shared	|| with first command failing	scratch dir	second command runs	14-scripts	X-script-and-or		
+Step10-b25	Step10.md	590	Exit Smiling	shared	true and false exit codes	scratch dir	true gives 0; false gives 1	14-scripts	X-script-exit		
+Appendices-b01	Appendices.md	457	Keep It Simple	narrative	Markdown cross-reference sample			15-appendix		Shows source text of the book's own markup	
+Appendices-b02	Appendices.md	468	Keep It Simple	exercise	Find unbalanced bracket lines with chained grep	scratch dir md files	only lines with [ but no ] print	15-appendix	X-app-grep-chain		
+Appendices-b03	Appendices.md	487	Chain Gangs	exercise	mkdir -p and cd with &&	scratch tree	tree exists and the shell is inside it	15-appendix	X-app-chain		
+Appendices-b04	Appendices.md	496	Chain Gangs	shared	cd then run a command in a chain	scratch tree	chain stops on first failure	15-appendix	X-app-chain	Original uses /tmp/foo; exercise uses scratch dir	
+Appendices-b05	Appendices.md	517	Simple Scripts	exercise	Write and run a simple script	scratch dir	script runs and prints expected lines	15-appendix	X-app-script		
+Slides-1-i01	Slides-1.md	3	Title slide	artwork	License badge			04-intro		Licence credit; keep unchanged	
+Slides-1-i02	Slides-1.md	16	Title slide	artwork	Merv slide image			04-intro		Teaching mascot; keep unchanged	
+Slides01-b01	Slides01.md	38	set in bash	slide-duplicate	Slide copy of set	scratch dir	same as chapter	05-shell	X-shell-vars	Repeats Step01-b06	
+Slides01-b02	Slides01.md	51	set in CMD.EXE	slide-duplicate	Slide copy of Windows SET	none		05-shell	X-shell-vars	Repeats Step01-b07 (Windows only)	
+Slides01-b03	Slides01.md	66	echo	slide-duplicate	Slide copy of echo $HOME	scratch dir	same as chapter	05-shell	X-shell-vars	Repeats Step01-b08	
+Slides01-b04	Slides01.md	73	echo	slide-duplicate	Slide copy of Windows echo	none		05-shell	X-shell-vars	Repeats Step01-b09 (Windows only)	
+Slides01-b05	Slides01.md	87	Setting variables	slide-duplicate	Slide copy of FOO=myval	scratch dir	same as chapter	05-shell	X-shell-envprefix	Repeats Step01-b10	
+Slides01-b06	Slides01.md	96	A path	slide-duplicate	Slide copy of echo $PATH	scratch dir	same as chapter	05-shell	X-shell-path	Repeats Step01-b16	
+Slides02-b01	Slides02.md	10	ls	slide-duplicate	Slide copy of ls	Foo tree	same as chapter	06-files	X-files-ls	Repeats Step02-b02	
+Slides02-b02	Slides02.md	19	Dotfiles	slide-duplicate	Slide copy of ls -a	Foo tree	same as chapter	06-files	X-files-ls	Repeats Step02-b03	
+Slides02-b03	Slides02.md	38	List details	slide-duplicate	Slide copy of ls -l	Foo tree	same as chapter	06-files	X-files-ls	Repeats Step02-b04	
+Slides02-b04	Slides02.md	57	Combining parameters	slide-duplicate	Slide copy of ls -al	Foo tree	same as chapter	06-files	X-files-ls	Repeats Step02-b05	
+Slides02-b05	Slides02.md	85	cat	slide-duplicate	Slide copy of cat	scratch dir	same as chapter	06-files	X-files-cat	Repeats Step02-b09	
+Slides02-b06	Slides02.md	106	tail	slide-duplicate	Slide copy of tail	scratch dir	same as chapter	06-files	X-files-tail	Repeats Step02-b10	
+Slides02-b07	Slides02.md	122	Follow a file	slide-duplicate	Slide copy of tail -f	scratch dir	same as chapter	06-files	X-files-tail-f	Repeats Step02-b12	
+Slides02-b08	Slides02.md	139	sort	slide-duplicate	Slide copy of sort | tail	Invoices	same as chapter	06-files	X-files-sort	Repeats Step02-b20	
+Slides02-b09	Slides02.md	148	cp	slide-duplicate	Slide copy of cp	scratch dir	same as chapter	06-files	X-files-cpmv	Repeats Step02-b23	
+Slides02-b10	Slides02.md	156	mv	slide-duplicate	Slide copy of mv	scratch dir	same as chapter	06-files	X-files-cpmv	Repeats Step02-b26	
+Slides02-b11	Slides02.md	165	rm	slide-duplicate	Slide copy of rm	scratch dir	same as chapter	06-files	X-files-rm	Repeats Step02-b27	
+Slides02-b12	Slides02.md	171	Danger	slide-duplicate	Slide copy of the rm -rf warning	scratch dir	same as chapter	06-files	X-files-rm	Repeats Step02-b28	
+Slides02-b13	Slides02.md	182	Null and void	slide-duplicate	Slide copy of rm -rf *	scratch dir	same as chapter	06-files	X-files-rm	Repeats Step02-b28	
+Slides02-b14	Slides02.md	188	touch	slide-duplicate	Slide copy of touch	scratch dir	same as chapter	06-files	X-files-touch	Repeats Step02-b30	
+Slides02-b15	Slides02.md	197	Reset file time	slide-duplicate	Slide copy of touch -t	scratch dir	same as chapter	06-files	X-files-touch	Repeats Step02-b32	
+Slides02-b16	Slides02.md	206	mkdir	slide-duplicate	Slide copy of mkdir	scratch dir	same as chapter	06-files	X-files-mkdir-parents	Repeats Step02-b34	
+Slides02-b17	Slides02.md	214	cd	slide-duplicate	Slide copy of cd	none	same as chapter	06-files	X-files-cd	Repeats Step02-b36	
+Slides02-b18	Slides02.md	260	ls -l again	slide-duplicate	Slide copy of the permission listing	scratch dir	same as chapter	06-files	X-files-perms-read	Repeats Step02-b41	
+Slides02-b19	Slides02.md	320	Why won't it run	slide-duplicate	Slide copy of the exec bit demo	scratch dir	same as chapter	06-files	X-files-exec-bit	Repeats Step02-b48	
+Slides02-b20	Slides02.md	337	Compressing files	slide-duplicate	Slide copy of zip -r	Foo tree	same as chapter	06-files	X-files-zip	Uses zip; chapter uses unzip (zip is optional)	Slide shows zip -r foo foo with lower-case foo; chapter and samples/setup use Foo
+Slides02-b21	Slides02.md	357	tarballs	slide-duplicate	Slide copy of tar cvzf	Foo tree	same as chapter	06-files	X-files-tar	Repeats Step02-b53	
+Slides02-b22	Slides02.md	378	Soft links	slide-duplicate	Slide copy of ln -s	Foo tree	same as chapter	06-files	X-files-links	Repeats Step02-b55	
+Slides02-b23	Slides02.md	390	Hard links	slide-duplicate	Slide copy of ln	Foo tree	same as chapter	06-files	X-files-links	Repeats Step02-b55	
+Slides02-b24	Slides02.md	401	File systems	slide-duplicate	Slide copy of df	none	same as chapter	06-files	X-files-df	Repeats Step02-b60	
+Slides02-b25	Slides02.md	416	diff	slide-duplicate	Slide copy of diff	scratch dir	same as chapter	06-files	X-files-diff	Repeats Step02-b66	
+Slides03-b01	Slides03.md	14	Example	slide-duplicate	Slide copy of the find example	scratch tree	same as chapter	07-find	X-find-exec	Repeats Step03-b02	
+Slides03-b02	Slides03.md	26	Backslashes	slide-duplicate	Slide copy of the backslash example	scratch tree	same as chapter	07-find	X-find-exec	Repeats Step03-b03	
+Slides03-b03	Slides03.md	57	find -printf	exercise	find -printf with a format string	scratch dir files	each file prints path, owner and time on its own lines	07-find	X-find-printf	Slide only; the chapter lacks this example	
+Slides04-b01	Slides04.md	10	grep	slide-duplicate	Slide copy of the grep example	scratch dir	same as chapter	08-grep	X-grep-first	Repeats Step04-b01	
+Slides04-b02	Slides04.md	48	Why 2 problems	slide-duplicate	Slide copy of the URL regex	none		08-grep	X-grep-first	Repeats Step04-b03	
+Slides05-b01	Slides05.md	15	Output redirection	slide-duplicate	Slide copy of >	scratch dir	same as chapter	09-pipes	X-pipes-redirect	Repeats Step05-b02	
+Slides05-b02	Slides05.md	27	Input redirection	slide-duplicate	Slide copy of <	scratch dir	same as chapter	09-pipes	X-pipes-redirect	Repeats Step05-b03	
+Slides05-b03	Slides05.md	34	Input redirection	slide-duplicate	Slide copy of cat hw	scratch dir	same as chapter	09-pipes	X-pipes-redirect	Same result as <	
+Slides05-b04	Slides05.md	41	Errors	slide-duplicate	Slide copy of find -exec cat	scratch dir	same as chapter	09-pipes	X-pipes-stderr	Repeats Step05-b05	
+Slides05-b05	Slides05.md	55	Error redirection	slide-duplicate	Slide copy of 2>	scratch dir	same as chapter	09-pipes	X-pipes-stderr	Repeats Step05-b06	
+Slides05-b06	Slides05.md	70	Logging ALL output	slide-duplicate	Slide copy of 2>&1	scratch dir	same as chapter	09-pipes	X-pipes-stderr	Repeats Step05-b07	
+Slides05-b07	Slides05.md	85	Rewrite vs append	slide-duplicate	Slide copy of >	scratch dir	same as chapter	09-pipes	X-pipes-append	Repeats Step05-b09	
+Slides05-b08	Slides05.md	91	Rewrite vs append	slide-duplicate	Slide copy of >>	scratch dir	same as chapter	09-pipes	X-pipes-append	Repeats Step05-b10	
+Slides05-b09	Slides05.md	97	Everyone line up	slide-duplicate	Slide copy of the tr pipeline	scratch dir	same as chapter	09-pipes	X-pipes-chain	Repeats Step05-b11	
+Slides05-b10	Slides05.md	108	Two places at once	slide-duplicate	Slide copy of tee	scratch tree	same as chapter	09-pipes	X-pipes-tee	Repeats Step05-b12; same tee defect	Same "tee >" defect as the chapter
+Slides07-b01	Slides07.md	29	Sending mail	slide-duplicate	Slide copy of email	none		11-network	X-net-smtp	Repeats Step07-b14 (reference)	
+Slides08-b01	Slides08.md	15	/proc file system	slide-duplicate	Slide copy of /proc/cpuinfo	none	same as chapter	12-process	X-proc-proc	Repeats Step08-b09	
+Slides08-b02	Slides08.md	36	Sawing logs	slide-duplicate	Slide copy of ls /var/log	scratch dir	same as chapter	12-process	X-proc-log	Repeats Step08-b10	
+Slides10-b01	Slides10.md	8	/etc	slide-duplicate	Slide copy of ls -l /etc	none	same as chapter	14-scripts	X-script-etc	Repeats Step10-b01	
