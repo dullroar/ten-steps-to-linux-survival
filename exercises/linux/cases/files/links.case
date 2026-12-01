@@ -1,0 +1,38 @@
+# Step02: soft links and hard links, told apart by behavior.
+@inventory Step02-b55 Step02-b56 Step02-b57
+@fixture practice
+@script
+cd Foo
+ln -s a MyThesis.doc
+ln -s d Dee
+ln b B
+ln b d/b
+ls -l Dee MyThesis.doc | cut -c1
+echo "link count of b: $(ls -l b | awk '{print $2}')"
+[ "$(stat -c %i b)" = "$(stat -c %i B)" ] && echo "b and B share an inode"
+[ "$(stat -c %i b)" != "$(stat -c %i MyThesis.doc)" ] && echo "the soft link has its own inode"
+echo "This is b." > b
+cat B
+cat d/b
+rm b
+if cat b 2> /dev/null; then echo "unexpected"; fi
+cat B
+echo "link count of B: $(ls -l B | awk '{print $2}')"
+rm B
+cat d/b
+rm d/b
+ls d
+@stdout
+l
+l
+link count of b: 3
+b and B share an inode
+the soft link has its own inode
+This is b.
+This is b.
+This is b.
+link count of B: 2
+This is b.
+e
+@note
+After the last rm the data is gone. The directory d still holds its own file e.

@@ -1,0 +1,32 @@
+# Step02: tar create, list, compress and extract. Also covers the archive check.
+@inventory Step02-b07 Step02-b49 Step02-b51 Step02-b52 Step02-b53 Step02-b54
+@fixture practice
+@script
+tar cvf Foo.tar Foo/* > /dev/null
+tar -c -v -f Foo2.tar Foo/* > /dev/null
+tar --create --verbose --file=Foo3.tar Foo/* > /dev/null
+cmp Foo.tar Foo2.tar
+cmp Foo.tar Foo3.tar
+echo "styles agree"
+tar tf Foo.tar
+tar cvzf Foo.tgz Foo > /dev/null
+gzip -t Foo.tgz
+echo "gzip ok"
+mkdir elsewhere
+cd elsewhere
+tar xvf ../Foo.tgz > /dev/null
+find Foo | sort
+@stdout
+styles agree
+Foo/a
+Foo/b
+Foo/c
+Foo/d/
+Foo/d/e
+gzip ok
+Foo
+Foo/a
+Foo/b
+Foo/c
+Foo/d
+Foo/d/e

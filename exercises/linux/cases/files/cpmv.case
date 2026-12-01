@@ -1,0 +1,19 @@
+# Step02: copy files and directories, then rename a file.
+@inventory Step02-b23 Step02-b24 Step02-b25 Step02-b26 Slides02-b09 Slides02-b10
+@script
+echo "dear diary" > diary.txt
+cp diary.txt diary.bak
+cmp diary.txt diary.bak
+mkdir thisdir
+touch thisdir/one thisdir/two
+cp -r thisdir thatdir
+cp --recursive thisdir thatdir2
+echo "short:" $(ls thatdir)
+echo "long:" $(ls thatdir2)
+touch thismonth.log
+mv thismonth.log lastmonth.log
+echo "logs:" $(ls *.log)
+@stdout
+short: one two
+long: one two
+logs: lastmonth.log

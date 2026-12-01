@@ -1,0 +1,13 @@
+# Step02: the end of a file with tail, on a local 30-line log.
+@inventory Step02-b10 Step02-b11 Slides02-b06
+@script
+seq 1 30 | sed 's/^/line /' > local.log
+tail local.log | head -n 1
+tail local.log | wc -l
+tail -n 15 local.log | head -n 1
+tail -n 15 local.log | wc -l
+@stdout
+line 21
+10
+line 16
+15

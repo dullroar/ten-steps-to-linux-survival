@@ -1,0 +1,17 @@
+# Step02: zip archives. zip and unzip are optional. Without them the case lists the
+# members with the Python zipfile module and says so.
+@inventory Step02-b50
+@fixture practice
+@script
+if command -v zip > /dev/null && command -v unzip > /dev/null; then
+  zip -r Foo Foo > /dev/null
+  unzip -l Foo.zip
+else
+  echo "skip: zip or unzip is not installed; using python3 -m zipfile"
+  python3 -m zipfile -c Foo.zip Foo
+  python3 -m zipfile -l Foo.zip
+fi
+@stdout-contains
+Foo/d/e
+@note
+The book command "unzip Foo" works: unzip adds .zip. It is not a defect.

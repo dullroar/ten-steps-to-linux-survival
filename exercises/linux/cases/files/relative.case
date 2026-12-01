@@ -1,0 +1,25 @@
+# Step02: relative paths with . and .. in a new directory.
+# The original starts in an empty Foo; the practice Foo is not empty, so this uses Lab.
+@inventory Step02-b40
+@fixture practice
+@script
+mkdir Lab
+cd Lab
+mkdir Bar Baz
+echo "Lab:" $(ls)
+cd Bar
+touch a b c
+echo "Bar:" $(ls)
+cd ../Baz
+touch d e f
+echo "Baz:" $(ls)
+echo "parent:" $(ls ..)
+echo "sibling:" $(ls ../Bar)
+echo "here:" $(ls ./)
+@stdout
+Lab: Bar Baz
+Bar: a b c
+Baz: d e f
+parent: Bar Baz
+sibling: a b c
+here: d e f

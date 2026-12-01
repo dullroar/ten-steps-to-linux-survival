@@ -1,0 +1,18 @@
+# Step02: look at directories and files with ls.
+@inventory Step02-b01 Step02-b02 Step02-b03 Step02-b04 Step02-b05 Slides02-b01 Slides02-b02 Slides02-b03 Slides02-b04
+@fixture practice
+@script
+ls / | grep -x -e etc -e usr
+cd Foo
+echo "plain:" $(ls)
+echo "all:" $(ls -a | tr '\n' ' ')
+ls -l | grep -c '^[-d][rwx-]\{9\}'
+ls -al | head -n 3 | tail -n 2 | awk '{print $NF}'
+@stdout
+etc
+usr
+plain: a b c d
+all: . .. a b c d
+4
+.
+..

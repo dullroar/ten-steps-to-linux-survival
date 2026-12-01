@@ -1,0 +1,24 @@
+# Step02: owner, group and mode of a file you made. chown needs privilege, so it is not run.
+# The original uses the group git; this case uses your own group.
+@inventory Step02-b43 Step02-b44 Step02-b45 Step02-b46 Step02-b47
+@script
+echo "echo hi" > foo
+chmod 744 foo
+[ "$(ls -l foo | awk '{print $3}')" = "$(id -un)" ] && echo "owner is me"
+chgrp "$(id -gn)" foo
+[ "$(ls -l foo | awk '{print $4}')" = "$(id -gn)" ] && echo "group is mine"
+ls -l foo | cut -c1-10
+chmod g+x,o-r foo
+ls -l foo | cut -c1-10
+chmod u+rwx,g+rwx,o- foo
+ls -l foo | cut -c1-10
+chmod 700 foo
+chmod 770 foo
+ls -l foo | cut -c1-10
+@stdout
+owner is me
+group is mine
+-rwxr--r--
+-rwxr-x---
+-rwxrwx---
+-rwxrwx---
