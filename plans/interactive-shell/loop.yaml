@@ -1,3 +1,10 @@
-jobs: 2
+# Run settings. Sonnet at medium effort for every step.
+jobs: 3
+max_attempts: 4
+max_step_usd: 15
 step_timeout_minutes: 90
 gate_timeout_minutes: 30
+claude_model_standard: sonnet
+claude_model_light: sonnet
+claude_effort_standard: medium
+claude_effort_light: medium

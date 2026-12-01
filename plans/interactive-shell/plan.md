@@ -39,3 +39,14 @@ From the repository root with the sibling driver installed, run:
 ```sh
 ../ralph-looper/ralph-looper --repo . --plan interactive-shell
 ```
+
+## Loop environment
+
+These facts are true for the machine that runs the loop. They are not reader requirements.
+
+- On `PATH`: `python3` (standard library only), `bash`, `make`, `pandoc` 3.1, `vim`, `ex`, `ed`, `man`, `tar`, `awk`, `nc`, `docker`, `xelatex` and `makeindex` (TeX Live). `zip`, `unzip` and a host `busybox` are not installed. Use the `busybox` Docker image if a lesson needs BusyBox.
+- You cannot install packages. If a tool is missing, write its name under "Resume notes" and end with `blocked`.
+- To run a tool that the shell rules refuse, put the command in a script file inside your `touches` and run it with `bash` or from `python3`.
+- Record each reproduced defect in `exercises/linux/cases/<group>/defects.md`, one table row for each defect: inventory ID, original location, failing input, expected behavior, passing case.
+- If a shared file outside your `touches` (for example `verify.py`, `inventory.tsv`, `samples/setup`) has a defect that stops your gate, do not change it. Write the file, the failing input and the necessary change under "Resume notes", commit, and end with `blocked`. The operator repairs shared files.
+- Commit only source files. Do not commit build output, logs or temporary directories.
