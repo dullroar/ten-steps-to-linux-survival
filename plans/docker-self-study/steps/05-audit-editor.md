@@ -1,6 +1,6 @@
 ---
 id: 05-audit-editor
-status: pending
+status: done
 depends_on: [01-coverage-contract]
 touches:
   - exercises/linux/coverage/catalog/editor.tsv
@@ -9,7 +9,7 @@ gate: python3 exercises/linux/coverage/check.py audit editor
 requirements: [R1, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Gate: python3 exercises/linux/coverage/check.py audit editor -> audit ok: editor, 151 rows, 0 problems (2026-12-01). By kind: keys 69, exercise 29, output 19, variation 15, check 12, narrative 4, glossary 2, error 1; no blocked, no platform-excluded. Step06.md is identical at b30be8b and now, so base_loc equals cur_loc. Difficult row: C-Step06-030 (Step06.md:162, arrow keys in insert mode): the book shows garbage A lines from Cygwin, modern vim moves the cursor, so the replay must record which outcome occurred and assert either one."
 ---
 
 # Inventory the reader actions in Step06.md
