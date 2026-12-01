@@ -9,6 +9,8 @@ Every instructional demonstration gets a runnable exercise or a documented equiv
 ### R3. Make the examples repeatable
 Practice and cleanup stay in disposable directories under an ordinary user account. Verify expected successes and intended errors, plus reset and rerun. Substitute local fixtures for host changes or third-party services. Fix every confirmed example bug and retain a case that would have caught it.
 
+Docker, BusyBox and Windows Sandbox are available as optional demo or exercise environments. Choose one when it helps teach a specific example. Keep the ordinary Bash setup usable on its own.
+
 ### R4. Publishable source and reader editions
 The Makefile builds fresh book and slide targets. The generated Markdown supplies README. A reader can find and follow the exercise from the source, rendered or printed edition.
 
