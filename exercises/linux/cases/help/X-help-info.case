@@ -1,0 +1,17 @@
+# Step09: read an info node without the interactive reader. --output=- prints the node to standard output.
+# Variation: ask for the node of another tool, for example info coreutils 'ls invocation'.
+@inventory Step09-b04
+@script
+if ! command -v info >/dev/null 2>&1; then
+  echo "skip: info is not installed"
+  exit 0
+fi
+if ! info --output=- find > find.txt 2>/dev/null || [ ! -s find.txt ]; then
+  echo "skip: no info manual for find (install the findutils documentation)"
+  exit 0
+fi
+grep -c -i 'find' find.txt | awk '{ print ($1 > 0) ? "info find read" : "FAIL: empty" }'
+@stdout-not-contains
+FAIL
+@note
+The skip message is the visible result when info or the manual is absent.
