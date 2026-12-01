@@ -1,0 +1,56 @@
+# Step03: name test, time test, -exec, and what each backslash does. Local tree replaces the CIFS share.
+@inventory Step03-b02 Step03-b03 Slides03-b01 Slides03-b02
+@fixture practice
+@script
+mkdir -p Lab/logs/0004 Lab/logs/0005 Lab/logs/0010
+touch -d '2020-01-01 10:00' Lab/logs/0004/old.dat Lab/logs/0005/old.dat
+touch -d '2020-01-02 10:00' Lab/logchecker.csv
+touch -d '2020-01-03 10:00' Lab/logs/0004/new.dat Lab/logs/0005/new.dat Lab/logs/0010/new.dat
+touch -d '2020-01-03 10:00' Lab/logs/0005/new.txt
+cat > Lab/checker <<'EOF'
+#!/bin/bash
+echo "checked $1"
+EOF
+chmod +x Lab/checker
+cd Lab
+echo "-- the book command, local paths"
+find logs/000[4-9] -name \*.dat -newer logchecker.csv -exec ./checker \{\} \; | sort
+echo "-- no -newer test: all .dat files"
+find logs/000[4-9] -name \*.dat | sort
+echo "-- quoted wildcard works the same as a backslash"
+find logs -name '*.dat' -newer logchecker.csv | sort
+echo "-- unquoted wildcard, cwd has a match"
+touch here.dat other.dat
+find logs -name *.dat 2>&1 | head -n 1
+rm here.dat other.dat
+echo "-- unquoted braces and semicolon"
+find logs -name new.dat -exec echo {} ';' | sort
+echo "-- missing the space before the semicolon"
+find logs -name new.dat -exec echo {}\; 2>&1 | head -n 1
+echo "-- plus form"
+find logs -name new.dat -exec echo {} + | tr ' ' '\n' | sort
+@stdout
+-- the book command, local paths
+checked logs/0004/new.dat
+checked logs/0005/new.dat
+-- no -newer test: all .dat files
+logs/0004/new.dat
+logs/0004/old.dat
+logs/0005/new.dat
+logs/0005/old.dat
+-- quoted wildcard works the same as a backslash
+logs/0004/new.dat
+logs/0005/new.dat
+logs/0010/new.dat
+-- unquoted wildcard, cwd has a match
+find: paths must precede expression: `other.dat'
+-- unquoted braces and semicolon
+logs/0004/new.dat
+logs/0005/new.dat
+logs/0010/new.dat
+-- missing the space before the semicolon
+find: missing argument to `-exec'
+-- plus form
+logs/0004/new.dat
+logs/0005/new.dat
+logs/0010/new.dat
