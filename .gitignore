@@ -7,6 +7,7 @@ desktop.ini
 *.ilg
 *.ind
 *.ist
+!indexstyle.ist
 *.lof
 *.log
 *.out
