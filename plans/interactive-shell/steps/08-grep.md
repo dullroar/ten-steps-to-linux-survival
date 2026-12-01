@@ -1,6 +1,6 @@
 ---
 id: 08-grep
-status: pending
+status: done
 depends_on: [03-verifier]
 touches:
   - Step04.md
@@ -8,9 +8,9 @@ touches:
 lane: none
 gate: python3 exercises/linux/verify.py grep
 requirements: [R1, R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-01T21:47:22Z"
+evidence: gate passed 2026-12-01 (driver-verified)
 ---
 
 # Search and summarize invoice contents

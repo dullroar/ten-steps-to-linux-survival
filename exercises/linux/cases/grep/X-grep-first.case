@@ -1,0 +1,23 @@
+@inventory Step04-b01 Slides04-b01
+@fixture practice
+@note The shell expands the wildcard before grep runs. A regex star repeats the item before it. Variation - quotes stop the shell from expanding ca*t.
+@script
+mkdir grepdemo
+cd grepdemo
+touch a b c
+echo This sequence of characters is called a \"string\". > d
+grep is *
+touch cat cart
+ls ca*t
+echo "cart-count=$(echo cart | grep -c 'ca*t' || true)"
+echo "caat-count=$(echo caat | grep -c 'ca*t')"
+echo ca*t
+echo 'ca*t'
+@stdout
+d:This sequence of characters is called a "string".
+cart
+cat
+cart-count=0
+caat-count=1
+cart cat
+ca*t
