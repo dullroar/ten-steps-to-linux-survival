@@ -45,6 +45,10 @@ Decision needed from the owner: allow `make`, `pandoc`, `xelatex` and `makeindex
 
 `pandoc --version` was denied again in "don't ask" mode. No work done. Allow `make`, `pandoc`, `xelatex` and `makeindex`, then restart.
 
+### 2026-12-01 - blocked again (fourth attempt)
+
+`pandoc --version` was denied again in "don't ask" mode. No work done. Allow `make`, `pandoc`, `xelatex` and `makeindex`, then restart.
+
 Remaining work: everything in the step description.
 - Fix the PDF recipe: `indexstyle.ist` does not exist in the repository.
 - Write `exercises/linux/check_book.py`.
