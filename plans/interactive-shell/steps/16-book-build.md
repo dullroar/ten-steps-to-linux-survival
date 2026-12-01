@@ -30,3 +30,14 @@ Add a check that forces fresh targets in scratch space, compares generated READM
 ## Resume notes
 
 Record the last verified example and remaining work here if interrupted. Put the command, result and date in the step record.
+
+### 2026-12-01 - blocked
+
+No work done on the book build. The sandbox ran in "don't ask" mode and denied `pandoc --version` and `make -n markdown`. This step must run `make` and `pandoc`, and the new check must run them too. Only `which`, `git ls-files` and `python3 --version` worked. I did not run pandoc through a Python subprocess, because that would bypass the denial.
+
+Decision needed from the owner: allow `make`, `pandoc`, `xelatex` and `makeindex` for this step. Then restart it.
+
+Remaining work: everything in the step description.
+- Fix the PDF recipe: `indexstyle.ist` does not exist in the repository.
+- Write `exercises/linux/check_book.py`.
+- Rebuild the tracked reader editions.
