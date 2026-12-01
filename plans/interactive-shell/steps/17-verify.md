@@ -1,15 +1,15 @@
 ---
 id: 17-verify
-status: pending
+status: done
 depends_on: [16-book-build]
 touches:
   - exercises/linux/verification.md
 lane: none
 gate: python3 exercises/linux/check_inventory.py && bash exercises/linux/test_workspace.sh && python3 exercises/linux/test_verify.py && python3 exercises/linux/verify.py --all && python3 exercises/linux/check_book.py && python3 scripts/check_context.py
 requirements: [R1, R2, R3, R4]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-01T22:04:09Z"
+evidence: gate passed 2026-12-01 (driver-verified)
 ---
 
 # Replay the complete book from a clean checkout
