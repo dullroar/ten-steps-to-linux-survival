@@ -1,0 +1,24 @@
+# Step05: build the pipeline one stage at a time. ./mycmd is a stub.
+@inventory Step05-b11 Slides05-b09
+@note Variation - tr turns backslashes into slashes. The exercise supplies ./mycmd because the book does not.
+@script
+printf '%s\n' 'dir\one' > a.txt
+printf '%s\n' 'dir\two' > b.txt
+printf '%s\n' '#!/bin/bash' 'echo "mycmd got: $1"' > mycmd
+chmod u+x mycmd
+echo "--- stage 1"
+cat *.txt
+echo "--- stage 2"
+cat *.txt | tr '\\' '/'
+echo "--- stage 3"
+cat *.txt | tr '\\' '/' | while read line ; do ./mycmd "$line" ; done
+@stdout
+--- stage 1
+dir\one
+dir\two
+--- stage 2
+dir/one
+dir/two
+--- stage 3
+mycmd got: dir/one
+mycmd got: dir/two
