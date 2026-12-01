@@ -1,0 +1,25 @@
+# Step08: logs live in a log folder. A local folder replaces /var/log.
+@inventory Step08-b10 Step08-b11 Slides08-b02
+@note Defect - cat file | grep -i error is a useless use of cat. grep reads the file directly. Variation - grep -ci counts the lines.
+@script
+mkdir logs
+printf '%s\n' 'boot ok' 'EXT4-fs: re-mounted. Opts: errors=remount-ro' 'disk Error 7' 'all fine' > logs/dmesg
+printf '%s\n' 'started' 'stopped' > logs/syslog
+ls logs
+echo "--- book form"
+cat logs/dmesg | grep -i error
+echo "--- direct form"
+grep -i error logs/dmesg
+echo "--- count"
+grep -ci error logs/dmesg
+@stdout
+dmesg
+syslog
+--- book form
+EXT4-fs: re-mounted. Opts: errors=remount-ro
+disk Error 7
+--- direct form
+EXT4-fs: re-mounted. Opts: errors=remount-ro
+disk Error 7
+--- count
+2
