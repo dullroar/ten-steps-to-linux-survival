@@ -1,6 +1,6 @@
 ---
 id: 15-appendix
-status: pending
+status: done
 depends_on: [03-verifier]
 touches:
   - Appendices.md
@@ -9,9 +9,9 @@ touches:
 lane: none
 gate: python3 exercises/linux/verify.py appendix
 requirements: [R1, R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-01T21:51:24Z"
+evidence: gate passed 2026-12-01 (driver-verified)
 ---
 
 # Run the appendix examples

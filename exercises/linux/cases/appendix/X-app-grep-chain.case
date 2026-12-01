@@ -1,0 +1,16 @@
+# Appendices: find lines with an opening bracket but no closing bracket.
+@inventory Appendices-b02
+@note Variation - grep -c counts the lines that the chain finds. The exercise makes its own Markdown files.
+@script
+printf '%s\n' 'See [Important System' 'Directories.](http://example.com/dirs.html)' 'A [whole link](http://example.com) on one line.' > one.md
+printf '%s\n' 'if [ $rc != 0 ]; then' 'if [ $rc = 0' > two.md
+echo "--- chain"
+grep '\[' *.md | grep -v ']'
+echo "--- variation"
+grep '\[' *.md | grep -v ']' | wc -l
+@stdout
+--- chain
+one.md:See [Important System
+two.md:if [ $rc = 0
+--- variation
+2
