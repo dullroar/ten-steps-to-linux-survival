@@ -1,0 +1,46 @@
+# Step03: -print, -printf, -ls and -delete on a scratch directory a b c.
+@inventory Step03-b04
+@script
+mkdir lab
+cd lab
+touch a b c
+echo "-- print is the default"
+diff <(find . -type f | sort) <(find . -type f -print | sort) && echo same
+echo "-- printf report"
+touch -d '2015-10-21 11:02:51' a b c
+find . -type f -printf '%p\n%u\n%TY-%Tm-%TdT%TH:%TM:%TS\n\n' | awk 'NF {print $1}' | sed 's/\.[0-9]*$//' | sort | uniq -c | awk '{print $1, $2}' | sort -k2 | head -n 3
+echo "-- user field is the current user"
+test "$(find a -printf '%u')" = "$(id -un)" && echo owner-ok
+echo "-- date field"
+find a -printf '%TY-%Tm-%Td\n'
+echo "-- ls action"
+find . -type f -ls | wc -l
+echo "-- delete one name"
+find . -name b -delete
+find . -type f | sort
+echo "-- test before delete"
+find . -name a -delete -o -name zzz -print
+ls | sort
+echo "-- delete placed first removes everything below the start"
+find . -delete 2>/dev/null || true
+ls -A | wc -l
+@stdout
+-- print is the default
+same
+-- printf report
+1 ./a
+1 ./b
+1 ./c
+-- user field is the current user
+owner-ok
+-- date field
+2015-10-21
+-- ls action
+3
+-- delete one name
+./a
+./c
+-- test before delete
+c
+-- delete placed first removes everything below the start
+0
