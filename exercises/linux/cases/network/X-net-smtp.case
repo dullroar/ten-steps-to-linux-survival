@@ -1,0 +1,64 @@
+# Step07: speak SMTP by hand to a small local server that prints a greeting. Nothing is delivered.
+@inventory Step07-b16 Slides07-b01
+@note Defect - the book types a bare HELO. The protocol needs a host name after it, and most servers answer 501 to the bare form. The fix is HELO myhost.
+@script
+cat > fakesmtp.py <<'EOF'
+import socketserver, sys
+socketserver.TCPServer.allow_reuse_address = True
+class Handler(socketserver.StreamRequestHandler):
+    def handle(self):
+        def send(text):
+            self.wfile.write((text + "\r\n").encode())
+        send("220 localhost fake SMTP ready")
+        in_data = False
+        for raw in self.rfile:
+            line = raw.decode().rstrip("\r\n")
+            if in_data:
+                if line == ".":
+                    in_data = False
+                    send("250 Queued")
+                continue
+            word = line.upper()
+            if word == "HELO" or word == "HELO ":
+                send("501 HELO needs a host name")
+            elif word.startswith(("HELO ", "MAIL FROM:", "RCPT TO:")):
+                send("250 OK")
+            elif word == "DATA":
+                in_data = True
+                send("354 End data with <CR><LF>.<CR><LF>")
+            elif word == "QUIT":
+                send("221 Bye")
+                return
+            else:
+                send("500 Unknown command")
+with socketserver.TCPServer(("127.0.0.1", int(sys.argv[1])), Handler) as server:
+    server.serve_forever()
+EOF
+port=$((20000 + RANDOM % 20000))
+python3 fakesmtp.py $port > /dev/null 2>&1 &
+server=$!
+sleep 1
+echo "--- the book form: a bare HELO"
+exec 3<>/dev/tcp/127.0.0.1/$port
+printf 'HELO\r\nQUIT\r\n' >&3
+cat <&3 | tr -d '\r'
+exec 3>&-
+echo "--- with a host name"
+exec 3<>/dev/tcp/127.0.0.1/$port
+printf 'HELO myhost\r\nMAIL FROM:<me@example.test>\r\nRCPT TO:<you@example.test>\r\nDATA\r\nThis is an email.\r\n.\r\nQUIT\r\n' >&3
+cat <&3 | tr -d '\r'
+exec 3>&-
+kill $server
+@stdout
+--- the book form: a bare HELO
+220 localhost fake SMTP ready
+501 HELO needs a host name
+221 Bye
+--- with a host name
+220 localhost fake SMTP ready
+250 OK
+250 OK
+250 OK
+354 End data with <CR><LF>.<CR><LF>
+250 Queued
+221 Bye

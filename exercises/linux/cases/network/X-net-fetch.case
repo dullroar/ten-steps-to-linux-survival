@@ -1,0 +1,29 @@
+# Step07: fetch a script, read it, then run it. A local file:// URL replaces foocorp.com.
+@inventory Step07-b09 Step07-b10 Step07-b11 Step07-b12
+@note The "bad" script only prints a line. It never deletes anything. The point is the order: save, read, then run.
+@script
+mkdir foocorp
+printf '%s\n' '#!/bin/bash' "# I'm a script from a bad guy, check out the next line!" 'echo "bad guy: this line could have deleted your files"' > foocorp/install.sh
+echo "--- save it first, then read it"
+curl -s file://$PWD/foocorp/install.sh > install.sh
+cat install.sh
+echo "--- piped straight into bash, with no look"
+curl -s file://$PWD/foocorp/install.sh | bash
+echo "--- a good script: save, read, chmod, run"
+printf '%s\n' '#!/bin/bash' "# I'm a script from a good guy." 'echo "installing good stuff"' > foocorp/install.sh
+curl -s file://$PWD/foocorp/install.sh > install.sh
+cat install.sh
+chmod 770 install.sh
+./install.sh
+@stdout
+--- save it first, then read it
+#!/bin/bash
+# I'm a script from a bad guy, check out the next line!
+echo "bad guy: this line could have deleted your files"
+--- piped straight into bash, with no look
+bad guy: this line could have deleted your files
+--- a good script: save, read, chmod, run
+#!/bin/bash
+# I'm a script from a good guy.
+echo "installing good stuff"
+installing good stuff
