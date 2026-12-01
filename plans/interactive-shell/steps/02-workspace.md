@@ -26,4 +26,4 @@ If a lesson benefits from a disposable environment, document the launch and rese
 
 ## Resume notes
 
-Record the last verified example and remaining work here if interrupted. Put the command, result and date in the step record.
+Done 2026-12-01. `bash exercises/linux/test_workspace.sh` gives ALL PASS. `bash exercises/linux/env/docker.sh test` also gives ALL PASS in ubuntu:24.04.
