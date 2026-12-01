@@ -1,0 +1,20 @@
+# Step02: touch creates files and sets times; mkdir adds a directory.
+@inventory Step02-b30 Step02-b31 Step02-b32 Step02-b33 Slides02-b14
+@fixture practice
+@script
+touch NewEmptyDissertation.doc
+wc -c < NewEmptyDissertation.doc
+touch -d '2000-01-01 00:00' old.doc
+touch -r old.doc ref
+touch old.doc
+if [ old.doc -nt ref ]; then echo "mtime moved forward"; fi
+touch -t 201412242300 NewEmptyDissertation.doc
+ls -l NewEmptyDissertation.doc | grep -o 'Dec 24  2014 NewEmptyDissertation.doc'
+cd Foo
+mkdir Bar
+echo "Foo:" $(ls)
+@stdout
+0
+mtime moved forward
+Dec 24  2014 NewEmptyDissertation.doc
+Foo: Bar a b c d

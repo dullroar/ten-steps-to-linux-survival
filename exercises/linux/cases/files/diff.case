@@ -1,0 +1,40 @@
+# Step02: compare two versions of a file. The original diffs the book source; this uses two small files.
+@inventory Step02-b63 Step02-b64 Step02-b65 Step02-b66
+@no-errexit
+@script
+printf 'FOO=1\n\nSOME=THINGS\nSTAY=THE\nSAME=ALWAYS\n\nBAR=Xyzzy\n' > orig.conf
+printf 'FOO=2\n\nSOME=THINGS\nSTAY=THE\nSAME=ALWAYS\n\n' > new.conf
+cat orig.conf
+echo "---"
+cat new.conf
+echo "---"
+diff orig.conf new.conf
+echo "diff exit status: $?"
+cmp orig.conf orig.conf && echo "same file: no output from diff"
+diff orig.conf orig.conf
+echo "diff exit status: $?"
+@stdout
+FOO=1
+
+SOME=THINGS
+STAY=THE
+SAME=ALWAYS
+
+BAR=Xyzzy
+---
+FOO=2
+
+SOME=THINGS
+STAY=THE
+SAME=ALWAYS
+
+---
+1c1
+< FOO=1
+---
+> FOO=2
+7d6
+< BAR=Xyzzy
+diff exit status: 1
+same file: no output from diff
+diff exit status: 0

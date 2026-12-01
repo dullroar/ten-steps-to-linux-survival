@@ -1,0 +1,14 @@
+# Step02: short and long parameters. ls -r reverses; ls -R recurses.
+@inventory Step02-b06 Step02-b08
+@fixture practice
+@script
+cd Foo
+echo "reverse:" $(ls -r)
+ls -R | grep -x -e './d:' -e 'e'
+diff <(ls -a) <(ls --all)
+echo "same output"
+@stdout
+reverse: d c b a
+./d:
+e
+same output

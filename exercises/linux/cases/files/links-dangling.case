@@ -1,0 +1,20 @@
+# Step02: removing the target of a soft link leaves a dangling link.
+@inventory Step02-b58 Step02-b59
+@fixture practice
+@script
+cd Foo
+ln -s a MyThesis.doc
+rm a
+ls
+[ -L MyThesis.doc ] && echo "the link is still listed"
+[ ! -e MyThesis.doc ] && echo "but its target is gone"
+cat MyThesis.doc 2> err.txt || true
+cat err.txt
+@stdout
+MyThesis.doc
+b
+c
+d
+the link is still listed
+but its target is gone
+cat: MyThesis.doc: No such file or directory

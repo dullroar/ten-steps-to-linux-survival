@@ -1,0 +1,29 @@
+# Step02: rm has no prompt. The space in "rm * .bak" removes everything.
+# Every deletion happens inside the case's disposable working directory.
+@inventory Step02-b27 Step02-b28 Step02-b29 Slides02-b11 Slides02-b12 Slides02-b13
+@script
+touch desktop.ini keep.txt
+rm desktop.ini
+echo "after rm:" $(ls)
+mkdir MyDissertation
+cd MyDissertation
+touch Bibliography.bak Bibliography.doc Dissertation.bak Dissertation.doc
+echo "before:" $(ls)
+if rm * .bak 2> oops.err; then echo "unexpected success"; fi
+echo "after oops: [$(ls)]"
+cat oops.err
+touch Bibliography.bak Bibliography.doc Dissertation.bak Dissertation.doc
+ls *.bak
+rm *.bak
+echo "after safe rm:" $(ls)
+rm -rf *
+echo "after rm -rf: [$(ls)]"
+@stdout
+after rm: keep.txt
+before: Bibliography.bak Bibliography.doc Dissertation.bak Dissertation.doc
+after oops: [oops.err]
+rm: cannot remove '.bak': No such file or directory
+Bibliography.bak
+Dissertation.bak
+after safe rm: Bibliography.doc Dissertation.doc oops.err
+after rm -rf: []

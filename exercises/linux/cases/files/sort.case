@@ -1,0 +1,53 @@
+# Step02: sort the invoice lines. Text order and numeric order differ.
+@inventory Step02-b14 Step02-b15 Step02-b16 Step02-b17 Step02-b18 Step02-b19 Step02-b20 Step02-b21 Step02-b22 Slides02-b08
+@fixture practice
+@script
+cd Invoices
+pwd | grep -c '/Invoices$'
+cat * | wc -l
+echo "--- sort *"
+sort * | head -n 2
+echo "--- sort -k 2 (C locale, no -b)"
+sort -k 2 * | head -n 2
+echo "--- sort -b -k 2"
+sort -b -k 2 * | head -n 2
+echo "--- sort -b -k 3 (text order)"
+sort -b -k 3 * | head -n 4
+echo "--- sort -k 3 -n (numeric order)"
+sort -k 3 -n * | head -n 3
+echo "--- three largest"
+sort -k 3 -n * | tail -n 3
+echo "--- unique"
+sort -k 3 -n -u * | grep -c 'Truck   tires'
+sort -k 3 -n -u * > short.out
+sort --key 3 --numeric-sort --unique * > long.out
+cmp short.out long.out
+echo "long form agrees"
+@stdout
+1
+11
+--- sort *
+Combine brakes  400
+Combine motor   1500
+--- sort -k 2 (C locale, no -b)
+Truck   brakes  200
+Truck   tires   400
+--- sort -b -k 2
+Truck   brakes  200
+Tractor brakes  300
+--- sort -b -k 3 (text order)
+Truck   winch   100
+Tractor motor   1000
+Combine motor   1500
+Truck   brakes  200
+--- sort -k 3 -n (numeric order)
+Truck   winch   100
+Truck   brakes  200
+Tractor brakes  300
+--- three largest
+Combine motor   1500
+Tractor tires   2000
+Combine tires   2500
+--- unique
+1
+long form agrees

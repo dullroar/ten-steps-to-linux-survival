@@ -1,0 +1,16 @@
+# Step02: relative soft links are read from the link's own directory.
+# rm -rf * runs only inside the practice Foo, which the case builds fresh.
+@inventory Step02-b62
+@fixture practice
+@script
+cd Foo
+rm -rf *
+mkdir d
+touch a b c d/e
+ln -s . d/f
+echo "d/f:" $(ls d/f)
+ln -s .. d/g
+echo "d/g:" $(ls d/g)
+@stdout
+d/f: e f
+d/g: a b c d
