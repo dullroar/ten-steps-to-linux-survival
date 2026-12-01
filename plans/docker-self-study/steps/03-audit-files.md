@@ -1,6 +1,6 @@
 ---
 id: 03-audit-files
-status: pending
+status: done
 depends_on: [01-coverage-contract]
 touches:
   - exercises/linux/coverage/catalog/files.tsv
@@ -9,7 +9,7 @@ gate: python3 exercises/linux/coverage/check.py audit files
 requirements: [R1, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Gate `python3 exercises/linux/coverage/check.py audit files` on 2026-12-01: `audit files: 386 rows (check 23, error 14, exercise 316, keys 5, narrative 6, platform-excluded 1, script 5, variation 16), 0 problem(s)` then `audit ok: files, 386 rows`. test_check.py OK; check_inventory.py ok (283 entries). All 66 legacy Step02-b IDs are linked. No row is blocked. Difficult row C-Step02-223 (`cd scratch` at line 1173): the Try it trail is in ~/practice/Lab/Baz at that point, so the printed command fails with No such file or directory; recorded as an exercise with an adapted: reason and a request for a book text correction. Checker gap: root-prompt lines `# ./foo` (lines 1156, 1162) are not enumerated; they are rows C-Step02-216 and a later one with tag prose."
 ---
 
 # Inventory the reader actions in Step02.md
