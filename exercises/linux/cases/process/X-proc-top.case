@@ -1,0 +1,14 @@
+# Step08: top prints a header and a process table. -b -n 1 gives one plain snapshot.
+@inventory Step08-b04
+@note Variation - sort by memory with top -b -n 1 -o %MEM.
+@script
+top -b -n 1 > snap.txt
+grep -c '^top - ' snap.txt
+grep -c '^Tasks:' snap.txt
+grep -c 'PID USER' snap.txt
+top -b -n 1 -o %MEM | grep -c 'PID USER'
+@stdout
+1
+1
+1
+1

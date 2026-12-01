@@ -1,0 +1,30 @@
+# Step08: ps lists your own processes; ps -AH shows parents and children.
+@inventory Step08-b01 Step08-b02
+@note Start a throwaway child (sleep), find it with ps, check that it is a child of the shell, then stop only that child. The trap kills it if the case fails.
+@script
+sleep 60 &
+child=$!
+trap 'kill "$child" 2>/dev/null || true' EXIT
+echo "--- own processes"
+ps | grep -c 'bash\|ps' | sed 's/^[1-9][0-9]*$/shows-processes/'
+echo "--- child is listed"
+ps -p "$child" -o comm=
+echo "--- tree"
+ps -AH -o pid=,ppid=,comm= | grep -Ec "(^| )$child +[0-9]+ +sleep" | sed 's/^1$/child-found/'
+echo "--- parent"
+ps -o ppid= -p "$child" | tr -d ' ' | { read p; [ "$p" = "$$" ] && echo "parent-is-this-shell"; }
+kill "$child"
+wait "$child" 2>/dev/null || true
+echo "--- after kill"
+ps -p "$child" >/dev/null 2>&1 && echo still-running || echo gone
+@stdout
+--- own processes
+shows-processes
+--- child is listed
+sleep
+--- tree
+child-found
+--- parent
+parent-is-this-shell
+--- after kill
+gone
