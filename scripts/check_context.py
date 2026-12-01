@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Run me when: I changed a plan or context file, or am preparing a pull request.
 """Run every context-governance check. Usage: check_context.py [ROOT]"""
 from __future__ import annotations
 
@@ -8,6 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CHECKS = [
+    ["build_indexes.py", "--check"],
     ["build_context_indexes.py", "--check"],
     ["check_plan.py"],
     ["check_links.py"],

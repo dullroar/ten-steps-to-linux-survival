@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Run me when: I added examples, paths or logs to context documents.
 """Scan context Markdown for credentials, connection strings, personal paths and emails.
 
 Scans AGENTS.md, CLAUDE.md, docs/, memory/, references/, plans/. A scanner supplements review;

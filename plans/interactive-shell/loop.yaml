@@ -1,0 +1,3 @@
+jobs: 2
+step_timeout_minutes: 90
+gate_timeout_minutes: 30
