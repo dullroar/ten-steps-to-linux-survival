@@ -4,14 +4,26 @@
 # Trivial script to set up directory and files used for various
 # examples.
 #
+# Usage: setup [PRACTICE_ROOT]
+#
+# The script writes only below the practice root. The root is the first
+# argument, else $PRACTICE_ROOT, else "$HOME/practice". The script does not
+# touch the rest of your home directory. Run it again to restore the
+# fixtures: it rewrites Foo and Invoices inside the root.
+#
 
-mkdir --parents Foo/d
-cd Foo
+set -e
+
+root=${1:-${PRACTICE_ROOT:-$HOME/practice}}
+
+mkdir --parents -- "$root/Foo/d"
+cd -- "$root/Foo"
 touch a b c d/e
 ls -l --recursive
-cd
-mkdir Invoices
-cd Invoices
+
+# Rewrite the invoice files from nothing so a rerun gives the same rows.
+mkdir --parents -- "$root/Invoices"
+cd -- "$root/Invoices"
 echo 'Truck   brakes  200'  >  ElevatorTrucks
 echo 'Truck   tires   400'  >> ElevatorTrucks
 echo 'Truck   tires   400'  >> ElevatorTrucks
@@ -23,5 +35,4 @@ echo 'Combine tires   2500' >> FarmCombines
 echo 'Tractor motor   1000' >  FarmTractors
 echo 'Tractor brakes  300'  >> FarmTractors
 echo 'Tractor tires   2000' >> FarmTractors
-cd
-echo Done!
+echo "Done! Practice root: $root"

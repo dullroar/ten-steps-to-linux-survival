@@ -1,6 +1,6 @@
 ---
 id: 02-workspace
-status: pending
+status: done
 depends_on: [01-inventory]
 touches:
   - samples/setup
@@ -11,9 +11,9 @@ touches:
 lane: none
 gate: bash exercises/linux/test_workspace.sh
 requirements: [R2, R3]
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude sonnet
+claimed_at: "2026-12-01T21:38:51Z"
+evidence: gate passed 2026-12-01 (driver-verified)
 ---
 
 # Build a repeatable practice directory
@@ -26,4 +26,4 @@ If a lesson benefits from a disposable environment, document the launch and rese
 
 ## Resume notes
 
-Record the last verified example and remaining work here if interrupted. Put the command, result and date in the step record.
+Done 2026-12-01. `bash exercises/linux/test_workspace.sh` gives ALL PASS. `bash exercises/linux/env/docker.sh test` also gives ALL PASS in ubuntu:24.04.
