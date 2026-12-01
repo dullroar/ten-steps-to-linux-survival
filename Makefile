@@ -7,6 +7,10 @@ TOC = --toc --toc-depth=3 --standalone -V lof -V toc-title="Table of Contents"
 COVER_IMAGE = images/Merv.jpg
 LATEX_CLASS = book
 SYNTAX = --no-highlight
+PDF_ENGINE = xelatex
+# Ubuntu Mono ships as a variable font on current Ubuntu; xdvipdfmx cannot embed it.
+# Override with MONOFONT="Ubuntu Mono" where a static copy is installed.
+MONOFONT = DejaVu Sans Mono
 
 all: markdown book slides
 
@@ -48,13 +52,12 @@ $(BUILD)/markdown/$(BOOKNAME).md: $(CHAPTERS)
 	mkdir -p $(BUILD)/markdown
 	mkdir -p $(BUILD)/markdown/images
 	cp images/* $(BUILD)/markdown/images/.
-	pandoc $(TOC) $(SYNTAX) --standalone --to=markdown_github -o $@ $^
+	pandoc $(TOC) $(SYNTAX) --standalone --to=gfm -o $@ $^
 	cp $(BUILD)/markdown/$(BOOKNAME).md README.md
 
 $(BUILD)/pdf/$(BOOKNAME).pdf: $(CHAPTERS)
 	mkdir -p $(BUILD)/pdf
-	cp indexstyle.ist $(BUILD)/pdf/.
-	pandoc $(TOC) --highlight-style="tango" --latex-engine=xelatex -H header.tex -B before.tex -A after.tex --no-tex-ligatures -V linkcolor=black -V toccolor=black -V urlcolor=black -V citecolor=black -V hidelinks=true -V links-as-notes=true -V documentclass=$(LATEX_CLASS) -V fontsize=10pt -V geometry:"margin=1in, paperwidth=7in, paperheight=9in" -V mainfont="DejaVu Serif" -V sansfont="DejaVu Sans" -V monofont="Ubuntu Mono" --to=latex -o $(BUILD)/pdf/$(BOOKNAME).tex $^
+	pandoc $(TOC) --highlight-style="tango" --pdf-engine=$(PDF_ENGINE) -H header.tex -B before.tex -A after.tex -V linkcolor=black -V toccolor=black -V urlcolor=black -V citecolor=black -V hidelinks=true -V links-as-notes=true -V documentclass=$(LATEX_CLASS) -V fontsize=10pt -V geometry:"margin=1in, paperwidth=7in, paperheight=9in" -V mainfont="DejaVu Serif" -V sansfont="DejaVu Sans" -V monofont="$(MONOFONT)" --to=latex -o $(BUILD)/pdf/$(BOOKNAME).tex $^
 	xelatex -output-directory=$(BUILD)/pdf $(BUILD)/pdf/$(BOOKNAME).tex
 	makeindex -s indexstyle.ist $(BUILD)/pdf/$(BOOKNAME)
 	xelatex -output-directory=$(BUILD)/pdf $(BUILD)/pdf/$(BOOKNAME)
@@ -62,6 +65,6 @@ $(BUILD)/pdf/$(BOOKNAME).pdf: $(CHAPTERS)
 $(BUILD)/slides/beamer/$(SLIDESNAME).pdf: $(SLIDES)
 	mkdir -p $(BUILD)/slides
 	mkdir -p $(BUILD)/slides/beamer
-	pandoc $(SYNTAX) -V theme=Hannover --to=beamer --latex-engine=xelatex -V classoption="aspectratio=169" -V mainfont="DejaVu Serif" -V sansfont="DejaVu Sans" -V monofont="Ubuntu Mono" --standalone --self-contained -o $@ $^
+	pandoc $(SYNTAX) -V theme=Hannover --to=beamer --pdf-engine=$(PDF_ENGINE) -V classoption="aspectratio=169" -V mainfont="DejaVu Serif" -V sansfont="DejaVu Sans" -V monofont="$(MONOFONT)" --standalone --embed-resources -o $@ $^
 
-.PHONY: all book clean epub html pdf
+.PHONY: all book clean debug epub html pdf slides beamer markdown

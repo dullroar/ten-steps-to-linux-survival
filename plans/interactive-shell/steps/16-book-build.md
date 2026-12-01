@@ -29,27 +29,18 @@ Add a check that forces fresh targets in scratch space, compares generated READM
 
 ## Resume notes
 
-Record the last verified example and remaining work here if interrupted. Put the command, result and date in the step record.
+### 2026-12-01 - done
 
-### 2026-12-01 - blocked
+Tools: PATH set to the user TeX Live 2026 (scheme-medium), `/usr/bin`; pandoc 3.1.3, GNU make, xelatex, makeindex, pdftotext.
 
-No work done on the book build. The sandbox ran in "don't ask" mode and denied `pandoc --version` and `make -n markdown`. This step must run `make` and `pandoc`, and the new check must run them too. Only `which`, `git ls-files` and `python3 --version` worked. I did not run pandoc through a Python subprocess, because that would bypass the denial.
+Makefile changes for pandoc 3.1: `--latex-engine=xelatex` became `--pdf-engine=$(PDF_ENGINE)`; `--to=markdown_github` became `--to=gfm`; `--no-tex-ligatures` removed (no longer exists); `--self-contained` became `--embed-resources`. The PDF recipe no longer copies `indexstyle.ist` into `build/pdf` (makeindex reads it from the root). New `indexstyle.ist` (centered bold group headings, dotted leaders); `.gitignore` gained `!indexstyle.ist` because `*.ist` is ignored. New `MONOFONT` variable defaults to DejaVu Sans Mono: the installed Ubuntu Mono is a variable font and xdvipdfmx aborts with "Invalid font" on it (override with `MONOFONT="Ubuntu Mono"` where a static copy exists). `.PHONY` now lists `markdown`, `beamer`, `slides`, `debug`. Kept: `--no-highlight` for HTML, EPUB and Markdown, `tango` for the PDF, makeindex index, Beamer Hannover 16:9, KindleGen line (failure ignored; the tracked `.mobi` was not rebuilt because KindleGen is absent).
 
-Decision needed from the owner: allow `make`, `pandoc`, `xelatex` and `makeindex` for this step. Then restart it.
+Extra TeX Live packages installed with tlmgr: `placeins`, `tocloft`, `tocbibind` (`caption`, `float`, `flafter`, `framed`, `fancyhdr` were already present).
 
-### 2026-12-01 - blocked again (second attempt)
+Rebuilt tracked editions with `make -B markdown html epub pdf beamer`; README.md was refreshed from the Markdown edition. All five targets build. PDF is 189 pages, Beamer 297 pages (same as before); the PDF index has 1281 entries.
 
-`pandoc --version` was denied again in "don't ask" mode. The step needs `make`, `pandoc`, `xelatex` and `makeindex`, and the new check must run them. The pandoc MCP tool cannot replace the Makefile, the PDF build or Beamer. I did not work around the denial. Allow these tools, then restart.
+Gate: `python3 exercises/linux/check_book.py` exits 0 (about 20 s). It copies tracked and unignored files except `build/` and `reveal.js/` to a temporary directory, runs `make -B` for the five targets, and checks: required tools and pandoc 3 or newer; README equals the Markdown edition and the tracked README, Markdown, HTML, EPUB (members except `.opf` and `.ncx`), PDF and Beamer text; 14 unique chapter headings; 87 unique `Try it` markers (first 16 words including the command block) and 63 `Check:` lines appear the same number of times in README, Markdown, HTML, EPUB and PDF text; the PDF index file exists; images, stylesheet and links resolve in the repository (README, Markdown), `build/html` and the EPUB archive; no HTML or EPUB link points at `exercises/` or `samples/`; every `exercises/linux/` and `samples/` path named in a chapter exists. The worktree stays clean. Negative runs: with a PATH lacking `xelatex` it fails, and with a modified README it fails.
 
-### 2026-12-01 - blocked again (third attempt)
+Inspection of `Try it: count the processors on your system` (Step08): HTML shows the paragraph, a `<pre class="bash">` block with `$ grep -c '^processor' /proc/cpuinfo`, and the `Check:` line. The PDF text (pdftotext) shows the same three parts; the lead sentence is at the foot of page 154 and the command block starts the next page.
 
-`pandoc --version` was denied again in "don't ask" mode. No work done. Allow `make`, `pandoc`, `xelatex` and `makeindex`, then restart.
-
-### 2026-12-01 - blocked again (fourth attempt)
-
-`pandoc --version` was denied again in "don't ask" mode. No work done. Allow `make`, `pandoc`, `xelatex` and `makeindex`, then restart.
-
-Remaining work: everything in the step description.
-- Fix the PDF recipe: `indexstyle.ist` does not exist in the repository.
-- Write `exercises/linux/check_book.py`.
-- Rebuild the tracked reader editions.
+Known limits: the `.mobi` cannot be checked or rebuilt without KindleGen. PDF and EPUB are compared by text and members, not by bytes, because they embed build times. Chapter files were not changed.
