@@ -1,0 +1,40 @@
+# Step06: set marks m and n, then substitute only between them.
+@inventory Step06-b25 Step06-b26
+@note Variation: the same change with line numbers (:1,3s/This/That/). The book wrote 0,2, which is the wrong range for the first three lines; 1,3 is correct.
+@script
+printf '%s\n' 'This is a line' 'This is also a line' 'This, too' 'This is next' 'This is last' > practice.txt
+vim -u NONE -N -es practice.txt
+echo "-- marks"
+cat marks.txt
+echo "-- after :'m,'ns/This/That/"
+cat practice.txt
+printf '%s\n' 'This is a line' 'This is also a line' 'This, too' 'This is next' 'This is last' > old.txt
+cp old.txt new.txt
+vim -u NONE -N -es old.txt <<'EOF'
+0,2s/This/That/
+wq
+EOF
+vim -u NONE -N -es new.txt <<'EOF'
+1,3s/This/That/
+wq
+EOF
+echo "-- book range 0,2 changes: $(grep -c '^That' old.txt)"
+echo "-- fixed range 1,3 changes: $(grep -c '^That' new.txt)"
+@keys
+normal 1Gmm
+normal 3Gmn
+call writefile(["m=".line("'m"), "n=".line("'n")], 'marks.txt')
+'m,'ns/This/That/
+wq
+@stdout
+-- marks
+m=1
+n=3
+-- after :'m,'ns/This/That/
+That is a line
+That is also a line
+That, too
+This is next
+This is last
+-- book range 0,2 changes: 2
+-- fixed range 1,3 changes: 3

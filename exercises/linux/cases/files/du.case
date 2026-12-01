@@ -1,0 +1,14 @@
+# Step02: du reports a size for each directory.
+@inventory Step02-b61
+@script
+mkdir -p top/one top/two/deep
+echo data > top/one/f
+cd top
+du | awk '{print $2}' | sort
+du -s . | awk '{print ($1 > 0) ? "size shown" : "no size"}'
+@stdout
+.
+./one
+./two
+./two/deep
+size shown

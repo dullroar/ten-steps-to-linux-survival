@@ -1,0 +1,15 @@
+@inventory Step01-b01
+@note help lists the built-ins. Check that cd and echo are on the list.
+@script
+help > help.txt
+grep -c '^ cd ' help.txt
+grep -c ' echo ' help.txt
+type -t cd
+type -t echo
+type -t ls
+@stdout
+1
+1
+builtin
+builtin
+file

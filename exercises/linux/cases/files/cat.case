@@ -1,0 +1,9 @@
+# Step02: show a file with cat. A local sample file stands in for installrdp.
+@inventory Step02-b09 Slides02-b05
+@script
+printf '#!/bin/bash\necho first\necho second\n' > sample.sh
+cat sample.sh
+@stdout
+#!/bin/bash
+echo first
+echo second

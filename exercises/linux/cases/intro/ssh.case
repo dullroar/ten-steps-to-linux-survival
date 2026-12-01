@@ -1,0 +1,13 @@
+# Step-1: ssh with a host name and with user@host. ssh -G only reads the
+# configuration, so no connection is made.
+@inventory Step-1-b02 Step-1-b03
+@script
+ssh -G remotehost > host.txt
+ssh -G myuser@remotehost > user.txt
+grep '^hostname ' host.txt
+grep '^user ' user.txt
+@stdout
+hostname remotehost
+user myuser
+@note
+Documented equivalent: no remote host exists on the practice machine.

@@ -1,0 +1,25 @@
+# Step05: redirect output to a file and input from a file; build files a b c.
+@inventory Step05-b02 Step05-b03 Step05-b04 Slides05-b01 Slides05-b02 Slides05-b03
+@note Variation - a second echo with > replaces the text of hw.
+@script
+echo Hello, world > hw
+cat hw
+wc -c < hw
+cat < hw
+echo This is a > a
+echo This is b > b
+echo This is c > c
+mkdir d
+echo This is e > d/e
+ls a b c d/e
+echo Hello again > hw
+cat hw
+@stdout
+Hello, world
+13
+Hello, world
+a
+b
+c
+d/e
+Hello again

@@ -1,0 +1,35 @@
+# Step03: the simplest find, on the Foo tree. Output is sorted so traversal order does not matter.
+@inventory Step03-b01
+@fixture practice
+@script
+cd Foo
+find | sort
+echo "same as explicit form:"
+diff <(find | sort) <(find . -true -print | sort) && echo identical
+echo "files only:"
+find . -type f | sort
+echo "directories only:"
+find . -type d | sort
+echo "by name:"
+find . -name e
+echo "count:" $(find . | wc -l)
+@stdout
+.
+./a
+./b
+./c
+./d
+./d/e
+same as explicit form:
+identical
+files only:
+./a
+./b
+./c
+./d/e
+directories only:
+.
+./d
+by name:
+./d/e
+count: 6

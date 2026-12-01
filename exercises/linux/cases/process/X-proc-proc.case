@@ -1,0 +1,34 @@
+# Step08: /proc looks like files. Numeric folders are processes.
+@inventory Step08-b05 Step08-b06 Step08-b07 Step08-b08 Step08-b09 Slides08-b01
+@note The original reads PID 1 as root. This case reads the PID of the shell ($$), which needs no root. Variation - cat /proc/$$/cmdline shows the command line with NUL separators.
+@script
+echo "--- numeric folders"
+ls /proc | grep -c '^[0-9][0-9]*$' | sed 's/^[1-9][0-9]*$/some/'
+echo "--- owner of own folder"
+ls -ld /proc/$$ | awk '{print substr($1,1,1)}'
+test "$(ls -ld /proc/$$ | awk '{print $3}')" = "$(id -un)" && echo owned-by-me
+echo "--- inside one folder"
+ls /proc/$$ | grep -c -x -e cmdline -e status
+grep -c '^Name:' /proc/$$/status
+tr '\0' ' ' < /proc/$$/cmdline | grep -c .
+echo "--- io"
+sleep 30 &
+child=$!
+trap 'kill "$child" 2>/dev/null || true' EXIT
+grep -c '^rchar:' /proc/$$/io || echo "io-not-readable"
+echo "--- cpuinfo"
+cat /proc/cpuinfo | grep -c '^processor' | sed 's/^[1-9][0-9]*$/some/'
+@stdout
+--- numeric folders
+some
+--- owner of own folder
+d
+owned-by-me
+--- inside one folder
+2
+1
+1
+--- io
+1
+--- cpuinfo
+some

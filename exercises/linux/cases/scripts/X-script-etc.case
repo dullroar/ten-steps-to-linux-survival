@@ -1,0 +1,11 @@
+# Step10: /etc holds the system configuration files named in the chapter.
+@inventory Step10-b01 Slides10-b01
+@note The listing differs on every system, so the case checks for names that every Linux system has. Variation - ls -d shows one name only.
+@script
+ls /etc | grep -x group
+ls /etc | grep -x hosts
+ls -d /etc/hosts
+@stdout
+group
+hosts
+/etc/hosts

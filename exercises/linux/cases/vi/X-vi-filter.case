@@ -1,0 +1,33 @@
+# Step06: filter lines through sort with ! (whole buffer and a marked range).
+@inventory Step06-b27 Step06-b28
+@note The sorting runs under LC_ALL=C. Variation: only the marked lines sort; the first and last lines stay.
+@script
+printf '%s\n' 'pear' 'cherry' 'banana' 'apple' 'zebra' 'melon' > whole.txt
+cp whole.txt practice.txt
+vim -u NONE -N -es practice.txt
+echo "-- marked range only"
+cat range.txt
+echo "-- whole buffer"
+cat practice.txt
+@keys
+normal 2Gmm
+normal 5Gmn
+'m,'n!sort
+w! range.txt
+1,$!sort
+wq
+@stdout
+-- marked range only
+pear
+apple
+banana
+cherry
+zebra
+melon
+-- whole buffer
+apple
+banana
+cherry
+melon
+pear
+zebra

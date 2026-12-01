@@ -1,0 +1,22 @@
+# Step10: && and || run the second command by the exit status of the first.
+@inventory Step10-b21 Step10-b22 Step10-b23 Step10-b24
+@note foo exists and bar does not. Variation - swap the two names and compare.
+@script
+touch foo
+ls foo && ls bar 2>/dev/null
+echo "and, both: $?"
+ls foo || ls bar 2>/dev/null
+echo "or, first ok: $?"
+ls bar 2>/dev/null && ls foo
+echo "and, first fails: $?"
+ls bar 2>/dev/null || ls foo
+echo "or, first fails: $?"
+@no-errexit
+@stdout
+foo
+and, both: 2
+foo
+or, first ok: 0
+and, first fails: 2
+foo
+or, first fails: 0

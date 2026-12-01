@@ -1,0 +1,21 @@
+# Step07: an ordinary user is refused a root-only action. No package action runs; the check reads a root-only file.
+@inventory Step07-b05
+@note The book shows apt-get update failing for an ordinary user. This case does not touch the package system. It reads /etc/shadow, which only root may read, and then shows that the owner of a file can fix a refusal on their own file.
+@script
+[ "$(id -u)" -ne 0 ] && echo "ordinary user"
+cat /etc/shadow || echo "exit status $?"
+echo "--- a file of your own"
+echo secret > locked.txt
+chmod 000 locked.txt
+cat locked.txt || echo "exit status $?"
+chmod 600 locked.txt
+cat locked.txt
+@no-errexit
+@stdout
+ordinary user
+exit status 1
+--- a file of your own
+exit status 1
+secret
+@stderr-contains
+Permission denied

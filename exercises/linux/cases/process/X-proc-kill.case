@@ -1,0 +1,25 @@
+# Step08: kill needs a PID. The book pipeline gives kill no PID on stdin and grep vi matches other names.
+@inventory Step08-b03
+@note Defect - ps -A | grep vi | kill `cut ...` does not work (kill reads no stdin; grep vi also matches grep and other names). The fix starts a named throwaway child and kills its PID. Variation - pgrep -x finds only the exact name.
+@script
+cp /bin/sleep ./mysleeper
+./mysleeper 61 &
+child=$!
+trap 'kill "$child" 2>/dev/null || true' EXIT
+echo "--- book form"
+ps -A | grep vi | kill $(cut -f2 -d" ") 2>/dev/null || echo "book form failed"
+kill -0 "$child" && echo "child still running"
+echo "--- fixed form: pgrep"
+pgrep -x mysleeper | grep -c "^$child$"
+echo "--- fixed form: kill the PID"
+kill "$child"
+wait "$child" 2>/dev/null || true
+if kill -0 "$child" 2>/dev/null; then echo still-running; else echo gone; fi
+@stdout
+--- book form
+book form failed
+child still running
+--- fixed form: pgrep
+1
+--- fixed form: kill the PID
+gone

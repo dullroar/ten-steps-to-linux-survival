@@ -1,0 +1,9 @@
+# Step10: find -name is the fallback when locate is missing.
+@inventory Step10-b09
+@note locate reads a database that is updated once a day, so a new file does not show up. find reads the disk now. Variation - a second file with a different name does not match.
+@script
+mkdir lib
+touch lib/md5demo.txt lib/other.txt
+find . -name 'md5*'
+@stdout
+./lib/md5demo.txt

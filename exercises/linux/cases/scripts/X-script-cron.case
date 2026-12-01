@@ -1,0 +1,13 @@
+# Step10: read the five time fields of a crontab line from a sample file.
+@inventory Step10-b13
+@note The case reads a sample file. It never runs crontab -e and never changes your crontab. Variation - the sixth field onward is the command.
+@script
+cat > sample.cron <<'EOF'
+# m h  dom mon dow   command
+0 5 * * 1 tar -zcf /var/backups/home.tgz /home/
+EOF
+grep -v '^#' sample.cron | awk '{print "minute=" $1, "hour=" $2, "dom=" $3, "mon=" $4, "dow=" $5}'
+grep -v '^#' sample.cron | cut -d' ' -f6-
+@stdout
+minute=0 hour=5 dom=* mon=* dow=1
+tar -zcf /var/backups/home.tgz /home/

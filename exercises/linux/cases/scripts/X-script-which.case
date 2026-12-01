@@ -1,0 +1,13 @@
+# Step10: which prints the path of a command found on PATH.
+@inventory Step10-b08
+@note The path differs between systems (/usr/bin/sh or /bin/sh), so the case checks only that the answer is an absolute path that ends in the command name. Variation - a name that is not on PATH prints nothing and returns non-zero.
+@script
+p=$(which sh)
+case "$p" in
+  /*/sh) echo "absolute path" ;;
+  *) echo "unexpected: $p" ;;
+esac
+if which no-such-command-here >/dev/null 2>&1; then echo found; else echo "not on PATH"; fi
+@stdout
+absolute path
+not on PATH

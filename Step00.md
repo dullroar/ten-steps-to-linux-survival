@@ -166,6 +166,10 @@ Mint under `bash`:
  4594 pts/3    00:00:00 ps
 ```
 
+**Try it:** run `ps -a` in a terminal window and check that the first line is the `PID TTY TIME
+CMD` header. `ps -a` lists only processes that have a terminal, so a script or a pipe may show no
+rows. For a variation, run `ps -A` to list every process and find your `bash`.
+
 Versus the "same" command on a FreeBSD system at my ISP, where `csh` is the default shell:
 \drbsd{FreeBSD}
 \drshl{csh}

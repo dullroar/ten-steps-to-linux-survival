@@ -47,6 +47,21 @@ virtually anywhere, under any directory or subdirectory in the hierarchy.
 **Note:** Dynamically mounted devices like USB drives and DVDs are often mounted automatically
 under either a `/mnt` or `/media` directory.
 
+**Try it:** Every "Try it" box in this chapter runs in your practice directory, so nothing here
+touches your real files. Go to the practice directory you made in the introduction (if you skipped it, run `bash
+exercises/linux/workspace.sh start` from the book directory first). Then list the root directory on
+your own machine and look for `etc` and `usr`:
+
+```bash
+$ cd ~/practice
+$ ls / | grep -x -e etc -e usr
+```
+
+Your listing will not match the one above, because every machine differs. Check: the last command
+prints `etc` and `usr`. Variation: run `ls /usr` and pick one directory to list next. To start
+again at any time, go to the book directory and run `bash exercises/linux/workspace.sh reset`. Later
+chapters write `~/practice` for the practice directory; if you chose another place, use that instead.
+
 ## Looking at Files{.unnumbered}
 
 As we've already seen, the command to *list* the contents of a directory is
@@ -124,6 +139,21 @@ drwxr-xr-x  2 myuser mygroup 4096 Dec 13 18:18 Pictures
 ...and so on...
 ```
 
+**Try it:** The practice directory has a folder `Foo` with files `a`, `b`, `c` and a directory `d`.
+Try the three listings on it:
+
+```bash
+$ cd Foo
+$ ls
+$ ls -a
+$ ls -l
+$ ls -al
+```
+
+Check: `ls` prints `a  b  c  d`. `ls -a` adds `.` and `..`. `ls -l` starts each line with a mode
+such as `-rw-r--r--` and shows `d` for the directory. Variation: in `ls -l`, find the column that
+holds the owner. Stay in `Foo` for the next exercise.
+
 ## A Brief Detour Around Parameters{.unnumbered}
 
 In `bash` and many Linux commands in general, there are old, "short" (terse) parameter names, like
@@ -162,6 +192,21 @@ The newer "GNU-style" parameters are preceded by two hyphens and usually are qui
 
 Again, it is ***highly recommended*** that you take the time to use the GNU-style parameters in
 scripts as self-documenting code.
+
+**Try it:** Capital and small letters are different parameters. In `Foo`, compare `-r` and `-R`,
+then compare a short and a long parameter:
+
+```bash
+$ ls -r
+$ ls -R
+$ ls -a > /dev/null
+$ diff <(ls -a) <(ls --all)
+```
+
+Check: `ls -r` *reverses* the order (`d  c  b  a`), and `ls -R` lists *recursively*, with a
+`./d:` heading for the directory. `diff` prints nothing, because `-a` and `--all` give the same
+result. Variation: try `ls --reverse` and `ls --recursive`. The `tar xvf` example is in the "Tar
+Ball" section, where you can run it on `Foo`.
 
 ## More Poking at Files{.unnumbered}
 
@@ -319,6 +364,36 @@ examining.
 especially for media and document formats), so a file name with no extension like `installrdp` is
 perfectly valid. Hence the utility of the `file` command.
 
+**Try it:** The files above (`installrdp` and `dmesg`) are not on your machine, so make small
+stand-ins in the practice directory. Do not use `/var/log` for this exercise.
+
+```bash
+$ cd ..
+$ printf '#!/bin/bash\necho first\necho second\n' > sample.sh
+$ cat sample.sh
+$ file sample.sh
+$ seq 1 30 | sed 's/^/line /' > local.log
+$ tail local.log
+$ tail -n 15 local.log
+```
+
+Check: `cat` prints the three lines, `file` says `Bourne-Again shell script`, `tail` prints
+`line 21` to `line 30`, and `tail -n 15` starts at `line 16`. Variation: make a text file with
+`printf 'Just some words.\n' > notes` and run `file notes`; it says `ASCII text`.
+
+To try `tail -f`, run it in the background and add a line while it runs:
+
+```bash
+$ tail -f local.log > followed.txt &
+$ echo appended after start >> local.log
+$ sleep 1
+$ kill %1
+$ tail -n 1 followed.txt
+```
+
+Check: the last command prints `appended after start`. The `kill` does the same job as `Ctrl-C`
+in the book's example.
+
 ## Sorting Things Out{.unnumbered}
 
 Let's say we have three files, and want to display the contents of one of them. We know we can do
@@ -442,7 +517,7 @@ check this out:
 
 \drcap{Top three most expensive items}
 ```bash
-~ $ sort -k 3 -n * | tail -n 3
+~/Invoices $ sort -k 3 -n * | tail -n 3
 Combine motor   1500
 Tractor tires   2000
 Combine tires   2500
@@ -479,6 +554,28 @@ Combine tires   2500
 ```
 
 If you read that command in a script file, there would be little confusion as to what it was doing.
+
+**Try it:** Run the sort examples on the practice `Invoices` directory:
+
+```bash
+$ cd Invoices
+$ cat * | wc -l
+$ sort * | head -n 2
+$ sort -b -k 3 * | head -n 4
+$ sort -k 3 -n * | head -n 3
+$ sort -k 3 -n * | tail -n 3
+$ sort -k 3 -n -u *
+$ sort --key 3 --numeric-sort --unique *
+```
+
+Check: `cat * | wc -l` prints `11`. The text sort puts `Truck   winch   100`, then `1000` and `1500`,
+before `200`. The numeric sort puts `200` before `1500`. The `-u` listing has eight lines and the
+long form prints the same eight lines.
+
+**Note:** Some systems (the "C" locale in a container, for example) count the leading blanks as
+part of the key. Then `sort -k 2 *` and `sort -k 3 *` print a different order than above. Add
+`-b` (`--ignore-leading-blanks`), as in the `sort -b -k 3` line, to get the order printed in this
+chapter on every system. Variation: run `LC_ALL=C sort -k 2 * | head -n 2` and again with `-b`.
 
 ## Rearranging Deck Chairs{.unnumbered}
 
@@ -517,6 +614,29 @@ To *move* use [`mv`](http://linux.die.net/man/1/mv):
 really cool renaming scenarios that the [`rename`](http://linux.die.net/man/1/rename) command can
 take care of beyond `mv`, like renaming all file extensions from `.htm` to `.html`.
 \drfnd{rename}{rename file}
+
+**Try it:** Copy and move files in a new scratch directory inside the practice directory:
+
+```bash
+$ cd ..
+$ mkdir scratch
+$ cd scratch
+$ echo "dear diary" > diary.txt
+$ cp diary.txt diary.bak
+$ cmp diary.txt diary.bak
+$ mkdir thisdir
+$ touch thisdir/one thisdir/two
+$ cp -r thisdir thatdir
+$ cp --recursive thisdir thatdir2
+$ ls thatdir thatdir2
+$ touch thismonth.log
+$ mv thismonth.log lastmonth.log
+$ ls *.log
+```
+
+Check: `cmp` prints nothing (the files are the same), both copied directories hold `one` and
+`two`, and `ls *.log` prints only `lastmonth.log`. Variation: rename `diary.bak` to `old.txt` with
+`mv`.
 
 ## Making Files Disappear{.unnumbered}
 
@@ -570,6 +690,31 @@ Citations.bak  Dissertation.bak
 
 Then I use the "up arrow" to bring back the `ls` command and change `ls` to `rm` before running it.
 Safer that way.
+
+**Try it:** Only delete inside `scratch`. Make the dissertation mistake on purpose:
+
+```bash
+$ touch desktop.ini
+$ rm desktop.ini
+$ mkdir MyDissertation
+$ cd MyDissertation
+$ touch Bibliography.bak Bibliography.doc Dissertation.bak Dissertation.doc
+$ rm * .bak
+$ ls
+```
+
+Check: `rm` reports `cannot remove '.bak'` and `ls` prints nothing. Everything went. Now make the
+files again and do it the safe way:
+
+```bash
+$ touch Bibliography.bak Bibliography.doc Dissertation.bak Dissertation.doc
+$ ls *.bak
+$ rm *.bak
+$ ls
+```
+
+Check: only the two `.doc` files are left. Variation: run `rm -rf *` here and confirm that `ls`
+prints nothing. Never run it outside a directory you can lose.
 
 ## `touch` Me{.unnumbered}
 
@@ -653,6 +798,31 @@ a  b  Bar  c  d  Xyzzy
 Something
 ```
 
+**Try it:** Create files, change their times and make directories:
+
+```bash
+$ cd ..
+$ touch NewEmptyDissertation.doc
+$ ls -l NewEmptyDissertation.doc
+$ touch -d '2000-01-01 00:00' old.doc
+$ ls -l old.doc
+$ touch old.doc
+$ ls -l old.doc
+$ touch -t 201412242300 NewEmptyDissertation.doc
+$ ls -l NewEmptyDissertation.doc
+$ cd ../Foo
+$ mkdir Bar
+$ ls
+$ mkdir Xyzzy/Something
+$ mkdir --parents Xyzzy/Something
+$ ls Xyzzy
+```
+
+Check: the new file has size `0`. The second `touch` moves the date of `old.doc` from year 2000 to
+now. The `-t` form shows `Dec 24  2014`. The first `mkdir Xyzzy/Something` fails with `No such
+file or directory`, and the `--parents` form works, so `ls Xyzzy` prints `Something`. Variation:
+use `mkdir --parents` for a path three levels deep.
+
 ## Navigating Through Life{.unnumbered}
 
 Ever notice that "life" is an anagram for "file"? Spooky, eh?
@@ -706,8 +876,8 @@ More useful is that the tilde can be combined with a user name to specify the ho
 
 \drcap{Change to the home directory of another user}
 ```bash
-~ # cd ~myuser
-myuser # pwd
+~ $ cd ~myuser
+~ $ pwd
 /home/myuser
 ```
 
@@ -760,6 +930,41 @@ Did you notice how both `mkdir` and `touch` allow for specifying multiple direct
 in the same command?
 \drfnd{mkdir}{make directory}
 \drfnd{touch}{change modified date or create file}
+
+**Try it:** Move around, and then build the "relative paths" tree in a new `Lab` directory (the
+`Foo` directory is not empty in the practice setup):
+
+```bash
+$ cd /etc
+$ pwd
+$ cd
+$ pwd
+$ cd /etc
+$ cd ~
+$ pwd
+$ eval "cd ~$(id -un)"
+$ pwd
+$ cd ~/practice
+```
+
+Check: the first `pwd` prints `/etc`, and the others print your home directory (the `eval` line
+is how to write `cd ~user` for your own user name). The last command returns to the practice
+directory. Now the relative paths:
+
+```bash
+$ mkdir Lab
+$ cd Lab
+$ mkdir Bar Baz
+$ cd Bar
+$ touch a b c
+$ cd ../Baz
+$ touch d e f
+$ ls ..
+$ ls ../Bar
+```
+
+Check: `ls ..` prints `Bar  Baz` and `ls ../Bar` prints `a  b  c`. Variation: from `Baz`, list
+`../Bar/..` and explain the answer.
 
 ## May I?{.unnumbered}
 
@@ -958,6 +1163,41 @@ total 4
 Hello world
 ```
 
+**Try it:** Read the mode, owner and group columns, then change them on a file you own. The
+`chown` command needs an administrator, so the exercise uses your own group with `chgrp` instead
+of the group `git`:
+
+```bash
+$ ls -l /etc | head -n 5
+$ ls -ld /usr/bin
+$ cd scratch
+$ echo "echo hi" > foo
+$ chmod 744 foo
+$ ls -l foo
+$ chgrp "$(id -gn)" foo
+$ chmod g+x,o-r foo
+$ ls -l foo
+$ chmod u+rwx,g+rwx,o- foo
+$ ls -l foo
+$ chmod 770 foo
+$ ls -l foo
+```
+
+Check: the owner column shows your user name. The mode goes `-rwxr--r--`, then `-rwxr-x---`, then
+`-rwxrwx---` twice (the long and the octal form give the same result). Variation: work out the
+octal number for `-rwxr-x---` and set it with `chmod`.
+
+Now the executable bit. The first run must fail:
+
+```bash
+$ echo "echo Hello world" > foo2
+$ ./foo2
+$ chmod u+x foo2
+$ ./foo2
+```
+
+Check: the first run says `Permission denied`; after `chmod u+x` it prints `Hello world`.
+
 ## "I'll Send You a Tar Ball"{.unnumbered}
 
 In the Windows world, we are used to compressing and sending directories around as `.zip` files. In
@@ -1076,6 +1316,36 @@ Foo/d/e
 Foo/a
 ```
 
+**Try it:** Make archives of the practice `Foo` and look inside before you unpack them. Both
+`zip` and `unzip` are optional programs; if they are missing, skip the first block. A container
+with BusyBox has `unzip`, and `python3 -m zipfile -l Foo.zip` lists the members without it.
+
+```bash
+$ cd ~/practice
+$ zip -r Foo Foo
+$ unzip -l Foo.zip
+```
+
+Check: the listing names `Foo/d/e`. Now the tarball:
+
+```bash
+$ tar cvf Foo.tar Foo/*
+$ tar tf Foo.tar
+$ tar -c -v -f Foo2.tar Foo/*
+$ cmp Foo.tar Foo2.tar
+$ tar cvzf Foo.tgz Foo
+$ gzip -t Foo.tgz
+$ mkdir elsewhere
+$ cd elsewhere
+$ tar xvf ../Foo.tgz
+$ cd ..
+```
+
+Check: `tar tf` names the files in `Foo` before you unpack anything, `cmp` prints nothing (the two
+styles give the same archive), `gzip -t` prints nothing (the file is sound), and `elsewhere/Foo`
+holds the same files. Variation: add `--file=Foo3.tar` with the long parameters, and compare it
+with `cmp`.
+
 ## Let's `link` Up!{.unnumbered}
 
 In Windows there are "shortcuts," which are simply special files that the OS knows to interpret as
@@ -1159,6 +1429,22 @@ lrwxrwxrwx 1 myuser mygroup    1 Oct 24 16:40 MyThesis.doc -> a
 The "net net" of all the above is that now `b`, `B` and `d/b` all point to exactly the same inode,
 or disk location, i.e., the exact same physical file.
 
+**Try it:** Make one soft link and two hard links in `Foo`, and tell them apart by what they do:
+
+```bash
+$ cd ~/practice/Foo
+$ ln -s a MyThesis.doc
+$ ln -s d Dee
+$ ln b B
+$ ln b d/b
+$ ls -l
+$ stat -c %i b B MyThesis.doc
+```
+
+Check: the soft links start with `l` and show `->` and their target. `b` has a link count of `3`.
+`b` and `B` print the same inode number, but `MyThesis.doc` prints a different one. Variation: run
+`ls -li` and find the inode column.
+
 ### I Said "Go Away!", Dammit!{.unnumbered}
 
 So what can possibly go wrong with links? With soft links the answer is easy - the "remote"
@@ -1232,6 +1518,28 @@ This is b.
 
 Ultimately, it takes a `rm` for every hard link to permanently delete a file.
 
+**Try it:** Edit through a hard link, then delete names one at a time. Then break a soft link.
+
+```bash
+$ echo "This is b." > b
+$ cat B
+$ cat d/b
+$ rm b
+$ cat b
+$ cat B
+$ rm B
+$ cat d/b
+$ rm d/b
+$ rm a
+$ ls
+$ cat MyThesis.doc
+```
+
+Check: `B` and `d/b` show the text written through `b`. After `rm b`, `cat b` fails but `B` still
+holds the data, and so does `d/b` after `rm B`. After `rm a`, the name `MyThesis.doc` is still
+listed, but `cat MyThesis.doc` says `No such file or directory`. Variation: run `ls -l` and note
+that the soft link now points at nothing. From the book directory, run `bash exercises/linux/workspace.sh restore` to get `Foo` back.
+
 ### `mount` It? I Don't Even Know It's Name!{.unnumbered}
 
 With all this talk that a hard link can only be on the same file system, how do you know whether
@@ -1291,6 +1599,22 @@ different file systems and device types and all the options for both it can get 
 that I decided not to. Maybe if you ask, real nice...
 \drsys{mount}{mount file system}
 
+**Try it:** The `mount` command is not part of the exercise. Look at the file systems and the
+disk use of a small tree instead:
+
+```bash
+$ df
+$ df .
+$ cd ~/practice
+$ du
+$ du -s .
+```
+
+Check: `df` starts with a `Filesystem` header and lists at least one file system. `du` prints a
+size for `.` and for each directory under it. Variation: add `-h` to `df` and `du` for sizes that
+are easier to read. (Run the `restore` command from the last exercise first if `Foo` is not as it
+was.)
+
 ### I'm Seeing Double{.unnumbered}
 
 So, both hard and soft links can have some interesting side effects if you think about them. For
@@ -1331,6 +1655,24 @@ Many commands that deal with files and file systems, like `find`, have parameter
 telling the command whether to follow soft links or not (by default, `find` does not - see the next
 chapter for more).
 \drfnd{find}{find files}
+
+**Try it:** This is the only place where `rm -rf *` is safe: the practice `Foo`, which you can
+rebuild at any time. Run the sample from the book:
+
+```bash
+$ cd ~/practice/Foo
+$ rm -rf *
+$ mkdir d
+$ touch a b c d/e
+$ ln -s . d/f
+$ ls d/f
+$ ln -s .. d/g
+$ ls d/g
+```
+
+Check: `ls d/f` prints `e  f`, because `.` inside `d` is `d` itself. `ls d/g` prints `a  b  c  d`,
+because `..` is `Foo`. Variation: run `ls d/g/d/g` and say why it works. Then, from the
+book directory, run `bash exercises/linux/workspace.sh restore` to rewrite `Foo` as it was.
 
 ## What's the `diff`?{.unnumbered}
 
@@ -1406,3 +1748,23 @@ backup file or version control system to compare against.
 `diff` is your friend. It really comes into play with a version control system like
 [`git`](http://linux.die.net/man/1/git), but again, that is beyond the scope of this book.
 \drcmd{git}{distributed version control}
+
+**Try it:** You do not have `Step02.bak`, so compare two small files. Note that `new.conf` ends
+with an empty line. Without it, `diff` would say `6,7d5` and not `7d6`.
+
+```bash
+$ cd ~/practice/scratch
+$ printf 'FOO=1\n\nSOME=THINGS\nSTAY=THE\nSAME=ALWAYS\n\nBAR=Xyzzy\n' > orig.conf
+$ printf 'FOO=2\n\nSOME=THINGS\nSTAY=THE\nSAME=ALWAYS\n\n' > new.conf
+$ cat orig.conf
+$ cat new.conf
+$ diff orig.conf new.conf
+$ echo $?
+$ diff orig.conf orig.conf
+$ echo $?
+```
+
+Check: `diff` prints `1c1`, `7d6` and the lines with `<` and `>` as shown above, and the first
+`echo $?` prints `1` (the files differ). Comparing a file with itself prints nothing and the
+status is `0`. Variation: change `FOO=2` to `FOO=3` in `new.conf` and predict the output before you
+run `diff` again.

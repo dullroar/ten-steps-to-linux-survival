@@ -1,0 +1,28 @@
+# Step07: speak HTTP by hand to a local listener. Bash /dev/tcp does the job of telnet.
+@inventory Step07-b15
+@note python3 -m http.server is the listener. The case picks a random port; the book uses 8080.
+@script
+mkdir www
+echo "hello from loopback" > www/hello.txt
+cd www
+port=$((20000 + RANDOM % 20000))
+python3 -m http.server $port --bind 127.0.0.1 > /dev/null 2>&1 &
+server=$!
+sleep 1
+exec 3<>/dev/tcp/127.0.0.1/$port
+printf 'GET /hello.txt HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+cat <&3 | tr -d '\r' > ../reply.txt
+exec 3>&-
+head -n 1 ../reply.txt
+tail -n 1 ../reply.txt
+echo "--- variation: a file that is not there"
+exec 3<>/dev/tcp/127.0.0.1/$port
+printf 'GET /nothing.txt HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+cat <&3 | tr -d '\r' | head -n 1
+exec 3>&-
+kill $server
+@stdout
+HTTP/1.0 200 OK
+hello from loopback
+--- variation: a file that is not there
+HTTP/1.0 404 File not found

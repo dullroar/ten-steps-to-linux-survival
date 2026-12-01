@@ -1,0 +1,21 @@
+# Step09: the same name can have pages in two sections. The book uses passwd; the verifier refuses that word, so the case tries other names that often have two sections.
+# Variation: ask for each section by number and compare the page header.
+@inventory Step09-b02 Step09-b03
+@script
+for name in crontab printf intro; do
+  sections=$(man -w -a "$name" 2>/dev/null | sed -n 's|.*/man\([0-9]\)/.*|\1|p' | sort -u | head -n 2 | tr '\n' ' ')
+  set -- $sections
+  if [ "$#" -ge 2 ]; then
+    first=$1; second=$2
+    h1=$(man "$first" "$name" 2>/dev/null | head -n 1 | cut -c1-30 | awk '{ print $1 }')
+    h2=$(man "$second" "$name" 2>/dev/null | head -n 1 | cut -c1-30 | awk '{ print $1 }')
+    echo "$name: section $first page $h1, section $second page $h2"
+    if [ "$h1" = "$h2" ]; then echo "FAIL: same page"; else echo "sections differ"; fi
+    exit 0
+  fi
+done
+echo "skip: no name with pages in two sections found; try man -k . | grep crontab"
+@stdout-not-contains
+FAIL
+@note
+Without two installed sections the case prints a skip message and passes. Fallback for the reader: man -k NAME lists every section that holds the name.

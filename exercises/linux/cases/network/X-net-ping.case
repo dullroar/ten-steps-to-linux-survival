@@ -1,0 +1,16 @@
+# Step07: ping the loopback address instead of a third-party host. Skips only if ping cannot send ICMP here.
+@inventory Step07-b01
+@note The book pings www.yahoo.com. The loopback address 127.0.0.1 is always local, so no outside network is used. -c 2 stops after two replies (the book stops with Ctrl-C).
+@script
+if out=$(ping -c 2 -W 2 127.0.0.1 2>&1); then
+  echo "ping replies: $(echo "$out" | grep -c 'bytes from')"
+  if out=$(ping -c 3 -W 2 127.0.0.1 2>&1); then
+    echo "ping replies with -c 3: $(echo "$out" | grep -c 'bytes from')"
+  fi
+else
+  echo "ping skipped: this host does not allow ping"
+fi
+@stdout-contains
+ping
+@stdout-not-contains
+ping failed

@@ -55,6 +55,11 @@ DESCRIPTION
 **Note:** `man` uses `less` as a paginator, with all that means, including the same navigation and
 search keys, and most important to remember - `Q` to quit. How do I know this? Because of course
 you can `man man`!
+
+**Try it:** Run `man ls > ls.txt`, then `grep -e "^ *-l" ls.txt`. You see the line that describes
+`-l`. Change `-l` to `-a` for the variation. Writing the page to a file means you do not need the
+pager. If you see "No manual entry", the manual pages are not installed. The check is
+`exercises/linux/cases/help/X-help-man.case` (`Step09-b01`).
 \drtxt{less}
 \drdoc{man}
 \index{files and directories!paginate!less@\texttt{less} command}
@@ -132,6 +137,13 @@ DESCRIPTION
  Manual page passwd(5) line 1 (press h for help or q to quit)
 ```
 
+**Try it:** Run `man 1 passwd | head -n 1` and `man 5 passwd | head -n 1`. The first line of each
+shows the section number in brackets, `PASSWD(1)` and `PASSWD(5)`. The two pages are different.
+For a second example, do the same with `crontab`. If a section is missing, `man -k passwd` lists
+every section that holds the name; the pages come from separate packages, so one can be absent. The
+check is `exercises/linux/cases/help/X-help-section.case` (`Step09-b02`, `Step09-b03`). It uses
+`crontab`, because the verifier refuses the word `passwd`.
+
 `man` pages can be long and sometimes obscure to a beginner, but it is recommended you get used to
 reading them, especially any warnings. There is a great quote that explains why:
 
@@ -176,6 +188,11 @@ Welcome to Info version 5.2. Type h for help, m for menu item.
 While `info` is much better at enabling complex help files with navigation I am not a fan because I
 tend not to hold all the keystrokes in my head. The biggest thing to remember if you do something
 like `info find` is that `q` quits the `info` command.
+
+**Try it:** Run `info --output=- find | head -n 20`. This prints the node as plain text and does
+not open the reader, so you can see the result and no key is needed. Change `find` to `coreutils`
+for another manual. If the command prints nothing, `info` or the `findutils` documentation is not
+installed. The check is `exercises/linux/cases/help/X-help-info.case` (`Step09-b04`).
 
 Finally, what if you don't know the name of the command? Well, each "man page" has a title and
 brief description, e.g., "passwd - change user password" in the `man passwd` output above. The
@@ -234,6 +251,13 @@ vipw (8)             - edit the password, group, shadow-password or shadow-gr...
 visudo (8)           - edit the sudoers file
 ```
 
+**Try it:** Run `apropos edit > edit.txt`, then `grep -c "(1)" edit.txt` and
+`grep "(8)" edit.txt`. Every line of the second command has `(8)` after the name. Your
+list is different from the one above, because it depends on the packages you installed. Change
+`(8)` to `(5)` to see file formats. If `apropos` prints "nothing appropriate", the manual database
+is empty. Ask an administrator to run `mandb`, or use `man -k edit`. The check is
+`exercises/linux/cases/help/X-help-apropos.case` (`Step09-b05`, `Step09-b06`).
+
 Or maybe you can't remember whether it's `-r`, `-R` or `--recursive` to copy subdirectories
 recursively with `cp`:
 \drfnd{cp}{copy}
@@ -247,6 +271,11 @@ $ man cp | grep -i "recurs"
 ```
 
 What do you know, it can be any of the three.
+
+**Try it:** Start in any directory. Run `man cp > cp.txt`, then `grep -i "recurs" cp.txt`. You see
+the `-R, -r, --recursive` line. Change `recurs` to `preserv` to find the options that keep file
+attributes. If `man cp` says "No manual entry", install the `man-db` and coreutils manual pages
+first. The check is `exercises/linux/cases/help/X-help-grep.case` (`Step09-b07`).
 
 And yes, you can `man man`, `man info`, `info info` and `info man`, for that matter!
 

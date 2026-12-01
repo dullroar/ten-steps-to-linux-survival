@@ -23,6 +23,20 @@ To see what *processes* you are running, use [`ps`](http://linux.die.net/man/1/p
 25530 pts/0    00:00:00 ps
 ```
 
+**Try it:** start a throwaway process of your own, then find it. The `sleep` command does nothing
+for 60 seconds, and `&` runs it in the background:
+
+```bash
+$ sleep 60 &
+$ ps
+$ ps -AH
+```
+
+Check: `ps` lists your shell, `sleep` and `ps` itself. In `ps -AH` the `sleep` line sits indented
+under your shell. Variation: run `ps -o pid,ppid,comm` and compare the `PPID` of `sleep` with the
+`PID` of `bash`. They match, because the shell is the parent. Leave `sleep` running for the next
+exercise.
+
 To show processes from *all* users in a process *hierarchy* (child processes indented under parents)
 use `ps -AH`:
 
@@ -85,6 +99,25 @@ the second space-delimited field (in this case the process id - the first "field
 spaces), and place the results of the command execution as the parameter to the `kill` command.
 \drtxt{cut}
 
+**Note:** As printed, that pipeline does not work. `kill` reads no *stdin*, so the pipe gives it
+nothing, and `grep vi` also matches the `grep` itself. The safe way is to find the process id and
+give it to `kill` directly.
+
+**Try it:** `sleep` is the throwaway process. Start it, find its id with `pgrep`, and stop only
+that process:
+
+```bash
+$ sleep 61 &
+$ pgrep -x sleep
+$ kill $!
+$ pgrep -x sleep
+```
+
+Check: the first `pgrep` prints the process id of `sleep` (`$!` holds the id of the last
+background job). After `kill $!` the second `pgrep` prints nothing, so the process is gone.
+Variation: start `sleep 62 &` again and use `kill $(pgrep -x sleep)`. Always check what `pgrep`
+prints before you give it to `kill`.
+
 To monitor the ongoing CPU, memory and other resource utilization of the *top* processes, you use
 the [`top`](http://linux.die.net/man/1/top) command, which unlike most in this book updates
 dynamically every second by default:
@@ -116,6 +149,15 @@ KiB Swap:  4191228 total,   287620 used,  3903608 free,   654900 cached
 ```
 
 **Note:** Use `Q` or `Ctrl-C` to exit `top`.
+
+**Try it:** take one plain snapshot instead of a live screen:
+
+```bash
+$ top -b -n 1 | head -15
+```
+
+Check: the first lines are the summary (`top -`, `Tasks:`, `%Cpu(s)`), then a table that starts
+with `PID USER`. Variation: add `-o %MEM` to sort by memory use.
 
 ## When All You Have is a Hammer{.unnumbered}
 
@@ -235,6 +277,22 @@ cancelled_write_bytes: 3072000
 
 If it is a directory it will hold other entries (files or directories) with yet more statistics.
 
+**Try it:** the examples above use process 1, which belongs to `root`. Your own shell is always
+readable. The variable `$$` holds its process id:
+
+```bash
+$ ls /proc | head
+$ ls -ld /proc/$$
+$ ls /proc/$$ | head -20
+$ grep Name /proc/$$/status
+$ cat /proc/$$/io
+```
+
+Check: `ls /proc` shows numeric folders, and `ls -ld` shows one owned by you. The folder holds
+`cmdline` and `status`. `status` names `bash`, and `io` lists `rchar` and `wchar` counts. If `io` is
+refused on your system, the other files still work. Variation: run `cat /proc/$$/io` twice with
+some commands between and see the counts grow.
+
 In addition, there are system-wide statistics, such as `/proc/cpuinfo`:
 
 \drcap{Looking at CPU info in \texttt{/proc/cpuinfo}}
@@ -265,6 +323,14 @@ pe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopol
 ogy nonstop_tsc ap
 ...and so on...
 ```
+
+**Try it:** count the processors on your system:
+
+```bash
+$ grep -c '^processor' /proc/cpuinfo
+```
+
+Check: the number equals the count that `nproc` prints. Variation: run `grep 'model name' /proc/cpuinfo`.
 
 ## Sawing Logs{.unnumbered}
 
@@ -322,6 +388,20 @@ Let's look for kernel errors when booting:
 ~ # cat /var/log/dmesg | grep -i error
 [   15.828463] EXT4-fs (dm-1): re-mounted. Opts: errors=remount-ro
 ```
+
+The `cat` and the pipe work, but `grep` can also read the file itself, so the next exercise leaves them out.
+
+**Try it:** your system logs may need `sudo`, so use a sample log in a folder of your own:
+
+```bash
+$ mkdir logs
+$ printf '%s\n' 'boot ok' 'EXT4-fs: errors=remount-ro' 'disk Error 7' 'all fine' > logs/dmesg
+$ ls logs
+$ grep -i error logs/dmesg
+```
+
+Check: `ls` names `dmesg`, and `grep -i` prints only the two lines with "error", whatever the case.
+Variation: run `grep -ci error logs/dmesg` to print the count, `2`.
 
 ## It's All Temporary{.unnumbered}
 

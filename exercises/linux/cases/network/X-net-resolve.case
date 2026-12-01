@@ -1,0 +1,8 @@
+# Step07: look up a name from the local hosts file with getent. dig needs a DNS server; getent does not.
+@inventory Step07-b03
+@script
+getent hosts localhost | head -n 1 | awk '{ print "name:", $2 }'
+getent hosts 127.0.0.1 | head -n 1 | awk '{ print "address:", $1 }'
+@stdout
+name: localhost
+address: 127.0.0.1

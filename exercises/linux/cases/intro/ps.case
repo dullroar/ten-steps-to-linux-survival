@@ -1,0 +1,19 @@
+# Step-1 and Step00: the ps listings.
+@inventory Step-1-b01 Step00-b03 Step00-b04
+@script
+ps -AH > tree.txt
+ps -a > all.txt
+ps -A > flat.txt
+@file-contains tree.txt
+PID TTY
+TIME CMD
+@file-contains all.txt
+PID TTY
+TIME CMD
+@file-contains flat.txt
+PID TTY
+bash
+@note
+The book output shows a process tree from ps -AH. The check proves the header,
+and that the shell is in the list. ps -a shows only processes that have a
+terminal, so in a test shell it may list no row; ps -A always lists the shell.

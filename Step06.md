@@ -84,6 +84,29 @@ This is a wo|this.
 
 Again, in all these examples the `|` represents the cursor.
 
+**Try it:** Type the keystrokes yourself in a practice file, then check the saved file from the
+shell. The shell commands and the `vi` keystrokes are separate steps.
+
+```bash
+$ cd ~/practice
+$ echo 'This is a word and so is this.' > word.txt
+$ vi word.txt
+```
+
+Keystrokes inside `vi` (the cursor starts on the `T`): type `13|` to move to the `r` of "word",
+then `dw`, then `:wq` and Enter.
+
+```bash
+$ cat word.txt
+```
+
+Check: `cat` prints `This is a woand so is this.` Variation: repeat the exercise with `3dw` after
+the first `dw` and the line ends `This is a wothis.` Then try `3rx` and look for `woxxxs.` The same
+edits run without a screen in `exercises/linux/cases/vi/`, using `vim -u NONE -N -es`, which reads
+the commands from standard input. Scripted mode needs no terminal, so the manual check is the one
+that shows you the real screen: open the file again with `vi word.txt` and see that the change is
+still there.
+
 There is a little bit of nuance in using command modifiers. Consider the `r` (*replace*) command.
 It is typically used to change the single ***character*** under the cursor. You may be tempted to
 think you can do something like `rw` for "replace word," but it is actually going to simply replace
@@ -184,6 +207,20 @@ would jump forward three "words").
 * **`n`**  - find the next instance of the search text specified by the last `/` or `?`.
 \drvic{n}{find next}
 
+**Try it:** Make a three-line file and move around it.
+
+```bash
+$ printf '%s\n' 'This is a word and so is this.' 'This is a new line.' 'A last line, with foo and foo.' > move.txt
+$ vi move.txt
+```
+
+Keystrokes inside `vi`, none of which change the file: `$`, `0`, `3w`, `b`, `G`, `:0` and Enter,
+`/foo` and Enter, `n`, `?foo` and Enter. Then leave with `:q` and Enter. Press `Ctrl-G` after each
+move to see the line number and column. Check: `3w` stops on "word" and `b` goes back to "a". `G`
+lands on line 3, `:0` returns to line 1, `/foo` stops on the first "foo", `n` on the second and
+`?foo` goes back to the first. Variation: type `2w` before `$` and see what changes. Then run `cat
+move.txt` to confirm that the file is unchanged.
+
 ## Insert Tab A Into Slot B{.unnumbered}
 
 There are multiple ways to enter insert mode, but only one way to escape it (pun intended - `ESC`,
@@ -252,6 +289,23 @@ Here are some more examples:
 * **`5yw`** - "yank" (copy) five words starting at the current cursor position into the buffer.
 \drvic{y}{copy}
 
+**Try it:** Make a two-line file, then cut the second line and put it back above the first.
+
+```bash
+$ printf '%s\n' 'This is a word and so is this.' 'This is a new line.' > lines.txt
+$ vi lines.txt
+```
+
+Keystrokes inside `vi`: `2G` (go to line 2), `dd`, `P`, then `:wq` and Enter.
+
+```bash
+$ cat lines.txt
+```
+
+Check: the two lines have swapped places, "This is a new line." first. Variation: open the file
+again, type `yy` then `p`, save with `:wq` and run `cat lines.txt` again. The first line now
+appears twice.
+
 ## Change Machine{.unnumbered}
 
 The hardest thing to get down in `vi` is the *substitute* (change or replace) command, `:s`. Its
@@ -273,7 +327,7 @@ Let's change all "this" to "that" by using:
 
 \drcap{Changing "this" to "that"}
 ```bash
-:0,$s/this/that/
+:1,$s/this/that/
 ```
 
 We'll get into the details in a bit, but the results are interesting, and not what we'd expect:
@@ -300,7 +354,7 @@ So let's hit `u` to reset (undo) the change, and try again with this:
 
 \drcap{Changing "this" to "that", redux}
 ```bash
-:0,$s/this/that/i
+:1,$s/this/that/i
 ```
 
 Results in:
@@ -320,7 +374,7 @@ didn't get all the "this" words changed, as the last line shows. Hit `u` and try
 
 \drcap{Changing "this" to "that", one more time!}
 ```bash
-:0,$s/this/that/gi
+:1,$s/this/that/gi
 ```
 
 Results in:
@@ -342,15 +396,35 @@ magic string to remember is:
 
 \drcap{Memorize this - No, really}
 ```bash
-:0,$s/from/to/gi
+:1,$s/from/to/gi
 ```
+
+**Try it:** Save the sample text file, then run the three forms one after the other, with `u`
+between them.
+
+```bash
+$ printf '%s\n' 'This is a new line' 'This is a word' 'and so is this' 'This and thus' 'This and this and this' > this.txt
+$ vi this.txt
+```
+
+Keystrokes inside `vi`: `:1,$s/this/that/` and Enter, then `u`, `:1,$s/this/that/i` and Enter,
+then `u`, `:1,$s/this/that/gi` and Enter, then `:wq` and Enter.
+
+```bash
+$ cat this.txt
+```
+
+Check: the file shows the "Finally!" text, with "that" in place of every "this" or "This"
+except the one in "thus." Variation: replace `1,$` with `%` and get the same result. Line `0`
+is not a real line. Vim quietly treats `0,$` as `1,$`, but other `vi` programs refuse it, so this
+book now writes `1,$`.
 
 Picking that apart, we have:
 
 * **`:`** - tells `vi` a special command is coming.
 
-* **`0,$`** - specifies a line range, in this case from the first (`0` - zero-relative) line to
-last (`$`) line in the file. You can of course use other line numbers to restrict the range, and
+* **`1,$`** - specifies a line range, in this case from the first (`1`) line to
+last (`$`) line in the file (`%` is a shorthand for the same range). You can of course use other line numbers to restrict the range, and
 there are other ways to create ranges as well (see about marking lines, below).
 
 * **`s`** - substitute (change) command.
@@ -378,7 +452,7 @@ First, let's capitalize all `t` characters, but only where they are at the begin
 
 \drcap{Regular expression for the start of a line}
 ```bash
-:0,$s/^t/T/
+:1,$s/^t/T/
 ```
 
 Yields:
@@ -396,7 +470,7 @@ Now let's change all instances of "that" at the end of a line to be "that."
 
 \drcap{Regular expression for the end of a line}
 ```bash
-:0,$s/that$/that./
+:1,$s/that$/that./
 ```
 
 Ends up with:
@@ -415,7 +489,7 @@ you can figure out how this is adding commas to the end of lines that don't alre
 
 \drcap{Say what?}
 ```bash
-:0,$s/\([^.]$\)/\1,/
+:1,$s/\([^.]$\)/\1,/
 ```
 
 Renders this:
@@ -431,6 +505,23 @@ That and that and that.
 
 **Hint:** While trying to figure that out, search the Internet for regular expression "capturing
 groups."
+
+**Try it:** Start from the "Finally!" text and run the three commands in order.
+
+```bash
+$ printf '%s\n' 'that is a new line' 'that is a word' 'and so is that' 'that and thus' 'that and that and that' > anchors.txt
+$ vi anchors.txt
+```
+
+Keystrokes inside `vi`: `:1,$s/^t/T/` and Enter, `:1,$s/that$/that./` and Enter,
+`:1,$s/\([^.]$\)/\1,/` and Enter, then `:wq` and Enter.
+
+```bash
+$ cat anchors.txt
+```
+
+Check: the file matches the "Nicely punctuated" text. Variation: run the last substitute once
+more. Lines that end in a comma still do not end in a period, so they gain a second comma.
 
 ## "X" Marks the Spot{.unnumbered}
 
@@ -468,8 +559,25 @@ so:
 
 Try doing that in Notepad!
 
-**Note:** We could have done that with line ranges, too (`:0,2s/This/That/`), but figuring out the
+**Note:** We could have done that with line ranges, too (`:1,3s/This/That/`), but figuring out the
 beginning and ending lines in a large range is a pain. It is much easier to just mark them and go.
+
+**Try it:** Make the five-line file and mark the first and third lines.
+
+```bash
+$ printf '%s\n' 'This is a line' 'This is also a line' 'This, too' 'This is next' 'This is last' > marks.txt
+$ vi marks.txt
+```
+
+Keystrokes inside `vi`: `mm` on line 1, `3G`, `mn`, then `:'m,'ns/This/That/` and Enter, then `:wq`
+and Enter.
+
+```bash
+$ cat marks.txt
+```
+
+Check: the first three lines start with "That" and the last two still start with "This."
+Variation: reload the file with the same text and use `:1,3s/This/That/` for the same result.
 
 ## Executing External Commands{.unnumbered}
 
@@ -484,7 +592,7 @@ To sort the whole file in place:
 
 \drcap{Sort a whole file in vi}
 ```bash
-:0,$!sort
+:1,$!sort
 ```
 
 To sort a marked range:
@@ -497,6 +605,23 @@ To sort a marked range:
 Another handy command to check out for this kind of thing, especially for formatting written text,
 is the [`fmt`](http://linux.die.net/man/1/fmt) command.
 \drtxt{fmt}
+
+**Try it:** Sort a short list with `vi`.
+
+```bash
+$ printf '%s\n' pear cherry banana apple zebra melon > fruit.txt
+$ vi fruit.txt
+```
+
+Keystrokes inside `vi`: `:1,$!sort` and Enter, then `:wq` and Enter.
+
+```bash
+$ cat fruit.txt
+```
+
+Check: the six fruits are in alphabetical order, "apple" first and "zebra" last. Variation: start
+again with the unsorted list, type `2G`, `mm`, `5G`, `mn`, then `:'m,'n!sort` and Enter. Only
+lines 2 to 5 sort, so "pear" stays first and "melon" stays last.
 
 ## The Unseen World{.unnumbered}
 
@@ -537,8 +662,25 @@ to four spaces:
 
 \drcap{Change all tabs to four spaces as God meant them to be}
 ```bash
-:0,$s/\t/    /g
+:1,$s/\t/    /g
 ```
+
+**Try it:** Make a file with two lines that hold tabs and count them before and after the edit.
+
+```bash
+$ printf 'name\tvalue\n\tindented\nplain\n' > tabs.txt
+$ grep -c "$(printf '\t')" tabs.txt
+$ vi tabs.txt
+```
+
+Keystrokes inside `vi`: `:1,$s/\t/    /g` and Enter, then `:wq` and Enter.
+
+```bash
+$ grep -c "$(printf '\t')" tabs.txt
+```
+
+Check: the first count is `2` and the second is `0`. Variation: use `cat -A tabs.txt` before and
+after. A tab shows as `^I`, and after the edit you see plain spaces.
 
 ## Let's Get Small{.unnumbered}
 
@@ -631,3 +773,15 @@ those `www.mysite.com` references to `dev.mysite.com`. `sed` to the rescue! Beho
 
 How cool is that? If you remember the "substitute" command examples for `vi`, above, it should be
 perfectly clear what is going on here.
+
+**Try it:** Make a small stand-in for the backup and run the command from the book.
+
+```bash
+$ printf '%s\n' "INSERT INTO options VALUES ('siteurl','http://www.mysite.com');" "-- odd name wwwXmysiteYcom" > mysqlbak.sql
+$ cat mysqlbak.sql | sed 's/www.mysite.com/dev.mysite.com/g' > devbak.sql
+$ cat devbak.sql
+```
+
+Check: the first line now names `dev.mysite.com`, and `mysqlbak.sql` is unchanged. Look at the
+second line: the unescaped `.` matches any character, so the odd name changed too. Variation: run
+`sed 's/www\.mysite\.com/dev.mysite.com/g' mysqlbak.sql` and see that only the real name changes.

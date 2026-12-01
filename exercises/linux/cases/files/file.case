@@ -1,0 +1,10 @@
+# Step02: guess a file type with file.
+@inventory Step02-b13
+@script
+printf '#!/bin/bash\necho hello\n' > hello
+printf 'Just some words.\n' > notes
+file hello
+file notes
+@stdout
+hello: Bourne-Again shell script, ASCII text executable
+notes: ASCII text

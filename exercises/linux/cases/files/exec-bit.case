@@ -1,0 +1,11 @@
+# Step02: a script does not run until it is executable. The first run fails on purpose.
+@inventory Step02-b48
+@script
+echo "echo Hello world" > foo
+if ./foo 2> first.err; then echo "unexpected success"; fi
+grep -c 'Permission denied' first.err
+chmod u+x foo
+./foo
+@stdout
+1
+Hello world

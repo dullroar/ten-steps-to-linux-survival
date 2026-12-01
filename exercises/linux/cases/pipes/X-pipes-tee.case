@@ -1,0 +1,24 @@
+# Step05: tee writes to the screen and to a file. "tee > file" has no file name for tee.
+@inventory Step05-b12 Slides05-b10
+@note Defect - the book shows "tee > errorlogs.txt". That sends stdout to the file and shows nothing. The fix is "tee errorlogs.txt".
+@script
+mkdir -p x/y
+touch error.log x/error.log x/y/error.log
+echo "--- book form"
+find . -name error.log | sort | tee > bad.txt
+wc -c < bad.txt
+echo "--- fixed form"
+find . -name error.log | sort | tee errorlogs.txt
+echo "--- file"
+cat errorlogs.txt
+@stdout
+--- book form
+42
+--- fixed form
+./error.log
+./x/error.log
+./x/y/error.log
+--- file
+./error.log
+./x/error.log
+./x/y/error.log

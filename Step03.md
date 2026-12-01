@@ -48,6 +48,21 @@ The simplest example is "starting in the current directory, recursively list all
 
 In this case `find` is just shorthand for `find . -true -print`.
 
+**Try it:** In the practice directory (see the "Try it" box in Step 2 to make it), go into `Foo`
+and run `find`. Then compare it with the long form and with two tests:
+
+```bash
+$ cd Foo
+$ find
+$ find . -true -print
+$ find . -type f
+$ find . -type d
+```
+
+Check: both of the first two commands list `.`, `./a`, `./b`, `./c`, `./d` and `./d/e` (in any
+order). `-type f` leaves out `.` and `./d`; `-type d` prints only those two. Variation: run
+`find . -name e` to find one entry by name.
+
 That's not really that interesting. Let's poke around and "find" (pun intended) some better
 examples of using `find`. It is better to show than tell in this case. Let's dive into a
 semi-complicated one and pick it apart:
@@ -80,6 +95,23 @@ example are:
 3. **For each match, execute `logchecker`** - and pass in the name of the currently found (matching)
 file.
 
+**Try it:** You have no CIFS share, so build a small local stand-in for it. Old and new `.dat`
+files sit in numbered directories, and `logchecker.csv` is the marker between them:
+
+```bash
+$ mkdir -p Lab/logs/0004 Lab/logs/0005 Lab/logs/0010 && cd Lab
+$ touch -d '2020-01-01 10:00' logs/0004/old.dat logs/0005/old.dat
+$ touch -d '2020-01-02 10:00' logchecker.csv
+$ touch -d '2020-01-03 10:00' logs/0004/new.dat logs/0005/new.dat logs/0010/new.dat
+$ printf '#!/bin/bash\necho "checked $1"\n' > checker && chmod +x checker
+$ find logs/000[4-9] -name \*.dat -newer logchecker.csv -exec ./checker \{\} \;
+```
+
+Check: only `logs/0004/new.dat` and `logs/0005/new.dat` are checked. The old files fail the
+`-newer` test, and `0010` is outside `000[4-9]`. The order of the lines may differ on your
+machine. Variation: delete `-newer logchecker.csv` and the old files appear too; change
+`-name \*.dat` to `-name new.\*` and compare. Stay in `Lab` for the next exercise.
+
 ## What's With the Backslashes?{.unnumbered}
 
 Reconsider this example:
@@ -106,6 +138,24 @@ environment variable or the semicolon (which is meant to tell `find` when the co
 `-exec` and its parameters end), otherwise `;` is normally used to separate independent commands on
 the same line in the shell.
 \index{*@\texttt{;} (command separator)}
+
+**Try it:** Take away one backslash at a time and see what changes. The wildcard comes first. Make
+two files in the current directory so the shell has something to expand:
+
+```bash
+$ touch here.dat other.dat
+$ find logs -name \*.dat
+$ find logs -name '*.dat'
+$ find logs -name *.dat
+$ rm here.dat other.dat
+```
+
+Check: the first two commands behave the same, because quotes and a backslash both hide the `*`
+from the shell. The third command fails with `paths must precede expression`, because the shell
+turned `*.dat` into `here.dat other.dat` before `find` ran. (This uses the `logs` tree from the
+exercise above.) Variation: write `-exec echo {} ';'` and `-exec echo {}\;` and compare. Quoted
+`';'` works like `\;`, but `{}\;` fails with `missing argument to -exec`, which is why the space
+is required.
 
 That last point bears repeating. Any time you `-exec` in a `find` command (which will be a lot),
 just get used to typing `\{\} \;` (the space between the ending brace and the `\;` is
@@ -205,3 +255,21 @@ That `-printf` format string `"%p\n%u\n%TY-%Tm-%TdT%TT\n\n"` breaks down into:
 * **`%TT`** - the time expressed in ***hh:mm:ss.hhhhhh*** format.
 * **`\n\n`** - two new lines.
 * **`"`** - prevent shell expansion on the format string.
+
+**Try it:** Make a scratch directory with three empty files, then compare the actions:
+
+```bash
+$ mkdir lab && cd lab
+$ touch a b c
+$ find . -type f -print
+$ find . -type f -printf "%p\n%u\n%TY-%Tm-%TdT%TT\n\n"
+$ find . -type f -ls
+$ find . -name b -delete
+$ find . -type f
+```
+
+Check: `-print` gives the same names as plain `find . -type f`, the `-printf` report has four lines
+for each file (the name, your user name, the time stamp and a blank line), `-ls` prints one long
+line for each file, and the last command no longer lists `./b`. The time stamps are your own, so
+they will not match the book. Variation: run `find . -delete` and then `ls -A`. Everything below
+the starting point is gone, which is why `-delete` goes last. Leave `lab` with `cd ..`.

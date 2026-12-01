@@ -1,0 +1,29 @@
+# Step06: dd, P, yyp. The saved copies show the buffer after each step.
+@inventory Step06-b07 Step06-b08 Step06-b09
+@note The cursor starts on line 2. dd cuts it, P puts it back above the cursor. Variation (yyp): yank a line, then put a copy below it.
+@script
+printf '%s\n' 'This is a word and so is this.' 'This is a new line.' > practice.txt
+vim -u NONE -N -es practice.txt
+echo "-- after dd"
+cat after-dd.txt
+echo "-- after P"
+cat after-P.txt
+echo "-- after yyp on the first line"
+cat practice.txt
+@keys
+normal 2Gdd
+w! after-dd.txt
+normal P
+w! after-P.txt
+normal 1Gyyp
+wq
+@stdout
+-- after dd
+This is a word and so is this.
+-- after P
+This is a new line.
+This is a word and so is this.
+-- after yyp on the first line
+This is a new line.
+This is a new line.
+This is a word and so is this.

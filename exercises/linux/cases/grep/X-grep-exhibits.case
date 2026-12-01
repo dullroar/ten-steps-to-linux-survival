@@ -1,0 +1,17 @@
+@inventory Step04-b02 Step04-b03 Slides04-b02
+@note b02 is a plain string; grep matches a whole string and its parts. b03 is an exhibit - the long URL pattern has a stray (?b prefix and a missing close, so grep -E rejects it. The cleaned pattern below finds a URL.
+@script
+echo 'This sequence of characters is called a "string".' > s.txt
+grep -c 'a "string"' s.txt
+grep -c 'T' s.txt
+if echo 'x' | grep -E '(?bhttp://[-A-Za-z0-9+&@#/%?=~_()|!:,.;]*[-A-Za-z0-9+&@f' > /dev/null 2>&1; then
+  echo "book-pattern=accepted"
+else
+  echo "book-pattern=rejected"
+fi
+echo 'see http://example.com/a?b=1 now' | grep -o -E 'http://[-A-Za-z0-9+&@#/%?=~_.]*'
+@stdout
+1
+1
+book-pattern=rejected
+http://example.com/a?b=1

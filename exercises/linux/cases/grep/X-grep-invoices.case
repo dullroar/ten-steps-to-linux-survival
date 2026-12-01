@@ -1,0 +1,58 @@
+@inventory Step04-b04 Step04-b05 Step04-b06 Step04-b07 Step04-b08 Step04-b09 Step04-b10 Step04-b11
+@fixture practice
+@note Build the invoices file from the Invoices folder, then search it. Variation - -c counts, [ny] has a plain pipe in the book version.
+@script
+cat Invoices/* | sort > invoices
+wc -l < invoices
+echo "--lower"
+grep tractor invoices || true
+echo "--Tractor"
+grep Tractor invoices
+echo "--i"
+grep -i tractor invoices | wc -l
+echo "--long"
+grep --ignore-case tractor invoices | wc -l
+echo "--n"
+grep -i -n tractor invoices
+echo "--alt"
+grep -E "Tractor|Truck" invoices | wc -l
+echo "--400"
+grep -E "400$" invoices
+echo "--truck400"
+grep -c -E "^Truck.*400$" invoices
+echo "--00"
+grep -c -E "00$" invoices
+echo "--old"
+grep -E "^*400$" invoices | wc -l
+echo "--bracket"
+grep -c -E "[ny]" invoices
+@stdout
+11
+--lower
+--Tractor
+Tractor brakes  300
+Tractor motor   1000
+Tractor tires   2000
+--i
+3
+--long
+3
+--n
+4:Tractor brakes  300
+5:Tractor motor   1000
+6:Tractor tires   2000
+--alt
+8
+--400
+Combine brakes  400
+Truck   tires   400
+Truck   tires   400
+Truck   tires   400
+--truck400
+3
+--00
+11
+--old
+4
+--bracket
+4

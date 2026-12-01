@@ -1,0 +1,17 @@
+# Step02: cd with an absolute path, no argument, ~ and ~user (your own user).
+@inventory Step02-b36 Step02-b37 Step02-b38 Step02-b39
+@script
+cd /etc
+pwd
+cd
+[ "$(pwd)" = "$HOME" ] && echo "bare cd: home"
+cd /etc
+cd ~
+[ "$(pwd)" = "$HOME" ] && echo "cd ~: home"
+eval "cd ~$(id -un)"
+[ "$(pwd)" = "$(eval "echo ~$(id -un)")" ] && echo "cd ~user: the user's home"
+@stdout
+/etc
+bare cd: home
+cd ~: home
+cd ~user: the user's home

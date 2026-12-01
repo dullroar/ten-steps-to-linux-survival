@@ -1,0 +1,12 @@
+@inventory Step01-b02 Step01-b05
+@fixture practice
+@note Write hello.sh with a bash shebang, make it executable and run it. Variation - the script runs from another directory too.
+@script
+printf '%s\n' '#!/bin/bash' 'echo Hello, World!' > hello.sh
+chmod u+x hello.sh
+./hello.sh
+mkdir -p Foo
+(cd Foo && ../hello.sh)
+@stdout
+Hello, World!
+Hello, World!

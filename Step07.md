@@ -38,6 +38,17 @@ is still the system (Windows) `ping`.
 \drshl{CMD.EXE}
 \index{signals}
 
+**Try it:** Ping your own machine instead of a site on the internet. The loopback address
+`127.0.0.1` always answers. `-c 2` stops after two replies, so you do not need `Ctrl-C`:
+
+```bash
+$ ping -c 2 127.0.0.1
+```
+
+Check: two `bytes from 127.0.0.1` lines, then `2 packets transmitted, 2 received, 0% packet
+loss`. Variation: use `-c 3` and count the replies. Run `ping 127.0.0.1` with no count and stop it
+with `Ctrl-C` to see the behavior described above.
+
 [`traceroute`](http://linux.die.net/man/8/traceroute) works, too (although for once its name is
 longer than the `CMD.EXE` counterpart).
 \drnet{traceroute}
@@ -57,6 +68,17 @@ traceroute to google.com (216.58.216.78), 30 hops max, 60 byte packets
  9  72.14.237.231 (72.14.237.231)  29.516 ms  29.556 ms  29.657 ms
 10  ord30s21-in-f78.1e100.net (216.58.216.78)  30.313 ms  33.138 ms  28.092 ms
 ```
+
+**Try it:** Trace the route to your own machine. It takes one hop. The tool may be missing; try
+the other name, or skip this one.
+
+```bash
+$ traceroute -n -m 3 127.0.0.1
+$ tracepath -n -m 3 127.0.0.1
+```
+
+Check: line 1 names `127.0.0.1`. Variation: remove `-n` and see whether the name `localhost`
+appears.
 
 You can do some digging in DNS with [`dig`](http://linux.die.net/man/1/dig):
 \drnet{dig}
@@ -86,6 +108,18 @@ yahoo.com.		605	IN	A	98.139.183.24
 ;; WHEN: Tue Dec 22 09:46:26 CST 2015
 ;; MSG SIZE  rcvd: 86
 ```
+
+**Try it:** `dig` asks a DNS server, which you may not have. `getent hosts` asks the system the
+same way a program would, and it reads your local `/etc/hosts` file first:
+
+```bash
+$ getent hosts localhost
+$ getent hosts 127.0.0.1
+```
+
+Check: both lines show the address `127.0.0.1` and the name `localhost` (some systems also list
+`::1`). Variation: if `dig` is installed, `dig +short localhost @127.0.0.1` asks a server on your
+own machine, and may print nothing when none runs there. That is an answer too.
 
 And [`whois`](http://linux.die.net/man/1/whois):
 \drnet{whois}
@@ -180,6 +214,24 @@ Hit http://archive.canonical.com trusty Release.gpg
 
 Now you should get the punchline to [this comic](https://xkcd.com/149/), and hence the title of
 this section.
+
+**Try it:** You can see the same refusal without touching the package system. Your own account may
+not read `/etc/shadow`, which holds password hashes and belongs to `root`. A file you own is
+different, because you may change its permissions:
+
+```bash
+$ cd ~/practice
+$ cat /etc/shadow
+$ echo secret > locked.txt
+$ chmod 000 locked.txt
+$ cat locked.txt
+$ chmod 600 locked.txt
+$ cat locked.txt
+```
+
+Check: the first and the second `cat` print `Permission denied`. After `chmod 600`, the last `cat`
+prints `secret`. Variation: type `echo $?` right after a refused `cat`. It prints `1`, the exit
+status of a failed command. Do not run `sudo` for this practice.
 
 **NOTE:** The first time you ever run `sudo` on a machine, you will probably see the following.
 They are good words to live by:
@@ -279,6 +331,24 @@ But if the script looks right, then you can `chmod` it and run it:
 ~ $ chmod 770 install.sh
 ~ $ ./install.sh
 ```
+
+**Try it:** `foocorp.com` is not a real server, so use a file on your own machine. `curl` can fetch
+a `file://` address the same way it fetches a web page. This script only prints a line, so it is
+safe to run:
+
+```bash
+$ cd ~/practice
+$ mkdir foocorp
+$ printf '%s\n' '#!/bin/bash' "# I'm a script from a bad guy, check out the next line!" 'echo "bad guy: this line could have deleted your files"' > foocorp/install.sh
+$ curl -s file://$PWD/foocorp/install.sh > install.sh
+$ cat install.sh
+$ curl -s file://$PWD/foocorp/install.sh | bash
+```
+
+Check: `cat` shows the script before it runs. The last command, piped straight into `bash`, runs it
+with no look at all, and prints the `bad guy` line. Variation: rewrite `foocorp/install.sh` with
+the "good guy" comment and `echo "installing good stuff"`. Fetch it again, read it with `cat`, then
+run `chmod 770 install.sh` and `./install.sh`. The script prints `installing good stuff`.
 
 ## It's Nice to Share
 
@@ -399,7 +469,7 @@ Trying 10.1.1.8...
 Connected to mail.mydomain.com.
 Escape character is '^]'.
 220 MAIL.MYDOMAIN.COM
-HELO
+HELO myhost
 250 MAIL.MYDOMAIN.COM Hello [10.1.1.8]
 MAIL FROM:<myuser@mydomain.com>
 250 2.1.0 Sender OK
@@ -415,7 +485,8 @@ Queued mail for delivery
 
 In the above, after entering `telnet smtp 25` (our internal email DNS CNAME is `smtp`), I entered:
 
-* **`HELO`** - the starting command for the protocol.
+* **`HELO myhost`** - the starting command for the protocol, followed by your own host name. Some
+servers accept a bare `HELO`, but a strict one answers with an error.
 
 * **`MAIL FROM:<myuser@mydomain.com>`** - the "from" email address.
 
@@ -429,6 +500,78 @@ should shortly show up in the inbox of `youruser@yourdomain.com`.
 **NOTE:** - diagnosing SMTP connectivity like this can be ***very*** handy sometimes. It is a good
 tool to have in your toolchest, and you can do it under Cygwin or a PuTTY Telnet session on a
 Windows box just as easily as from a Linux machine.
+
+**Try it (HTTP):** You do not need Google or `telnet` to practice this. Bash can open a TCP
+connection itself, and Python can run a small web server on your own machine (`127.0.0.1`).
+Start the server in a folder with one file, type the request by hand, and read the reply:
+
+```bash
+$ cd ~/practice
+$ mkdir -p www && echo "hello from loopback" > www/hello.txt && cd www
+$ python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
+$ server=$!
+$ sleep 1
+$ exec 3<>/dev/tcp/127.0.0.1/8080
+$ printf 'GET /hello.txt HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+$ cat <&3
+$ exec 3>&-
+```
+
+Check: the first line of the reply is `HTTP/1.0 200 OK`, and the last line is `hello from
+loopback`. Variation: open a new connection (`exec 3<>/dev/tcp/127.0.0.1/8080`) and ask for
+`/nothing.txt`. The first line becomes `HTTP/1.0 404 File not found`. If port 8080 is busy, use
+another number in both places. When done, run `kill "$server"`.
+
+**Try it (SMTP):** No mail server is needed either. This short Python program pretends to be one,
+prints a `220` greeting and answers each command. It delivers nothing. Save it, start it, and talk
+to it the way the `telnet` session above did:
+
+```bash
+$ cd ~/practice
+$ cat > fakesmtp.py <<'EOF'
+import socketserver, sys
+socketserver.TCPServer.allow_reuse_address = True
+class Handler(socketserver.StreamRequestHandler):
+    def handle(self):
+        def send(text):
+            self.wfile.write((text + "\r\n").encode())
+        send("220 localhost fake SMTP ready")
+        in_data = False
+        for raw in self.rfile:
+            line = raw.decode().rstrip("\r\n")
+            if in_data:
+                if line == ".":
+                    in_data = False
+                    send("250 Queued")
+                continue
+            word = line.upper()
+            if word == "HELO" or word == "HELO ":
+                send("501 HELO needs a host name")
+            elif word.startswith(("HELO ", "MAIL FROM:", "RCPT TO:")):
+                send("250 OK")
+            elif word == "DATA":
+                in_data = True
+                send("354 End data with <CR><LF>.<CR><LF>")
+            elif word == "QUIT":
+                send("221 Bye")
+                return
+            else:
+                send("500 Unknown command")
+with socketserver.TCPServer(("127.0.0.1", int(sys.argv[1])), Handler) as server:
+    server.serve_forever()
+EOF
+$ python3 fakesmtp.py 2525 > /dev/null 2>&1 &
+$ server=$!
+$ sleep 1
+$ exec 3<>/dev/tcp/127.0.0.1/2525
+$ printf 'HELO myhost\r\nMAIL FROM:<me@example.test>\r\nRCPT TO:<you@example.test>\r\nDATA\r\nThis is an email.\r\n.\r\nQUIT\r\n' >&3
+$ cat <&3
+$ exec 3>&-
+```
+
+Check: the reply starts with `220 localhost fake SMTP ready`, then three `250 OK` lines, `354`, `250
+Queued` and `221 Bye`. Variation: connect again and send only `HELO` and `QUIT`. The server answers
+`501`, because the protocol wants a host name after `HELO`. When done, run `kill "$server"`.
 
 To get a modern, *secure shell* to a remote machine over an encrypted connection, use
 [`ssh`](http://linux.die.net/man/1/ssh), passing in the userid and server like this:
@@ -540,6 +683,27 @@ simply use local addresses for both directories:
 --exclude '.bak' ~/dev/website/ /var/nginx/staging/website
 ```
 
+**Try it:** Practice on two scratch directories, so nothing outside the practice folder changes.
+Start in the practice directory and use `--dry-run` first. It lists what `rsync` would do and does
+nothing.
+
+```bash
+$ cd ~/practice
+$ mkdir -p website/css staging
+$ echo "<h1>home</h1>" > website/index.html
+$ echo "body {}" > website/css/site.css
+$ rsync --dry-run --recursive --verbose website/ staging
+$ ls staging
+$ rsync --recursive website/ staging
+$ diff -r website staging && echo "directories match"
+```
+
+Check: the dry run names `css/site.css` and `index.html`, but the first `ls staging` prints nothing.
+After the real run, `diff` prints `directories match`. Variation: make a stray file with
+`echo stray > staging/extra.txt`, then run the dry run again with `--delete`. It shows
+`deleting extra.txt` and the file is still there. Run it without `--dry-run` and the file is gone.
+Note the trailing slash on `website/`: without it, `rsync` copies the folder itself into `staging`.
+
 ## Network Configuration{.unnumbered}
 
 We won't dive too deep into configuring a network, but there are a few things you should know about
@@ -594,3 +758,18 @@ And to see any local overrides of network names or aliases, look in `/etc/hosts`
 
 **Note:** The UNIX `/etc/hosts` file is the basis for the Windows version
 located at `C:\Windows\System32\drivers\etc\hosts`, and has similar syntax.
+
+**Try it:** These three commands only read settings, so they are safe on any machine. `ifconfig`
+is missing on many newer systems; `ip` does the same job.
+
+```bash
+$ ip addr show lo
+$ cat /etc/resolv.conf
+$ cat /etc/hosts
+```
+
+Check: `ip addr show lo` lists a line `inet 127.0.0.1`, the loopback address. The next two files show
+your own servers and names, so they will not match the samples above. A container may list no
+`nameserver` line, and that is fine. `/etc/hosts` should hold a `localhost` line. Variation: run
+`ip addr` with no name to list every interface, then find `lo` and your real one. If `ip` is
+missing, try `ifconfig lo`.

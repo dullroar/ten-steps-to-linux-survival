@@ -1,0 +1,20 @@
+# Step09: search page titles with apropos, then keep the section 8 lines. The man database may be empty, so the case skips with a message.
+# Variation: change "edit" to another word, or "(8)" to "(5)".
+@inventory Step09-b05 Step09-b06
+@script
+apropos edit > edit.txt 2>/dev/null
+if [ ! -s edit.txt ] || grep -q 'nothing appropriate' edit.txt; then
+  echo "skip: the man database is empty (run mandb as an administrator, or use man -k)"
+  exit 0
+fi
+grep -c '(1)' edit.txt | awk '{ print ($1 > 0) ? "section 1 lines found" : "FAIL: no (1)" }'
+grep '(8)' edit.txt > edit8.txt
+if [ -s edit8.txt ]; then
+  grep -vc '(8)' edit8.txt | awk '{ print ($1 == 0) ? "only section 8 lines kept" : "FAIL: other lines" }'
+else
+  echo "no section 8 page matches edit here"
+fi
+@stdout-not-contains
+FAIL
+@note
+Page lists differ between systems. The check is the section number in each line, not the list.

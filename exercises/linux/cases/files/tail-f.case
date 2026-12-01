@@ -1,0 +1,17 @@
+# Step02: tail -f follows a growing file. The case ends tail itself (Ctrl-C in the book).
+@inventory Step02-b12 Slides02-b07
+@script
+echo one > local.log
+tail -f local.log > followed.txt &
+pid=$!
+sleep 1
+echo appended after start >> local.log
+for i in $(seq 1 50); do
+  if grep -q 'appended after start' followed.txt; then break; fi
+  sleep 0.1
+done
+kill "$pid"
+cat followed.txt
+@stdout
+one
+appended after start

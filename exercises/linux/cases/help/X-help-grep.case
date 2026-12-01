@@ -1,0 +1,15 @@
+# Step09: search a man page with grep to find the option name.
+# Variation: search the page of ls for "human" to find -h.
+@inventory Step09-b07
+@script
+if ! man cp > cp.txt 2>/dev/null || [ ! -s cp.txt ]; then
+  echo "skip: no man page for cp"
+  exit 0
+fi
+grep -i "recurs" cp.txt > hits.txt
+grep -c -e '--recursive' hits.txt | awk '{ print ($1 > 0) ? "found --recursive" : "FAIL: no --recursive" }'
+grep -c -e '-r' hits.txt | awk '{ print ($1 > 0) ? "found -r" : "FAIL: no -r" }'
+@stdout-not-contains
+FAIL
+@note
+Skip message when the page is absent.

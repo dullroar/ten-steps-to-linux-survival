@@ -1,0 +1,12 @@
+# Step02: mkdir fails without the parent directory; --parents makes both.
+@inventory Step02-b34 Step02-b35
+@fixture practice
+@script
+cd Foo
+if mkdir Xyzzy/Something 2> mkdir.err; then echo "unexpected success"; fi
+cat mkdir.err
+mkdir --parents Xyzzy/Something
+ls Xyzzy
+@stdout
+mkdir: cannot create directory 'Xyzzy/Something': No such file or directory
+Something

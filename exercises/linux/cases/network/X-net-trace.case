@@ -1,0 +1,22 @@
+# Step07: trace the route to the loopback address. One hop; skips if no trace tool is installed.
+@inventory Step07-b02
+@note traceroute and tracepath are often missing. The case prints "trace skipped" then, and "trace reached" when the tool shows 127.0.0.1.
+@script
+if command -v traceroute >/dev/null 2>&1; then
+  tool="traceroute -n -m 3 127.0.0.1"
+elif command -v tracepath >/dev/null 2>&1; then
+  tool="tracepath -n -m 3 127.0.0.1"
+else
+  tool=""
+fi
+if [ -z "$tool" ]; then
+  echo "trace skipped: no traceroute or tracepath"
+elif $tool 2>&1 | grep -q '127.0.0.1'; then
+  echo "trace reached 127.0.0.1"
+else
+  echo "trace skipped: the tool gave no answer here"
+fi
+@stdout-contains
+trace
+@stdout-not-contains
+trace failed

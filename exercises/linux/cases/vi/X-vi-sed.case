@@ -1,0 +1,21 @@
+# Step06: the sed one-liner from the book, on a small stand-in for a database backup.
+@inventory Step06-b31
+@note Variation: "." in the pattern matches any character. The book command works on this input, but it would also change "wwwXmysiteYcom". Escaping the dots limits the match to the real name.
+@script
+printf '%s\n' "INSERT INTO options VALUES ('siteurl','http://www.mysite.com');" "INSERT INTO options VALUES ('home','http://www.mysite.com');" "-- odd name wwwXmysiteYcom" > mysqlbak.sql
+cat mysqlbak.sql | sed 's/www.mysite.com/dev.mysite.com/g' > devbak.sql
+cat devbak.sql
+echo "-- escaped dots"
+sed 's/www\.mysite\.com/dev.mysite.com/g' mysqlbak.sql
+echo "-- original is unchanged"
+grep -c 'www.mysite.com' mysqlbak.sql
+@stdout
+INSERT INTO options VALUES ('siteurl','http://dev.mysite.com');
+INSERT INTO options VALUES ('home','http://dev.mysite.com');
+-- odd name dev.mysite.com
+-- escaped dots
+INSERT INTO options VALUES ('siteurl','http://dev.mysite.com');
+INSERT INTO options VALUES ('home','http://dev.mysite.com');
+-- odd name wwwXmysiteYcom
+-- original is unchanged
+3

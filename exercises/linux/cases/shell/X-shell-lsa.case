@@ -1,0 +1,17 @@
+@inventory Step01-b22
+@fixture practice
+@note Names that start with a dot are hidden. ls shows them only with -a.
+@script
+mkdir lsa
+cd lsa
+touch .hidden shown
+ls
+echo ---
+ls -a
+@stdout
+shown
+---
+.
+..
+.hidden
+shown
