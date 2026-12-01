@@ -1,0 +1,19 @@
+# Step06: replace each tab with four spaces and prove that no tab is left.
+@inventory Step06-b29
+@note The check counts lines that still hold a tab. Before the edit the count is 2; after it the count is 0.
+@script
+printf 'name\tvalue\n\tindented\nplain\n' > practice.txt
+TAB="$(printf '\t')"
+echo "tabs before: $(grep -c "$TAB" practice.txt)"
+vim -u NONE -N -es practice.txt
+echo "tabs after: $(grep -c "$TAB" practice.txt || true)"
+cat practice.txt
+@keys
+1,$s/\t/    /g
+wq
+@stdout
+tabs before: 2
+tabs after: 0
+name    value
+    indented
+plain

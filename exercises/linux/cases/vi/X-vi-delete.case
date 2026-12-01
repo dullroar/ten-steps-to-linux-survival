@@ -1,0 +1,18 @@
+# Step06: dw, 3dw and 3rx. "vim -es" reads the keystrokes (as ex and :normal lines) from standard input.
+@inventory Step06-b01 Step06-b02 Step06-b03 Step06-b04 Step06-b05
+@note The book draws the cursor as "|". "13|" moves the cursor to column 13, the r of "word". Each line of the file is one try of the same sentence.
+@script
+for i in 1 2 3 4; do echo 'This is a word and so is this.'; done > practice.txt
+vim -u NONE -N -es practice.txt
+cat practice.txt
+@keys
+normal 1G13|dw
+normal 2G13|dw3dw
+normal 3G13|dw3dw3rx
+normal 4G13|D
+wq
+@stdout
+This is a woand so is this.
+This is a wothis.
+This is a woxxxs.
+This is a wo

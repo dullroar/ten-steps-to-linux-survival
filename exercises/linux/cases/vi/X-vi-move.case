@@ -1,0 +1,37 @@
+# Step06: move around a file with 0, $, w, b, G, :0, /foo, n and ?foo. Each line of the result is "line:column" after one move.
+@inventory Step06-b06
+@note The keys write the cursor position to pos.txt after each move, because a batch run has no screen.
+@script
+printf '%s\n' 'This is a word and so is this.' 'This is a new line.' 'A last line, with foo and foo.' > practice.txt
+vim -u NONE -N -es practice.txt
+cat pos.txt
+@keys
+normal 1G$
+call writefile([line('.').':'.col('.')], 'pos.txt', 'a')
+normal 0
+call writefile([line('.').':'.col('.')], 'pos.txt', 'a')
+normal 3w
+call writefile([line('.').':'.col('.')], 'pos.txt', 'a')
+normal b
+call writefile([line('.').':'.col('.')], 'pos.txt', 'a')
+normal G
+call writefile([line('.').':'.col('.')], 'pos.txt', 'a')
+0
+call writefile([line('.').':'.col('.')], 'pos.txt', 'a')
+execute "normal /foo\<CR>"
+call writefile([line('.').':'.col('.')], 'pos.txt', 'a')
+normal n
+call writefile([line('.').':'.col('.')], 'pos.txt', 'a')
+execute "normal ?foo\<CR>"
+call writefile([line('.').':'.col('.')], 'pos.txt', 'a')
+q!
+@stdout
+1:30
+1:1
+1:11
+1:9
+3:1
+1:1
+3:19
+3:27
+3:19
