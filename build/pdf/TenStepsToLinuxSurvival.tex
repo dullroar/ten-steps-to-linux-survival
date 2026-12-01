@@ -673,7 +673,13 @@ block, it will appear like this:
 \end{Shaded}
 
 \textbf{Try it:} the book has a practice directory so you can type these
-commands safely. \emph{Start} it from the book directory with
+commands safely. The practice files are not inside the PDF or EPUB; they
+live in the book's GitHub repository. If you only have a printed or
+downloaded copy, run
+\texttt{git\ clone\ https://github.com/dullroar/ten-steps-to-linux-survival}
+and \texttt{cd\ ten-steps-to-linux-survival}. That folder is the ``book
+directory'' in every ``Try it''. \emph{Start} the practice directory
+from the book directory with
 \texttt{bash\ exercises/linux/workspace.sh\ start}, then
 \texttt{cd\ "\$(bash\ exercises/linux/workspace.sh\ path)"}. Run
 \texttt{ps\ -AH\ \textgreater{}\ tree.txt}. Your list will differ from
@@ -681,7 +687,8 @@ the one above, but it must begin with the same
 \texttt{PID\ TTY\ TIME\ CMD} header, and \texttt{grep\ bash\ tree.txt}
 must show your shell. For a variation, run \texttt{ps\ -A} without the
 \texttt{H} and compare the indentation. \emph{Check} with
-\texttt{head\ -1\ tree.txt}. To \emph{reset} and start again, run
+\texttt{head\ -1\ tree.txt}. To \emph{reset} and start again, go back to
+the book directory and run
 \texttt{bash\ exercises/linux/workspace.sh\ reset}. Run
 \texttt{python3\ exercises/linux/verify.py\ intro} to replay the checked
 examples of this chapter.
@@ -1989,15 +1996,15 @@ often mounted automatically under either a \texttt{/mnt} or
 \texttt{/media} directory.
 
 \textbf{Try it:} Every ``Try it'' box in this chapter runs in your
-practice directory, so nothing here touches your real files. From the
-book directory, make the practice directory and go there. Then list the
-root directory on your own machine and look for \texttt{etc} and
-\texttt{usr}:
+practice directory, so nothing here touches your real files. Go to the
+practice directory you made in the introduction (if you skipped it, run
+\texttt{bash\ exercises/linux/workspace.sh\ start} from the book
+directory first). Then list the root directory on your own machine and
+look for \texttt{etc} and \texttt{usr}:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ bash exercises/linux/workspace.sh start}
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ ls / }\KeywordTok{|} \FunctionTok{grep} \AttributeTok{{-}x} \AttributeTok{{-}e}\NormalTok{ etc }\AttributeTok{{-}e}\NormalTok{ usr}
 \end{Highlighting}
 \end{Shaded}
@@ -2005,8 +2012,10 @@ root directory on your own machine and look for \texttt{etc} and
 Your listing will not match the one above, because every machine
 differs. Check: the last command prints \texttt{etc} and \texttt{usr}.
 Variation: run \texttt{ls\ /usr} and pick one directory to list next. To
-start again at any time, run
-\texttt{bash\ exercises/linux/workspace.sh\ reset}.
+start again at any time, go to the book directory and run
+\texttt{bash\ exercises/linux/workspace.sh\ reset}. Later chapters write
+\texttt{\textasciitilde{}/practice} for the practice directory; if you
+chose another place, use that instead.
 
 \hypertarget{looking-at-files}{%
 \section*{Looking at Files}\label{looking-at-files}}
@@ -3885,9 +3894,9 @@ still holds the data, and so does \texttt{d/b} after \texttt{rm\ B}.
 After \texttt{rm\ a}, the name \texttt{MyThesis.doc} is still listed,
 but \texttt{cat\ MyThesis.doc} says
 \texttt{No\ such\ file\ or\ directory}. Variation: run \texttt{ls\ -l}
-and note that the soft link now points at nothing. Run
-\texttt{bash\ exercises/linux/workspace.sh\ restore} to get \texttt{Foo}
-back.
+and note that the soft link now points at nothing. From the book
+directory, run \texttt{bash\ exercises/linux/workspace.sh\ restore} to
+get \texttt{Foo} back.
 
 \hypertarget{mount-it-i-dont-even-know-its-name}{%
 \subsection*{\texorpdfstring{\texttt{mount} It? I Don't Even Know It's
@@ -4051,9 +4060,9 @@ the sample from the book:
 Check: \texttt{ls\ d/f} prints \texttt{e\ \ f}, because \texttt{.}
 inside \texttt{d} is \texttt{d} itself. \texttt{ls\ d/g} prints
 \texttt{a\ \ b\ \ c\ \ d}, because \texttt{..} is \texttt{Foo}.
-Variation: run \texttt{ls\ d/g/d/g} and say why it works. Then run
-\texttt{bash\ exercises/linux/workspace.sh\ restore} to rewrite
-\texttt{Foo} as it was.
+Variation: run \texttt{ls\ d/g/d/g} and say why it works. Then, from the
+book directory, run \texttt{bash\ exercises/linux/workspace.sh\ restore}
+to rewrite \texttt{Foo} as it was.
 
 \hypertarget{whats-the-diff}{%
 \section*{\texorpdfstring{What's the
@@ -4647,8 +4656,7 @@ inputs:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ bash exercises/linux/workspace.sh start}
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ mkdir grepdemo }\KeywordTok{\&\&} \BuiltInTok{cd}\NormalTok{ grepdemo}
 \ExtensionTok{$}\NormalTok{ touch a b c}
 \ExtensionTok{$}\NormalTok{ echo This sequence of characters is called a }\DataTypeTok{\textbackslash{}"}\NormalTok{string}\DataTypeTok{\textbackslash{}"}\NormalTok{. }\OperatorTok{\textgreater{}}\NormalTok{ d}
@@ -4752,7 +4760,7 @@ sorted file, then look at it:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ cat Invoices/}\PreprocessorTok{*} \KeywordTok{|} \FunctionTok{sort} \OperatorTok{\textgreater{}}\NormalTok{ invoices}
 \ExtensionTok{$}\NormalTok{ cat invoices}
 \end{Highlighting}
@@ -4975,7 +4983,7 @@ then search it:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ mkdir }\AttributeTok{{-}p}\NormalTok{ FileCheckers}
 \ExtensionTok{$}\NormalTok{ echo }\StringTok{\textquotesingle{}\# pdfinfo, too. If pdfinfo thinks it is junk\textquotesingle{}} \OperatorTok{\textgreater{}}\NormalTok{ FileCheckers/otschecker}
 \ExtensionTok{$}\NormalTok{ echo }\StringTok{\textquotesingle{}pdfinfo=\textasciigrave{}pdfinfo "$1"\textasciigrave{}\textquotesingle{}} \OperatorTok{\textgreater{}}\NormalTok{ FileCheckers/pdfchecker}
@@ -5061,7 +5069,7 @@ first log, change one file, then update the log:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ find . ! }\AttributeTok{{-}name}\NormalTok{ pdfinfo.log }\AttributeTok{{-}type}\NormalTok{ f }\AttributeTok{{-}exec}\NormalTok{ grep }\AttributeTok{{-}H} \AttributeTok{{-}i}\NormalTok{ pdfinfo }\DataTypeTok{\textbackslash{}\{\textbackslash{}\}} \DataTypeTok{\textbackslash{};} \OperatorTok{\textgreater{}}\NormalTok{ pdfinfo.log}
 \ExtensionTok{$}\NormalTok{ cat pdfinfo.log}
 \ExtensionTok{$}\NormalTok{ sleep 1}
@@ -5157,7 +5165,7 @@ file:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ printf }\StringTok{\textquotesingle{}root:x:0:0:root:/root:/bin/bash\textbackslash{}ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\textbackslash{}n\textquotesingle{}} \OperatorTok{\textgreater{}}\NormalTok{ passwd.txt}
 \ExtensionTok{$}\NormalTok{ awk }\AttributeTok{{-}F}\StringTok{":"} \StringTok{\textquotesingle{}\{ print "username: " $1 "\textbackslash{}t\textbackslash{}tuid:" $3 \}\textquotesingle{}}\NormalTok{ passwd.txt}
 \ExtensionTok{$}\NormalTok{ awk }\StringTok{\textquotesingle{}\{ total += $3 \} END \{ print total \}\textquotesingle{}}\NormalTok{ invoices}
@@ -5700,7 +5708,7 @@ check the saved file from the shell. The shell commands and the
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ echo }\StringTok{\textquotesingle{}This is a word and so is this.\textquotesingle{}} \OperatorTok{\textgreater{}}\NormalTok{ word.txt}
 \ExtensionTok{$}\NormalTok{ vi word.txt}
 \end{Highlighting}
@@ -6925,7 +6933,7 @@ is different, because you may change its permissions:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ cat /etc/shadow}
 \ExtensionTok{$}\NormalTok{ echo secret }\OperatorTok{\textgreater{}}\NormalTok{ locked.txt}
 \ExtensionTok{$}\NormalTok{ chmod 000 locked.txt}
@@ -7069,7 +7077,7 @@ line, so it is safe to run:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ mkdir foocorp}
 \ExtensionTok{$}\NormalTok{ printf }\StringTok{\textquotesingle{}\%s\textbackslash{}n\textquotesingle{}} \StringTok{\textquotesingle{}\#!/bin/bash\textquotesingle{}} \StringTok{"\# I\textquotesingle{}m a script from a bad guy, check out the next line!"} \StringTok{\textquotesingle{}echo "bad guy: this line could have deleted your files"\textquotesingle{}} \OperatorTok{\textgreater{}}\NormalTok{ foocorp/install.sh}
 \ExtensionTok{$}\NormalTok{ curl }\AttributeTok{{-}s}\NormalTok{ file://}\VariableTok{$PWD}\NormalTok{/foocorp/install.sh }\OperatorTok{\textgreater{}}\NormalTok{ install.sh}
@@ -7296,7 +7304,7 @@ reply:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ mkdir }\AttributeTok{{-}p}\NormalTok{ www }\KeywordTok{\&\&} \BuiltInTok{echo} \StringTok{"hello from loopback"} \OperatorTok{\textgreater{}}\NormalTok{ www/hello.txt }\KeywordTok{\&\&} \BuiltInTok{cd}\NormalTok{ www}
 \ExtensionTok{$}\NormalTok{ python3 }\AttributeTok{{-}m}\NormalTok{ http.server 8080 }\AttributeTok{{-}{-}bind}\NormalTok{ 127.0.0.1 }\OperatorTok{\textgreater{}}\NormalTok{ /dev/null }\DecValTok{2}\OperatorTok{\textgreater{}\&}\DecValTok{1} \KeywordTok{\&}
 \ExtensionTok{$}\NormalTok{ server=}\VariableTok{$!}
@@ -7323,7 +7331,7 @@ to it the way the \texttt{telnet} session above did:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ cat }\OperatorTok{\textgreater{}}\NormalTok{ fakesmtp.py }\OperatorTok{\textless{}\textless{}\textquotesingle{}EOF\textquotesingle{}}
 \StringTok{import socketserver, sys}
 \StringTok{socketserver.TCPServer.allow\_reuse\_address = True}
@@ -7529,7 +7537,7 @@ does nothing.
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{$}\NormalTok{ cd }\StringTok{"}\VariableTok{$(}\FunctionTok{bash}\NormalTok{ exercises/linux/workspace.sh path}\VariableTok{)}\StringTok{"}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice}
 \ExtensionTok{$}\NormalTok{ mkdir }\AttributeTok{{-}p}\NormalTok{ website/css staging}
 \ExtensionTok{$}\NormalTok{ echo }\StringTok{"\textless{}h1\textgreater{}home\textless{}/h1\textgreater{}"} \OperatorTok{\textgreater{}}\NormalTok{ website/index.html}
 \ExtensionTok{$}\NormalTok{ echo }\StringTok{"body \{\}"} \OperatorTok{\textgreater{}}\NormalTok{ website/css/site.css}
@@ -8115,13 +8123,13 @@ Let's look for kernel errors when booting:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{\textasciitilde{}} \CommentTok{\# grep {-}i error /var/log/dmesg}
+\ExtensionTok{\textasciitilde{}} \CommentTok{\# cat /var/log/dmesg | grep {-}i error}
 \BuiltInTok{[}\NormalTok{   15.828463] EXT4{-}fs }\ErrorTok{(}\NormalTok{dm{-}1}\ErrorTok{)}\NormalTok{: }\ErrorTok{re{-}mounted.} \ExtensionTok{Opts:}\NormalTok{ errors=remount{-}ro}
 \end{Highlighting}
 \end{Shaded}
 
-\texttt{grep} can read the file itself, so the \texttt{cat} and the pipe
-are not needed.
+The \texttt{cat} and the pipe work, but \texttt{grep} can also read the
+file itself, so the next exercise leaves them out.
 
 \textbf{Try it:} your system logs may need \texttt{sudo}, so use a
 sample log in a folder of your own:

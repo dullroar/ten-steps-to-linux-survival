@@ -137,7 +137,7 @@ make
 ## `sort` - sorting files
 
 ```
-~ $ sort -k 3 -n * | tail -n 3
+~/Invoices $ sort -k 3 -n * | tail -n 3
 Combine motor   1500
 Tractor tires   2000
 Combine tires   2500

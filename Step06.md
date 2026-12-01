@@ -88,7 +88,7 @@ Again, in all these examples the `|` represents the cursor.
 shell. The shell commands and the `vi` keystrokes are separate steps.
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ echo 'This is a word and so is this.' > word.txt
 $ vi word.txt
 ```

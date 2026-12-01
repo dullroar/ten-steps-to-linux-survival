@@ -4,4 +4,4 @@
 | --- | --- | --- | --- | --- |
 | Step08-b03 | Step08.md, `kill` pipeline | `ps -A \| grep vi \| kill ...` gives `kill` no PID (it reads no stdin), and `grep vi` also matches `grep` and other names | The book now starts a named child, finds it with `pgrep -x` and kills its PID. Before: the child keeps running. After: the child is gone | X-proc-kill |
 | Step08-b07 | Step08.md, `/proc/1` | PID 1 belongs to root; most files are not readable | The exercise reads `/proc/$$`, the shell of the reader | X-proc-proc |
-| Step08-b11 | Step08.md, `cat \| grep` | Useless use of `cat` | The book shows `grep -i error file` | X-proc-log |
+| Step08-b11 | Step08.md, `cat \| grep` | Useless use of `cat` (style, not an error: the pipeline works) | The book keeps the author's `cat file \| grep` form and notes that `grep` can read the file itself; the exercise uses the direct form. Not a factual defect | X-proc-log |

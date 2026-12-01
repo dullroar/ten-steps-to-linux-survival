@@ -385,11 +385,11 @@ Let's look for kernel errors when booting:
 
 \drcap{Kernel errors when booting}
 ```bash
-~ # grep -i error /var/log/dmesg
+~ # cat /var/log/dmesg | grep -i error
 [   15.828463] EXT4-fs (dm-1): re-mounted. Opts: errors=remount-ro
 ```
 
-`grep` can read the file itself, so the `cat` and the pipe are not needed.
+The `cat` and the pipe work, but `grep` can also read the file itself, so the next exercise leaves them out.
 
 **Try it:** your system logs may need `sudo`, so use a sample log in a folder of your own:
 

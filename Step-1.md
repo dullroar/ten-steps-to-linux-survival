@@ -278,13 +278,16 @@ this:
 ...and so on...
 ```
 
-**Try it:** the book has a practice directory so you can type these commands safely. *Start* it
-from the book directory with `bash exercises/linux/workspace.sh start`, then
+**Try it:** the book has a practice directory so you can type these commands safely. The practice
+files are not inside the PDF or EPUB; they live in the book's GitHub repository. If you only have
+a printed or downloaded copy, run `git clone https://github.com/dullroar/ten-steps-to-linux-survival`
+and `cd ten-steps-to-linux-survival`. That folder is the "book directory" in every "Try it". *Start*
+the practice directory from the book directory with `bash exercises/linux/workspace.sh start`, then
 `cd "$(bash exercises/linux/workspace.sh path)"`. Run `ps -AH > tree.txt`. Your list will differ
 from the one above, but it must begin with the same `PID TTY TIME CMD` header, and `grep bash
 tree.txt` must show your shell. For a variation, run `ps -A` without the `H` and compare the
-indentation. *Check* with `head -1 tree.txt`. To *reset* and start again, run
-`bash exercises/linux/workspace.sh reset`. Run `python3 exercises/linux/verify.py intro` to replay
+indentation. *Check* with `head -1 tree.txt`. To *reset* and start again, go back to the book
+directory and run `bash exercises/linux/workspace.sh reset`. Run `python3 exercises/linux/verify.py intro` to replay
 the checked examples of this chapter.
 
 All such blocks have been normalized to only show a maximum of 80x24 characters. This is

@@ -220,7 +220,7 @@ not read `/etc/shadow`, which holds password hashes and belongs to `root`. A fil
 different, because you may change its permissions:
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ cat /etc/shadow
 $ echo secret > locked.txt
 $ chmod 000 locked.txt
@@ -337,7 +337,7 @@ a `file://` address the same way it fetches a web page. This script only prints 
 safe to run:
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir foocorp
 $ printf '%s\n' '#!/bin/bash' "# I'm a script from a bad guy, check out the next line!" 'echo "bad guy: this line could have deleted your files"' > foocorp/install.sh
 $ curl -s file://$PWD/foocorp/install.sh > install.sh
@@ -506,7 +506,7 @@ connection itself, and Python can run a small web server on your own machine (`1
 Start the server in a folder with one file, type the request by hand, and read the reply:
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir -p www && echo "hello from loopback" > www/hello.txt && cd www
 $ python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
 $ server=$!
@@ -527,7 +527,7 @@ prints a `220` greeting and answers each command. It delivers nothing. Save it, 
 to it the way the `telnet` session above did:
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ cat > fakesmtp.py <<'EOF'
 import socketserver, sys
 socketserver.TCPServer.allow_reuse_address = True
@@ -688,7 +688,7 @@ Start in the practice directory and use `--dry-run` first. It lists what `rsync`
 nothing.
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir -p website/css staging
 $ echo "<h1>home</h1>" > website/index.html
 $ echo "body {}" > website/css/site.css

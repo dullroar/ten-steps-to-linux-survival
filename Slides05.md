@@ -106,7 +106,7 @@ vs.
 ## Two places at once
 
 ```
-~ $ find . -name error.log | tee > errorlogs.txt
+~ $ find . -name error.log | tee errorlogs.txt
 ```
 
 > * Log output to `error.log`

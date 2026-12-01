@@ -415,15 +415,20 @@ block, it will appear like this:
 ```
 
 **Try it:** the book has a practice directory so you can type these
-commands safely. *Start* it from the book directory with
-`bash exercises/linux/workspace.sh start`, then
+commands safely. The practice files are not inside the PDF or EPUB; they
+live in the book’s GitHub repository. If you only have a printed or
+downloaded copy, run
+`git clone https://github.com/dullroar/ten-steps-to-linux-survival` and
+`cd ten-steps-to-linux-survival`. That folder is the “book directory” in
+every “Try it”. *Start* the practice directory from the book directory
+with `bash exercises/linux/workspace.sh start`, then
 `cd "$(bash exercises/linux/workspace.sh path)"`. Run
 `ps -AH > tree.txt`. Your list will differ from the one above, but it
 must begin with the same `PID TTY TIME CMD` header, and
 `grep bash tree.txt` must show your shell. For a variation, run `ps -A`
 without the `H` and compare the indentation. *Check* with
-`head -1 tree.txt`. To *reset* and start again, run
-`bash exercises/linux/workspace.sh reset`. Run
+`head -1 tree.txt`. To *reset* and start again, go back to the book
+directory and run `bash exercises/linux/workspace.sh reset`. Run
 `python3 exercises/linux/verify.py intro` to replay the checked examples
 of this chapter.
 
@@ -1420,20 +1425,24 @@ anywhere, under any directory or subdirectory in the hierarchy.
 mounted automatically under either a `/mnt` or `/media` directory.
 
 **Try it:** Every “Try it” box in this chapter runs in your practice
-directory, so nothing here touches your real files. From the book
-directory, make the practice directory and go there. Then list the root
-directory on your own machine and look for `etc` and `usr`:
+directory, so nothing here touches your real files. Go to the practice
+directory you made in the introduction (if you skipped it, run
+`bash exercises/linux/workspace.sh start` from the book directory
+first). Then list the root directory on your own machine and look for
+`etc` and `usr`:
 
 ``` bash
-$ bash exercises/linux/workspace.sh start
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ ls / | grep -x -e etc -e usr
 ```
 
 Your listing will not match the one above, because every machine
 differs. Check: the last command prints `etc` and `usr`. Variation: run
 `ls /usr` and pick one directory to list next. To start again at any
-time, run `bash exercises/linux/workspace.sh reset`.
+time, go to the book directory and run
+`bash exercises/linux/workspace.sh reset`. Later chapters write
+`~/practice` for the practice directory; if you chose another place, use
+that instead.
 
 ## Looking at Files
 
@@ -2874,8 +2883,9 @@ Check: `B` and `d/b` show the text written through `b`. After `rm b`,
 `cat b` fails but `B` still holds the data, and so does `d/b` after
 `rm B`. After `rm a`, the name `MyThesis.doc` is still listed, but
 `cat MyThesis.doc` says `No such file or directory`. Variation: run
-`ls -l` and note that the soft link now points at nothing. Run
-`bash exercises/linux/workspace.sh restore` to get `Foo` back.
+`ls -l` and note that the soft link now points at nothing. From the book
+directory, run `bash exercises/linux/workspace.sh restore` to get `Foo`
+back.
 
 ### `mount` It? I Don’t Even Know It’s Name!
 
@@ -3006,7 +3016,7 @@ $ ls d/g
 
 Check: `ls d/f` prints `e  f`, because `.` inside `d` is `d` itself.
 `ls d/g` prints `a  b  c  d`, because `..` is `Foo`. Variation: run
-`ls d/g/d/g` and say why it works. Then run
+`ls d/g/d/g` and say why it works. Then, from the book directory, run
 `bash exercises/linux/workspace.sh restore` to rewrite `Foo` as it was.
 
 ## What’s the `diff`?
@@ -3450,8 +3460,7 @@ it:** run the example in your practice directory, then compare a
 wildcard with a regex `*` on two small inputs:
 
 ``` bash
-$ bash exercises/linux/workspace.sh start
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir grepdemo && cd grepdemo
 $ touch a b c
 $ echo This sequence of characters is called a \"string\". > d
@@ -3533,7 +3542,7 @@ files, not one `invoices` file. Join them into one sorted file, then
 look at it:
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ cat Invoices/* | sort > invoices
 $ cat invoices
 ```
@@ -3688,7 +3697,7 @@ To recursively find all files that contain the string “pdfinfo”:
 it:
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir -p FileCheckers
 $ echo '# pdfinfo, too. If pdfinfo thinks it is junk' > FileCheckers/otschecker
 $ echo 'pdfinfo=`pdfinfo "$1"`' > FileCheckers/pdfchecker
@@ -3755,7 +3764,7 @@ the first log without `-newer`:
 change one file, then update the log:
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ find . ! -name pdfinfo.log -type f -exec grep -H -i pdfinfo \{\} \; > pdfinfo.log
 $ cat pdfinfo.log
 $ sleep 1
@@ -3833,7 +3842,7 @@ small passwd-style file of your own. Then run the one-liner on it, and
 use `awk` to add up the `invoices` file:
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ printf 'root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n' > passwd.txt
 $ awk -F":" '{ print "username: " $1 "\t\tuid:" $3 }' passwd.txt
 $ awk '{ total += $3 } END { print total }' invoices
@@ -4240,7 +4249,7 @@ the saved file from the shell. The shell commands and the `vi`
 keystrokes are separate steps.
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ echo 'This is a word and so is this.' > word.txt
 $ vi word.txt
 ```
@@ -5163,7 +5172,7 @@ password hashes and belongs to `root`. A file you own is different,
 because you may change its permissions:
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ cat /etc/shadow
 $ echo secret > locked.txt
 $ chmod 000 locked.txt
@@ -5274,7 +5283,7 @@ fetches a web page. This script only prints a line, so it is safe to
 run:
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir foocorp
 $ printf '%s\n' '#!/bin/bash' "# I'm a script from a bad guy, check out the next line!" 'echo "bad guy: this line could have deleted your files"' > foocorp/install.sh
 $ curl -s file://$PWD/foocorp/install.sh > install.sh
@@ -5458,7 +5467,7 @@ server on your own machine (`127.0.0.1`). Start the server in a folder
 with one file, type the request by hand, and read the reply:
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir -p www && echo "hello from loopback" > www/hello.txt && cd www
 $ python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
 $ server=$!
@@ -5481,7 +5490,7 @@ command. It delivers nothing. Save it, start it, and talk to it the way
 the `telnet` session above did:
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ cat > fakesmtp.py <<'EOF'
 import socketserver, sys
 socketserver.TCPServer.allow_reuse_address = True
@@ -5649,7 +5658,7 @@ practice folder changes. Start in the practice directory and use
 `--dry-run` first. It lists what `rsync` would do and does nothing.
 
 ``` bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir -p website/css staging
 $ echo "<h1>home</h1>" > website/index.html
 $ echo "body {}" > website/css/site.css
@@ -6124,12 +6133,12 @@ also be displayed directly with the
 Let’s look for kernel errors when booting:
 
 ``` bash
-~ # grep -i error /var/log/dmesg
+~ # cat /var/log/dmesg | grep -i error
 [   15.828463] EXT4-fs (dm-1): re-mounted. Opts: errors=remount-ro
 ```
 
-`grep` can read the file itself, so the `cat` and the pipe are not
-needed.
+The `cat` and the pipe work, but `grep` can also read the file itself,
+so the next exercise leaves them out.
 
 **Try it:** your system logs may need `sudo`, so use a sample log in a
 folder of your own:

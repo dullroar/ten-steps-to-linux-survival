@@ -38,8 +38,7 @@ In that example the shell, not `grep`, turned `*` into `a b c d`. **Try it:** ru
 your practice directory, then compare a wildcard with a regex `*` on two small inputs:
 
 ```bash
-$ bash exercises/linux/workspace.sh start
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir grepdemo && cd grepdemo
 $ touch a b c
 $ echo This sequence of characters is called a \"string\". > d
@@ -116,7 +115,7 @@ Truck   winch   100
 file. Join them into one sorted file, then look at it:
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ cat Invoices/* | sort > invoices
 $ cat invoices
 ```
@@ -285,7 +284,7 @@ To recursively find all files that contain the string "pdfinfo":
 **Try it:** Make a small tree with a few `pdfinfo` lines, then search it:
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ mkdir -p FileCheckers
 $ echo '# pdfinfo, too. If pdfinfo thinks it is junk' > FileCheckers/otschecker
 $ echo 'pdfinfo=`pdfinfo "$1"`' > FileCheckers/pdfchecker
@@ -346,7 +345,7 @@ Also, `-newer` needs a log that already exists, so make the first log without `-
 the log:
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ find . ! -name pdfinfo.log -type f -exec grep -H -i pdfinfo \{\} \; > pdfinfo.log
 $ cat pdfinfo.log
 $ sleep 1
@@ -415,7 +414,7 @@ username: uucp      uid:10
 of your own. Then run the one-liner on it, and use `awk` to add up the `invoices` file:
 
 ```bash
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ printf 'root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n' > passwd.txt
 $ awk -F":" '{ print "username: " $1 "\t\tuid:" $3 }' passwd.txt
 $ awk '{ total += $3 } END { print total }' invoices

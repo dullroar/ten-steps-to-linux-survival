@@ -552,15 +552,21 @@ in a block, it will appear like this:</p>
    24 ?        00:00:00   rcuob/7
 ...and so on...</code></pre>
 <p><strong>Try it:</strong> the book has a practice directory so you can
-type these commands safely. <em>Start</em> it from the book directory
-with <code>bash exercises/linux/workspace.sh start</code>, then
+type these commands safely. The practice files are not inside the PDF or
+EPUB; they live in the book’s GitHub repository. If you only have a
+printed or downloaded copy, run
+<code>git clone https://github.com/dullroar/ten-steps-to-linux-survival</code>
+and <code>cd ten-steps-to-linux-survival</code>. That folder is the
+“book directory” in every “Try it”. <em>Start</em> the practice
+directory from the book directory with
+<code>bash exercises/linux/workspace.sh start</code>, then
 <code>cd "$(bash exercises/linux/workspace.sh path)"</code>. Run
 <code>ps -AH &gt; tree.txt</code>. Your list will differ from the one
 above, but it must begin with the same <code>PID TTY TIME CMD</code>
 header, and <code>grep bash tree.txt</code> must show your shell. For a
 variation, run <code>ps -A</code> without the <code>H</code> and compare
 the indentation. <em>Check</em> with <code>head -1 tree.txt</code>. To
-<em>reset</em> and start again, run
+<em>reset</em> and start again, go back to the book directory and run
 <code>bash exercises/linux/workspace.sh reset</code>. Run
 <code>python3 exercises/linux/verify.py intro</code> to replay the
 checked examples of this chapter.</p>
@@ -1448,18 +1454,20 @@ anywhere, under any directory or subdirectory in the hierarchy.</p>
 and DVDs are often mounted automatically under either a
 <code>/mnt</code> or <code>/media</code> directory.</p>
 <p><strong>Try it:</strong> Every “Try it” box in this chapter runs in
-your practice directory, so nothing here touches your real files. From
-the book directory, make the practice directory and go there. Then list
-the root directory on your own machine and look for <code>etc</code> and
-<code>usr</code>:</p>
-<pre class="bash"><code>$ bash exercises/linux/workspace.sh start
-$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+your practice directory, so nothing here touches your real files. Go to
+the practice directory you made in the introduction (if you skipped it,
+run <code>bash exercises/linux/workspace.sh start</code> from the book
+directory first). Then list the root directory on your own machine and
+look for <code>etc</code> and <code>usr</code>:</p>
+<pre class="bash"><code>$ cd ~/practice
 $ ls / | grep -x -e etc -e usr</code></pre>
 <p>Your listing will not match the one above, because every machine
 differs. Check: the last command prints <code>etc</code> and
 <code>usr</code>. Variation: run <code>ls /usr</code> and pick one
-directory to list next. To start again at any time, run
-<code>bash exercises/linux/workspace.sh reset</code>.</p>
+directory to list next. To start again at any time, go to the book
+directory and run <code>bash exercises/linux/workspace.sh reset</code>.
+Later chapters write <code>~/practice</code> for the practice directory;
+if you chose another place, use that instead.</p>
 <h2 class="unnumbered" id="looking-at-files">Looking at Files</h2>
 <p>As we’ve already seen, the command to <em>list</em> the contents of a
 directory is <a
@@ -2655,7 +2663,8 @@ name <code>MyThesis.doc</code> is still listed, but
 <code>cat MyThesis.doc</code> says
 <code>No such file or directory</code>. Variation: run
 <code>ls -l</code> and note that the soft link now points at nothing.
-Run <code>bash exercises/linux/workspace.sh restore</code> to get
+From the book directory, run
+<code>bash exercises/linux/workspace.sh restore</code> to get
 <code>Foo</code> back.</p>
 <h3 class="unnumbered"
 id="mount-it-i-dont-even-know-its-name"><code>mount</code> It? I Don’t
@@ -2770,9 +2779,9 @@ $ ls d/g</code></pre>
 <code>.</code> inside <code>d</code> is <code>d</code> itself.
 <code>ls d/g</code> prints <code>a  b  c  d</code>, because
 <code>..</code> is <code>Foo</code>. Variation: run
-<code>ls d/g/d/g</code> and say why it works. Then run
-<code>bash exercises/linux/workspace.sh restore</code> to rewrite
-<code>Foo</code> as it was.</p>
+<code>ls d/g/d/g</code> and say why it works. Then, from the book
+directory, run <code>bash exercises/linux/workspace.sh restore</code> to
+rewrite <code>Foo</code> as it was.</p>
 <h2 class="unnumbered" id="whats-the-diff">What’s the
 <code>diff</code>?</h2>
 <p>Most people think of <a
@@ -3174,8 +3183,7 @@ d:This sequence of characters is called a &quot;string&quot;.</code></pre>
 <code>*</code> into <code>a b c d</code>. <strong>Try it:</strong> run
 the example in your practice directory, then compare a wildcard with a
 regex <code>*</code> on two small inputs:</p>
-<pre class="bash"><code>$ bash exercises/linux/workspace.sh start
-$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ mkdir grepdemo &amp;&amp; cd grepdemo
 $ touch a b c
 $ echo This sequence of characters is called a \&quot;string\&quot;. &gt; d
@@ -3244,7 +3252,7 @@ Truck   winch   100</code></pre>
 <code>Invoices</code> folder with three files, not one
 <code>invoices</code> file. Join them into one sorted file, then look at
 it:</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ cat Invoices/* | sort &gt; invoices
 $ cat invoices</code></pre>
 <p>Check: <code>cat invoices</code> prints the 11 lines above.
@@ -3362,7 +3370,7 @@ class="unnumbered">grep</code></h2>
 ./FileCheckers/README.md:* ***[pdfinfo(1)](http://linux.die.net/man/1/p...</code></pre>
 <p><strong>Try it:</strong> Make a small tree with a few
 <code>pdfinfo</code> lines, then search it:</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ mkdir -p FileCheckers
 $ echo &#39;# pdfinfo, too. If pdfinfo thinks it is junk&#39; &gt; FileCheckers/otschecker
 $ echo &#39;pdfinfo=`pdfinfo &quot;$1&quot;`&#39; &gt; FileCheckers/pdfchecker
@@ -3411,7 +3419,7 @@ log without <code>-newer</code>:</p>
 <pre class="bash"><code>~ $ find . ! -name pdfinfo.log -type f -exec grep -H -i pdfinfo \{\} \; &gt; pdfinfo.log</code></pre>
 <p><strong>Try it:</strong> Use the <code>FileCheckers</code> tree
 again. Make the first log, change one file, then update the log:</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ find . ! -name pdfinfo.log -type f -exec grep -H -i pdfinfo \{\} \; &gt; pdfinfo.log
 $ cat pdfinfo.log
 $ sleep 1
@@ -3483,7 +3491,7 @@ username: uucp      uid:10
 out of the exercise, make a small passwd-style file of your own. Then
 run the one-liner on it, and use <code>awk</code> to add up the
 <code>invoices</code> file:</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ printf &#39;root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n&#39; &gt; passwd.txt
 $ awk -F&quot;:&quot; &#39;{ print &quot;username: &quot; $1 &quot;\t\tuid:&quot; $3 }&#39; passwd.txt
 $ awk &#39;{ total += $3 } END { print total }&#39; invoices
@@ -3839,7 +3847,7 @@ cursor.</p>
 <p><strong>Try it:</strong> Type the keystrokes yourself in a practice
 file, then check the saved file from the shell. The shell commands and
 the <code>vi</code> keystrokes are separate steps.</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ echo &#39;This is a word and so is this.&#39; &gt; word.txt
 $ vi word.txt</code></pre>
 <p>Keystrokes inside <code>vi</code> (the cursor starts on the
@@ -4569,7 +4577,7 @@ touching the package system. Your own account may not read
 <code>/etc/shadow</code>, which holds password hashes and belongs to
 <code>root</code>. A file you own is different, because you may change
 its permissions:</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ cat /etc/shadow
 $ echo secret &gt; locked.txt
 $ chmod 000 locked.txt
@@ -4660,7 +4668,7 @@ run it:</p>
 server, so use a file on your own machine. <code>curl</code> can fetch a
 <code>file://</code> address the same way it fetches a web page. This
 script only prints a line, so it is safe to run:</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ mkdir foocorp
 $ printf &#39;%s\n&#39; &#39;#!/bin/bash&#39; &quot;# I&#39;m a script from a bad guy, check out the next line!&quot; &#39;echo &quot;bad guy: this line could have deleted your files&quot;&#39; &gt; foocorp/install.sh
 $ curl -s file://$PWD/foocorp/install.sh &gt; install.sh
@@ -4826,7 +4834,7 @@ session on a Windows box just as easily as from a Linux machine.</p>
 itself, and Python can run a small web server on your own machine
 (<code>127.0.0.1</code>). Start the server in a folder with one file,
 type the request by hand, and read the reply:</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ mkdir -p www &amp;&amp; echo &quot;hello from loopback&quot; &gt; www/hello.txt &amp;&amp; cd www
 $ python3 -m http.server 8080 --bind 127.0.0.1 &gt; /dev/null 2&gt;&amp;1 &amp;
 $ server=$!
@@ -4847,7 +4855,7 @@ short Python program pretends to be one, prints a <code>220</code>
 greeting and answers each command. It delivers nothing. Save it, start
 it, and talk to it the way the <code>telnet</code> session above
 did:</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ cat &gt; fakesmtp.py &lt;&lt;&#39;EOF&#39;
 import socketserver, sys
 socketserver.TCPServer.allow_reuse_address = True
@@ -4993,7 +5001,7 @@ you can simply use local addresses for both directories:</p>
 nothing outside the practice folder changes. Start in the practice
 directory and use <code>--dry-run</code> first. It lists what
 <code>rsync</code> would do and does nothing.</p>
-<pre class="bash"><code>$ cd &quot;$(bash exercises/linux/workspace.sh path)&quot;
+<pre class="bash"><code>$ cd ~/practice
 $ mkdir -p website/css staging
 $ echo &quot;&lt;h1&gt;home&lt;/h1&gt;&quot; &gt; website/index.html
 $ echo &quot;body {}&quot; &gt; website/css/site.css
@@ -5399,10 +5407,10 @@ href="http://linux.die.net/man/8/dmesg"><code>dmesg</code></a> command.
 The other is <code>messages</code>, which holds more general “system”
 messages. </p>
 <p>Let’s look for kernel errors when booting:</p>
-<pre class="bash"><code>~ # grep -i error /var/log/dmesg
+<pre class="bash"><code>~ # cat /var/log/dmesg | grep -i error
 [   15.828463] EXT4-fs (dm-1): re-mounted. Opts: errors=remount-ro</code></pre>
-<p><code>grep</code> can read the file itself, so the <code>cat</code>
-and the pipe are not needed.</p>
+<p>The <code>cat</code> and the pipe work, but <code>grep</code> can
+also read the file itself, so the next exercise leaves them out.</p>
 <p><strong>Try it:</strong> your system logs may need <code>sudo</code>,
 so use a sample log in a folder of your own:</p>
 <pre class="bash"><code>$ mkdir logs

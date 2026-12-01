@@ -48,18 +48,19 @@ virtually anywhere, under any directory or subdirectory in the hierarchy.
 under either a `/mnt` or `/media` directory.
 
 **Try it:** Every "Try it" box in this chapter runs in your practice directory, so nothing here
-touches your real files. From the book directory, make the practice directory and go there. Then
-list the root directory on your own machine and look for `etc` and `usr`:
+touches your real files. Go to the practice directory you made in the introduction (if you skipped it, run `bash
+exercises/linux/workspace.sh start` from the book directory first). Then list the root directory on
+your own machine and look for `etc` and `usr`:
 
 ```bash
-$ bash exercises/linux/workspace.sh start
-$ cd "$(bash exercises/linux/workspace.sh path)"
+$ cd ~/practice
 $ ls / | grep -x -e etc -e usr
 ```
 
 Your listing will not match the one above, because every machine differs. Check: the last command
 prints `etc` and `usr`. Variation: run `ls /usr` and pick one directory to list next. To start
-again at any time, run `bash exercises/linux/workspace.sh reset`.
+again at any time, go to the book directory and run `bash exercises/linux/workspace.sh reset`. Later
+chapters write `~/practice` for the practice directory; if you chose another place, use that instead.
 
 ## Looking at Files{.unnumbered}
 
@@ -1537,7 +1538,7 @@ $ cat MyThesis.doc
 Check: `B` and `d/b` show the text written through `b`. After `rm b`, `cat b` fails but `B` still
 holds the data, and so does `d/b` after `rm B`. After `rm a`, the name `MyThesis.doc` is still
 listed, but `cat MyThesis.doc` says `No such file or directory`. Variation: run `ls -l` and note
-that the soft link now points at nothing. Run `bash exercises/linux/workspace.sh restore` to get `Foo` back.
+that the soft link now points at nothing. From the book directory, run `bash exercises/linux/workspace.sh restore` to get `Foo` back.
 
 ### `mount` It? I Don't Even Know It's Name!{.unnumbered}
 
@@ -1670,8 +1671,8 @@ $ ls d/g
 ```
 
 Check: `ls d/f` prints `e  f`, because `.` inside `d` is `d` itself. `ls d/g` prints `a  b  c  d`,
-because `..` is `Foo`. Variation: run `ls d/g/d/g` and say why it works. Then run
-`bash exercises/linux/workspace.sh restore` to rewrite `Foo` as it was.
+because `..` is `Foo`. Variation: run `ls d/g/d/g` and say why it works. Then, from the
+book directory, run `bash exercises/linux/workspace.sh restore` to rewrite `Foo` as it was.
 
 ## What's the `diff`?{.unnumbered}
 
