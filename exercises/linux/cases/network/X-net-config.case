@@ -1,0 +1,19 @@
+# Step07: read the network settings. Everything here is read-only and local.
+@inventory Step07-b22 Step07-b23 Step07-b24
+@note ifconfig is often missing; ip is the modern tool. The resolver file may list no servers, for example in a container.
+@script
+if command -v ip >/dev/null 2>&1; then
+  ip addr show lo | grep -q 'inet 127.0.0.1' && echo "lo: 127.0.0.1"
+elif command -v ifconfig >/dev/null 2>&1; then
+  ifconfig lo | grep -q '127.0.0.1' && echo "lo: 127.0.0.1"
+fi
+if grep -q '^nameserver' /etc/resolv.conf; then
+  echo "resolv: nameserver lines found"
+else
+  echo "resolv: no nameserver lines"
+fi
+grep -q '^127.0.0.1[[:space:]]*localhost' /etc/hosts && echo "hosts: localhost line"
+@stdout-contains
+lo: 127.0.0.1
+resolv:
+hosts: localhost line

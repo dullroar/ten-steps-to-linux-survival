@@ -1,0 +1,36 @@
+# Step07: mirror one local directory to another with rsync. A dry run shows the changes first.
+@inventory Step07-b20 Step07-b21
+@note Both directories are local. If rsync is missing, the case says so and stops cleanly; cp -r does the plain copy but cannot mirror deletions.
+@script
+if ! command -v rsync >/dev/null 2>&1; then
+  echo "rsync skipped: not installed"
+  exit 0
+fi
+mkdir -p website/css staging
+echo "<h1>home</h1>" > website/index.html
+echo "body {}" > website/css/site.css
+echo "old copy" > website/notes.bak
+echo "--- dry run: what would change"
+rsync --dry-run --recursive --out-format='%n' --exclude '*.bak' website/ staging | sort
+echo "staging holds $(find staging -type f | wc -l) files"
+echo "--- real run"
+rsync --recursive --exclude '*.bak' website/ staging
+diff -r --exclude '*.bak' website staging && echo "directories match"
+echo "--- an extra file in staging"
+echo "stray" > staging/extra.txt
+rsync --dry-run --delete --recursive --out-format='%n' --exclude '*.bak' website/ staging | grep deleting
+echo "extra.txt is still there: $(ls staging | grep -c extra.txt)"
+rsync --delete --recursive --exclude '*.bak' website/ staging
+echo "extra.txt after --delete: $(ls staging | grep -c extra.txt)"
+@stdout
+--- dry run: what would change
+css/
+css/site.css
+index.html
+staging holds 0 files
+--- real run
+directories match
+--- an extra file in staging
+deleting extra.txt
+extra.txt is still there: 1
+extra.txt after --delete: 0
