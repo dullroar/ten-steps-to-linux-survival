@@ -1,0 +1,15 @@
+# Step09: open a man page and find an option. The pager is replaced by a file, so the result can be checked.
+# Variation: look for another option (-a) in the same page.
+@inventory Step09-b01
+@script
+if ! man ls > ls.txt 2>/dev/null || [ ! -s ls.txt ]; then
+  echo "skip: no man page for ls (install the man-db and coreutils manual pages)"
+  exit 0
+fi
+head -n 1 ls.txt | cut -c1-5
+grep -c -e '^ *-l' ls.txt | awk '{ print ($1 > 0) ? "option -l found" : "FAIL: no -l" }'
+grep -c -e '^ *-a, --all' ls.txt | awk '{ print ($1 > 0) ? "option -a found" : "FAIL: no -a" }'
+@stdout-not-contains
+FAIL
+@note
+On a system without the manual pages the case prints a skip message and passes. The page header LS(1) and the lines for -l and -a are the visible check.
