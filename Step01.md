@@ -154,9 +154,10 @@ chmod u+x hello.sh
 ./hello.sh
 ```
 
-The file exists, but the run fails. Linux says `bad interpreter: No such file or directory`, and
-FreeBSD says `Command not found`. Both name the missing interpreter problem in different words. Now
-change the first line to `#!/bin/bash` and run `./hello.sh` again. It prints `Hello, World!`.
+The file exists, but the run fails. Bash 5.2 on Linux says `cannot execute: required file not found`
+(older versions said `bad interpreter: No such file or directory`), and FreeBSD says `Command not
+found`. Both name the missing interpreter problem in different words. Now change the first line to
+`#!/bin/bash` and run `./hello.sh` again. It prints `Hello, World!`.
 
 ## Everything You Know is (Almost) Wrong{.unnumbered}
 
@@ -291,7 +292,7 @@ execution of a program, to the point that `bash` has built-in "one-line" support
 
 \drcap{Assign \texttt{FOO} environment variable before executing script}
 ```bash
-~ $ FOO=myval /home/myuser/myscript
+~ $ FOO=myval ~/practice/myscript
 ```
 
 This sets the environment variable `FOO` to "myval" but only for the duration and scope of running
@@ -319,7 +320,7 @@ them with spaces:
 
 \drcap{Set multiple environment variables at once}
 ```bash
-~ $ FOO=myval BAR=yourval BAZ=ourvals /home/myuser/myscript
+~ $ FOO=myval BAR=yourval BAZ=ourvals ~/practice/myscript
 ```
 
 Note that passing in values in this way does not safeguard sensitive information from other users
@@ -532,7 +533,7 @@ ls elsewhere
 ```
 
 `compgen` prints the one name that starts with "D". The `mv` moves it, and `ls elsewhere` shows it
-there. Now type `ls Dis` and press `Tab` yourself.
+there. Now type `ls elsewhere/Dis` and press `Tab` yourself.
 
 One place tab completion in `bash` is different than `CMD.EXE` is that in `bash` if you hit `Tab`
 and there are multiple candidates, it will expand as far as it can and then show you a list of

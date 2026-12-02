@@ -1,0 +1,2 @@
+#!/bin/bash
+exec 3<>/dev/tcp/127.0.0.1/7077 && echo ping >&3 && read -t 2 -u 3 x && [ "$x" = ping ]

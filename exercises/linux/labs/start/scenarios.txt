@@ -1,0 +1,692 @@
+# Scenario table of the start lab. Read by replay.py; see README.md for the format.
+#
+# scenario NAME key=value...     user=learner  cwd=~/practice  prepare="LESSON ..."   (LESSON or GROUP/LESSON)
+# row ID [session=pipe|tty|tty:NAME] [cwd=DIR] [timeout=N]    one catalog row. Lines under it (indented) are its steps.
+#   cmd TEXT            command to run. Without it: the command the book prints at the row's locator.
+#                       cmd @keys TEXT  types TEXT without Enter (Tab completion); the steps do the rest.
+#   lesson NAME         lab prepare [GROUP] NAME (before the command)
+#   setup SHELL         a harness line in the session before the command (not a reader action)
+#   expect RE [SECS] | type TEXT | keys TEXT | ctrl K | key K | sleep S | wait none|prompt   (tty rows)
+#   then COMMAND        (tty) a follow-up command typed after the status of the row was read; assert it with: followup ...
+#   out|err|screen|followup has|lacks|line|is|empty|re|nore|first|last|count|order ...
+#   file PATH exists|missing|mode OCT|same PATH|has|is|count ...
+#   sh CMD | shl CMD    must exit 0, run as root | as the learner
+#   cwd is PATH | var NAME re RE | diag TEXT | ends ID
+# Screen text of a tty row is checked as the steps run (put "wait prompt" first to assert the finished screen);
+# "followup" is the screen of a "then" command; "out" is the screen after the command ended. The expected exit status is the catalog's expected_status.
+
+# ---------------------------------------------------------------- Step-1: conventions, clone, practice root, ps
+scenario start/conventions user=learner cwd=~/practice prepare=clean
+
+row C-Step-1-003
+  setup echo hi > a.txt
+  cmd ls --recursive *.txt
+  out is 'a.txt'
+  err empty
+  after rm -f a.txt
+
+row C-Step-1-004 session=tty
+  cmd ps -AH
+  wait prompt
+  out re '^\s*PID TTY\s+TIME CMD$'
+  out re '\d\d:\d\d:\d\d +bash$'
+  out re '\d\d:\d\d:\d\d {3,}\S'
+  out re '\d\d:\d\d:\d\d {3,}ps$'
+
+row C-Step-1-005
+  setup cd ~ && rm -rf ten-steps-to-linux-survival
+  cmd git clone /opt/lab/start/ten-steps-to-linux-survival.git && cd ten-steps-to-linux-survival
+  err has "Cloning into 'ten-steps-to-linux-survival'"
+  out empty
+  cwd is /home/learner/ten-steps-to-linux-survival
+  file /home/learner/ten-steps-to-linux-survival/exercises/linux/workspace.sh exists
+  file /home/learner/ten-steps-to-linux-survival/samples/setup exists
+  shl test "$(git -C /home/learner/ten-steps-to-linux-survival log --format=%s -1)" = "Miniature book repository for the start lab"
+
+row C-Step-1-006
+  setup rm -rf ~/practice
+  cmd bash exercises/linux/workspace.sh start
+  out is 'Practice root ready: /home/learner/practice'
+  err empty
+  file /home/learner/practice/.practice-root exists
+  file /home/learner/practice/Foo/d/e exists
+  file /home/learner/practice/Invoices/ElevatorTrucks exists
+
+row C-Step-1-007
+  cmd cd "$(bash exercises/linux/workspace.sh path)"
+  out empty
+  err empty
+  cwd is /home/learner/practice
+
+row C-Step-1-008
+  cmd ps -AH > tree.txt
+  out empty
+  err empty
+  file /home/learner/practice/tree.txt exists
+  shl test -s /home/learner/practice/tree.txt
+
+row C-Step-1-009
+  cmd grep bash tree.txt
+  out re 'bash'
+  err empty
+
+row C-Step-1-010
+  cmd ps -A > flat.txt; cat flat.txt
+  out re '^\s*PID TTY\s+TIME CMD$'
+  out re '\d\d:\d\d:\d\d bash$'
+  out nore '\d\d:\d\d:\d\d {2,}\S'
+  file /home/learner/practice/tree.txt re '\d\d:\d\d:\d\d {3,}\S'
+
+row C-Step-1-011
+  cmd head -1 tree.txt
+  out re '^\s*PID TTY\s+TIME CMD$'
+  out count 'PID' 1
+
+row C-Step-1-012
+  setup cd ~/ten-steps-to-linux-survival
+  cmd bash exercises/linux/workspace.sh reset
+  out is 'Practice root ready: /home/learner/practice'
+  file /home/learner/practice/tree.txt missing
+  file /home/learner/practice/flat.txt missing
+  file /home/learner/practice/Foo/d/e exists
+  file /home/learner/practice/Invoices/ElevatorTrucks exists
+
+row C-Step-1-013 session=tty:verify cwd=~/ten-steps-to-linux-survival timeout=180
+  cmd python3 exercises/linux/verify.py intro
+  wait prompt
+  out re '^ok\s+intro/ps$'
+  out re '^ok\s+intro/ssh$'
+  out re '^1 of 1 groups passed'
+
+# ---------------------------------------------------------------- Step-1: ssh to a real peer (the network lab's SSH peer)
+scenario start/ssh-login user=learner cwd=~/practice prepare=network/ssh-keys
+
+row C-Step-1-014 session=tty timeout=60
+  expect "The authenticity of host 'remotehost \(" 20
+  expect 'ED25519 key fingerprint is SHA256:[A-Za-z0-9+/]+' 5
+  expect 'Are you sure you want to continue connecting \(yes/no/\[fingerprint\]\)\?' 5
+  type yes
+  expect "Warning: Permanently added 'remotehost'" 10
+  expect 'learner@remotehost:~\$' 15
+  type hostname
+  expect '^remotehost$' 10
+  type whoami
+  expect '^learner$' 10
+  type exit
+  expect 'Connection to remotehost closed\.' 10
+  wait prompt
+  then hostname
+  followup line 'lab'
+  shl ssh-keygen -F remotehost
+
+row C-Step-1-015 session=tty timeout=60
+  expect 'myuser@remotehost:~\$' 20
+  screen nore 'authenticity'
+  type whoami
+  expect '^myuser$' 10
+  type hostname
+  expect '^remotehost$' 10
+  type exit
+  expect 'Connection to remotehost closed\.' 10
+  wait prompt
+  then whoami
+  followup line 'learner'
+
+row C-Step-1-016 session=tty timeout=90
+  expect "myuser%mypassword@remotehost's password:" 20
+  type not-the-password
+  sleep 1
+  expect 'Permission denied, please try again\.' 10
+  type still-not-it
+  sleep 1
+  type nor-this
+  expect 'Permission denied \(publickey,password\)\.' 15
+  wait prompt
+  diag 'Permission denied (publickey,password)'
+  out nore 'remotehost:~\$'
+  out nore 'authenticity'
+
+scenario start/ssh-config user=learner cwd=~/practice
+
+row C-Step-1-017 session=tty
+  cmd ssh -G remotehost | grep '^hostname'
+  wait prompt
+  out line 'hostname remotehost'
+  out nore 'authenticity|password'
+
+row C-Step-1-018 session=tty
+  cmd ssh -G myuser@remotehost | grep '^user'
+  wait prompt
+  out line 'user myuser'
+  out nore 'authenticity|password'
+
+scenario start/ssh-first user=learner cwd=~/practice prepare=network/ssh-first-connection
+
+row C-Step-1-019 session=tty timeout=60
+  expect "The authenticity of host 'remotehost \(" 20
+  expect "can't be established\." 5
+  expect 'ED25519 key fingerprint is SHA256:[A-Za-z0-9+/]+' 5
+  expect 'Are you sure you want to continue connecting \(yes/no/\[fingerprint\]\)\?' 5
+  type yes
+  expect "Warning: Permanently added 'remotehost'" 10
+  expect "myuser@remotehost's password:" 10
+  type mypassword
+  expect 'myuser@remotehost:~\$' 15
+  type hostname
+  expect '^remotehost$' 10
+  type whoami
+  expect '^myuser$' 10
+  type exit
+  expect 'Connection to remotehost closed\.' 10
+  wait prompt
+  then hostname
+  followup line 'lab'
+  shl ssh-keygen -F remotehost
+
+# ---------------------------------------------------------------- Step00: ps -a
+scenario start/ps-a user=learner cwd=~/practice prepare=clean
+
+row C-Step00-003 session=tty
+  cmd ps -a
+  wait prompt
+  out re '^\s*PID TTY\s+TIME CMD$'
+  out re '^\s*\d+ pts/\d+\s+\d\d:\d\d:\d\d ps$'
+  out nore '\d\d:\d\d:\d\d bash$'
+
+row C-Step00-004 session=tty
+  cmd ps -a | head -1
+  wait prompt
+  out re '^\s*PID TTY\s+TIME CMD$'
+  out nore 'pts/'
+
+row C-Step00-005 session=tty
+  cmd ps -A | grep bash
+  wait prompt
+  out re '^\s*\d+ \S+\s+\d\d:\d\d:\d\d bash$'
+
+# ---------------------------------------------------------------- Step01: built-ins and the shebang
+scenario start/builtins user=learner cwd=~/practice prepare=clean
+
+row C-Step01-001 session=tty
+  wait prompt
+  out has 'GNU bash, version'
+  out has 'These shell commands are defined internally.'
+  out re '^ cd \[-L\|\[-P \[-e\]\] \[-@\]\] \[dir\]'
+  out has 'echo [-neE] [arg ...]'
+
+row C-Step01-002
+  cmd help > help.txt
+  out empty
+  err empty
+  file /home/learner/practice/help.txt has 'GNU bash, version'
+  file /home/learner/practice/help.txt has ' cd [-L|[-P [-e]] [-@]] [dir]'
+
+row C-Step01-003
+  cmd grep ' cd ' help.txt
+  out has ' cd [-L|[-P [-e]] [-@]] [dir]'
+  err empty
+
+row C-Step01-004 session=tty
+  cmd type cd; type ls
+  wait prompt
+  out line 'cd is a shell builtin'
+  out line 'ls is /usr/bin/ls'
+  out nore 'aliased'
+
+row C-Step01-005 session=tty
+  cmd type echo
+  wait prompt
+  out line 'echo is a shell builtin'
+
+scenario start/shebang user=learner cwd=~/practice prepare=clean
+
+row C-Step01-006
+  cmd printf '%s\n' '#!/bin/bash' 'echo Hello, World!' > hello.sh; chmod u+x hello.sh; ./hello.sh
+  out is 'Hello, World!'
+  err empty
+  file /home/learner/practice/hello.sh first '#!/bin/bash'
+
+row C-Step01-007
+  cmd printf '%s\n' '#!/bin/dash' 'echo Hello, World!' > hello.sh; chmod u+x hello.sh; ./hello.sh
+  out is 'Hello, World!'
+  err empty
+  file /home/learner/practice/hello.sh first '#!/bin/dash'
+  sh test -x /bin/dash
+
+row C-Step01-008
+  setup printf '%s\n' '#!/nonexistent/dash' 'echo Hello, World!' > hello.sh; chmod u+x hello.sh
+  out empty
+  err has './hello.sh: cannot execute: required file not found'
+  err nore 'bad interpreter'
+  diag './hello.sh: cannot execute: required file not found'
+  file /home/learner/practice/hello.sh exists
+
+row C-Step01-009
+  setup printf '%s\n' '#!/bin/bash' 'echo Hello, World!' > hello.sh; chmod u+x hello.sh
+  out is 'Hello, World!'
+  err empty
+
+row C-Step01-010
+  setup cd /book
+  cmd cd "$(bash exercises/linux/workspace.sh path)"
+  out empty
+  err empty
+  cwd is /home/learner/practice
+
+row C-Step01-011
+  setup rm -f hello.sh
+  cmd printf '%s\n' '#!/nonexistent/dash' 'echo Hello, World!' > hello.sh
+  out empty
+  err empty
+  file /home/learner/practice/hello.sh is '#!/nonexistent/dash\necho Hello, World!'
+
+row C-Step01-012
+  cmd chmod u+x hello.sh
+  out empty
+  err empty
+  file /home/learner/practice/hello.sh mode 744
+
+row C-Step01-013
+  cmd ./hello.sh
+  out empty
+  err has './hello.sh: cannot execute: required file not found'
+  diag './hello.sh: cannot execute: required file not found'
+  file /home/learner/practice/hello.sh exists
+  file /home/learner/practice/hello.sh first '#!/nonexistent/dash'
+
+row C-Step01-014
+  cmd printf '%s\n' '#!/bin/bash' 'echo Hello, World!' > hello.sh; ./hello.sh
+  out is 'Hello, World!'
+  err empty
+  file /home/learner/practice/hello.sh first '#!/bin/bash'
+
+# ---------------------------------------------------------------- Step01: set, echo, case sensitivity
+scenario start/environment user=learner cwd=~/practice prepare=clean
+
+row C-Step01-015 session=tty
+  cmd set
+  wait prompt
+  out re '^BASH=\S*/bash$'
+  out re '^BASH_VERSION='
+  out re '^HOME=/home/learner$'
+  out re '^PATH=\S+$'
+
+row C-Step01-017 session=tty
+  cmd echo $HOME
+  wait prompt
+  out line '/home/learner'
+
+row C-Step01-018
+  cmd set > set.txt
+  out empty
+  err empty
+  file /home/learner/practice/set.txt re '^HOME=/home/learner$'
+
+row C-Step01-019
+  cmd grep -E '^(HOME|PATH)=' set.txt
+  out re '^HOME=/home/learner$'
+  out re '^PATH=\S+$'
+  shl test "$(grep -cE '^(HOME|PATH)=' /home/learner/practice/set.txt)" = 2
+
+row C-Step01-020
+  cmd echo $home
+  out re '\A\n\Z'
+  err empty
+
+row C-Step01-021
+  cmd echo $HOME
+  out is '/home/learner'
+  err empty
+
+# ---------------------------------------------------------------- Step01: variables for one command, command substitution
+scenario start/variables user=learner cwd=~/practice prepare="clean samples"
+
+row C-Step01-024
+  out is 'FOO=myval'
+  err empty
+  var FOO re '^$'
+
+row C-Step01-025
+  setup cd /book
+  cmd cd "$(bash exercises/linux/workspace.sh path)"
+  out empty
+  err empty
+  cwd is /home/learner/practice
+
+row C-Step01-026
+  setup rm -f myscript
+  cmd printf '%s\n' '#!/bin/bash' 'echo "FOO=$FOO"' > myscript
+  out empty
+  err empty
+  file /home/learner/practice/myscript is '#!/bin/bash\necho "FOO=$FOO"'
+
+row C-Step01-027
+  cmd chmod u+x myscript
+  out empty
+  err empty
+  file /home/learner/practice/myscript mode 744
+
+row C-Step01-028
+  cmd FOO=myval ./myscript
+  out is 'FOO=myval'
+  err empty
+
+row C-Step01-029
+  cmd echo "after: [$FOO]"
+  out is 'after: []'
+  err empty
+
+row C-Step01-030
+  cmd FOO=other ./myscript
+  out is 'FOO=other'
+  err empty
+
+row C-Step01-031
+  out is 'FOO=myval'
+  err empty
+  var BAR re '^$'
+  shl test "$(FOO=myval BAR=yourval BAZ=ourvals env | grep -E '^(FOO|BAR|BAZ)=' | sort | tr '\n' ' ')" = "BAR=yourval BAZ=ourvals FOO=myval "
+
+row C-Step01-032
+  cmd ps -x
+  out re '^\s*PID TTY\s+STAT\s+TIME COMMAND$'
+  out re '\d:\d\d bash'
+  out re '\d:\d\d ps -x$'
+
+row C-Step01-033
+  cmd FILETYPE=`file --brief --mime-type header.tex`
+  out empty
+  err empty
+  var FILETYPE re '^text/plain$'
+
+row C-Step01-034
+  cmd echo $FILETYPE
+  out is 'text/plain'
+  err empty
+
+row C-Step01-035
+  setup rm -f header.tex
+  cmd echo Plain text > header.tex
+  out empty
+  err empty
+  file /home/learner/practice/header.tex is 'Plain text'
+
+row C-Step01-036
+  cmd FILETYPE=$(file --brief --mime-type header.tex); echo $FILETYPE
+  out is 'text/plain'
+  err empty
+
+# ---------------------------------------------------------------- Step01: HISTIGNORE in a fresh interactive Bash
+scenario start/histignore user=learner cwd=~/practice prepare=clean
+
+row C-Step01-037 session=tty:first
+  cmd export HISTIGNORE="*smbclient*"
+  then declare -p HISTIGNORE
+  followup re '^declare -x HISTIGNORE="\*smbclient\*"$'
+
+row C-Step01-038 session=tty:fresh
+  cmd bash -i
+  sleep 1
+  type echo shlvl=$SHLVL
+  expect '^shlvl=2$' 10
+  wait none
+
+row C-Step01-039 session=tty:fresh
+  cmd export HISTIGNORE="*smbclient*"
+  then declare -p HISTIGNORE
+  followup re '^declare -x HISTIGNORE="\*smbclient\*"$'
+
+row C-Step01-040 session=tty:fresh
+  cmd echo visible-command
+  wait prompt
+  out line 'visible-command'
+
+row C-Step01-041 session=tty:fresh
+  cmd echo smbclient-secret
+  wait prompt
+  out line 'smbclient-secret'
+
+row C-Step01-042 session=tty:fresh
+  cmd history
+  wait prompt
+  screen re '^\s*\d+\s+echo visible-command$'
+  screen lacks 'smbclient-secret'
+
+row C-Step01-043 session=tty:fresh
+  cmd history
+  wait prompt
+  screen re '^\s*\d+\s+echo visible-command$'
+  screen lacks 'echo smbclient-secret'
+
+row C-Step01-044 session=tty:fresh
+  cmd exit
+  ends C-Step01-038
+  wait prompt
+  out has 'exit'
+  file /home/learner/.bash_history has 'echo visible-command'
+  file /home/learner/.bash_history lacks 'smbclient-secret'
+
+# ---------------------------------------------------------------- Step01: who am I, PATH
+scenario start/user-path user=learner cwd=~/practice prepare=clean
+
+row C-Step01-045 session=tty
+  cmd echo $USER
+  wait prompt
+  out line 'learner'
+
+row C-Step01-046 session=tty
+  cmd whoami
+  wait prompt
+  out line 'learner'
+
+row C-Step01-047 session=tty
+  cmd echo $USER; whoami
+  wait prompt
+  out re '^learner\nlearner$'
+
+row C-Step01-048 session=tty
+  cmd USER=somebody-else
+  then echo $USER
+  followup line 'somebody-else'
+
+row C-Step01-049 session=tty
+  cmd echo $USER; whoami
+  wait prompt
+  out re '^somebody-else\nlearner$'
+
+row C-Step01-050 session=tty
+  cmd echo $PATH
+  wait prompt
+  out re '^(/[^:\s]+)(:/[^:\s]+)*$'
+  out re '(^|:)/usr/bin(:|$)'
+  out re '(^|:)/bin(:|$)'
+
+row C-Step01-051
+  setup cd /book
+  cmd cd "$(bash exercises/linux/workspace.sh path)"
+  out empty
+  err empty
+  cwd is /home/learner/practice
+
+row C-Step01-052
+  cmd mkdir -p bin
+  out empty
+  err empty
+  file /home/learner/practice/bin exists
+
+row C-Step01-053
+  cmd printf '%s\n' '#!/bin/bash' 'echo found-by-path' > bin/mytool
+  out empty
+  err empty
+  file /home/learner/practice/bin/mytool is '#!/bin/bash\necho found-by-path'
+
+row C-Step01-054
+  cmd chmod u+x bin/mytool
+  out empty
+  err empty
+  file /home/learner/practice/bin/mytool mode 744
+
+row C-Step01-055
+  cmd mytool
+  out empty
+  err has 'mytool: command not found'
+  diag 'mytool: command not found'
+
+row C-Step01-056
+  cmd PATH="$PATH:$PWD/bin"
+  out empty
+  err empty
+  var PATH re ':/home/learner/practice/bin$'
+
+row C-Step01-057
+  cmd mytool
+  out is 'found-by-path'
+  err empty
+
+row C-Step01-058
+  cmd type -P mytool
+  out is '/home/learner/practice/bin/mytool'
+  err empty
+
+row C-Step01-060 session=tty
+  cmd echo $PATH
+  wait prompt
+  out re '^(/[^:\s]+)(:/[^:\s]+)*$'
+  out nore 'cygdrive'
+  out re '(^|:)/usr/bin(:|$)'
+
+# ---------------------------------------------------------------- Step01: tab expansion and ~/Documents
+scenario start/documents user=learner cwd=~/Documents prepare=documents
+
+row C-Step01-061 session=tty
+  cmd ls
+  wait prompt
+  out re "^'Disabled User Accounts\.csv' +elsewhere +LOLcatz\.jpg +MyResume\.md$"
+
+row C-Step01-062 session=tty
+  cmd mv Disabled\ User\ Accounts.csv elsewhere/.
+  wait prompt
+  file '/home/learner/Documents/elsewhere/Disabled User Accounts.csv' exists
+  file '/home/learner/Documents/Disabled User Accounts.csv' missing
+
+row C-Step01-063 session=tty
+  lesson documents
+  cmd @keys mv D
+  key Tab
+  sleep 1
+  screen re 'learner@lab:~/Documents\$ mv Disabled\\ User\\ Accounts\.csv ?$'
+  ctrl u
+  sleep 0.3
+  screen nore 'mv Disabled'
+  file '/home/learner/Documents/Disabled User Accounts.csv' exists
+
+row C-Step01-064 session=tty
+  cmd @keys mv D
+  key Tab
+  sleep 1
+  screen re 'learner@lab:~/Documents\$ mv Disabled\\ User\\ Accounts\.csv ?$'
+  screen nore 'No such file'
+  ctrl u
+  file '/home/learner/Documents/Disabled User Accounts.csv' exists
+  file '/home/learner/Documents/elsewhere' exists
+
+scenario start/documents-try user=learner cwd=/book prepare=clean
+
+row C-Step01-065
+  cmd cd "$(bash exercises/linux/workspace.sh path)"
+  out empty
+  err empty
+  cwd is /home/learner/practice
+
+row C-Step01-066
+  cmd mkdir -p Documents/elsewhere
+  out empty
+  err empty
+  file /home/learner/practice/Documents/elsewhere exists
+
+row C-Step01-067
+  cmd cd Documents
+  out empty
+  err empty
+  cwd is /home/learner/practice/Documents
+
+row C-Step01-068
+  cmd touch "Disabled User Accounts.csv" LOLcatz.jpg MyResume.md
+  out empty
+  err empty
+  file '/home/learner/practice/Documents/Disabled User Accounts.csv' exists
+  file /home/learner/practice/Documents/LOLcatz.jpg exists
+  file /home/learner/practice/Documents/MyResume.md exists
+  shl test ! -s '/home/learner/practice/Documents/MyResume.md'
+
+row C-Step01-069
+  cmd compgen -f -- D
+  out is 'Disabled User Accounts.csv'
+  err empty
+
+row C-Step01-070
+  cmd mv Disabled\ User\ Accounts.csv elsewhere/.
+  out empty
+  err empty
+  file '/home/learner/practice/Documents/elsewhere/Disabled User Accounts.csv' exists
+  file '/home/learner/practice/Documents/Disabled User Accounts.csv' missing
+
+row C-Step01-071
+  cmd ls elsewhere
+  out is 'Disabled User Accounts.csv'
+  err empty
+
+row C-Step01-072 session=tty cwd=~/practice/Documents
+  cmd @keys ls elsewhere/Dis
+  key Tab
+  sleep 1
+  screen re 'ls elsewhere/Disabled\\ User\\ Accounts\.csv ?$'
+  key Enter
+  wait prompt
+  out line "'elsewhere/Disabled User Accounts.csv'"
+
+# ---------------------------------------------------------------- Step01: hidden files and .bash_history
+scenario start/hidden user=learner cwd=~ prepare="clean history"
+
+row C-Step01-073
+  cmd ls -a
+  out first '.'
+  out line '..'
+  out line '.bash_history'
+  out line '.bash_logout'
+  out line '.bashrc'
+  out line '.profile'
+  err empty
+
+row C-Step01-074
+  setup cd ~/practice
+  cmd mkdir lsa; cd lsa; touch .hidden shown
+  out empty
+  err empty
+  file /home/learner/practice/lsa/.hidden exists
+  file /home/learner/practice/lsa/shown exists
+
+row C-Step01-075
+  cmd ls
+  out is 'shown'
+  err empty
+
+row C-Step01-076
+  cmd ls -a
+  out is '.\n..\n.hidden\nshown'
+  err empty
+
+row C-Step01-077
+  cmd ls -a | grep -x .hidden
+  out is '.hidden'
+  err empty
+  shl test -z "$(cd /home/learner/practice/lsa && ls | grep -x .hidden)"
+
+# ---------------------------------------------------------------- Colophon
+scenario start/colophon user=learner cwd=~/practice
+
+row C-Colophon-001 session=tty
+  cmd uname -rv
+  wait prompt
+  out re '^\d+\.\d+\S* #\S+ .+$'
+  shl test "$(uname -rv)" = "$(uname -r) $(uname -v)"

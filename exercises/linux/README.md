@@ -83,13 +83,71 @@ Permission denied
 
 For a terminal-only lesson (for example vi), run the editor in batch mode, send the reader's keystrokes with `@keys`, and check the saved file with `@file`.
 
-## Disposable environment (optional)
+## Practice lab in Docker
 
-Docker gives a clean Ubuntu userspace. The ordinary setup above works without it.
+The lab is a disposable Linux userspace. The ordinary setup above works without it. You need Docker with a running engine. The first build needs the network (packages are fetched once); after that, the lab itself has no network.
+
+### Host: build and start
+
+From the book directory:
 
 ```sh
-bash exercises/linux/env/docker.sh shell   # new container, fixtures ready
-bash exercises/linux/env/docker.sh test    # run the check in a container
+bash exercises/linux/env/docker.sh build   # once, and after you change a file
+bash exercises/linux/env/docker.sh shell   # a new container with a terminal
 ```
 
-Exit the shell to remove the container. Run `shell` again to reset. Set `PRACTICE_IMAGE` to use another image. A lesson that needs BusyBox can use the `busybox` image the same way. Windows Sandbox can host a Windows-side walkthrough; this step does not need it.
+`shell` starts Bash as the user `learner` (home `/home/learner`) in `~/practice`, with `Foo` and `Invoices` ready. The book is in `/book` and is read-only. Nothing from your computer is mounted, there is no Git history, no Docker socket and no network.
+
+| Command | What it opens |
+| --- | --- |
+| `docker.sh shell` | The practice shell above. |
+| `docker.sh shell GROUP` | The same, with the helper services and files of one chapter group (`start`, `files`, `search`, `editor`, `network`, `operations`, `admin`). A group that needs its own environment, such as `admin`, gets it here. |
+| `docker.sh shell all` | The services of every group that shares the common environment. |
+| `docker.sh root [--as root\|learner] [GROUP]` | The root exercise environment: a separate container where `sudo` works (as `learner`) or you are root (default). Use it only for the examples that need privilege: package installs, service control, `chown` at a `#` prompt. The examples that must fail with `Permission denied` belong to `docker.sh shell`. |
+| `docker.sh machine up GROUP` then `docker.sh machine shell GROUP` | A machine with a real init, for `sudo reboot` and `sudo shutdown -h now`. See below. |
+
+### Inside the container
+
+```sh
+lab list                  # the lab groups
+lab list GROUP            # the lessons of a group
+lab prepare GROUP [LESSON]  # seed the fixtures of a lesson in ~/practice
+lab reset                 # delete ~/practice and build Foo and Invoices again
+lab where                 # print the practice root
+exit                      # leave: the container is removed
+```
+
+`lab reset` is the same as `bash /book/exercises/linux/workspace.sh reset`. In your interactive shell `lab` is a small function (see `env/learner.bashrc`): it runs the reset from `/` and then puts your shell back in the directory you were in, or in `~/practice` if that directory is gone, so typing `lab reset` inside `~/practice` prints no error. Scripts and `bash -c` use the program of the same name. `exit` removes the container and everything you did in it. Running `docker.sh shell` again starts from the initial state. Press Ctrl-C to stop a running command; it does not close the shell.
+
+### Machines: reboot and shutdown
+
+Some lessons end with `sudo reboot` or `sudo shutdown -h now`. A machine is a container whose first process is a real init that the lesson provides.
+
+```sh
+bash exercises/linux/env/docker.sh machine up GROUP       # boot it
+bash exercises/linux/env/docker.sh machine shell GROUP    # enter it (add --root for root)
+sudo reboot                                               # your session ends; the machine boots again
+bash exercises/linux/env/docker.sh machine shell GROUP    # enter it again
+bash exercises/linux/env/docker.sh machine status GROUP   # state, boots, exit code
+sudo shutdown -h now                                      # the machine stops and stays stopped
+bash exercises/linux/env/docker.sh machine down GROUP     # remove it
+```
+
+`sudo reboot` ends your session and the machine boots again by itself, even after the shell that ran `machine up` has exited or its terminal is closed: the launcher starts a small restart supervisor of its own (a separate process in its own session) that waits for the machine and starts it again only after a reboot. `sudo shutdown -h now` ends the session and the machine stays down until you run `machine up` again (after `machine down`). Each user and each checkout gets its own machine: the default name carries your user id and a short hash of the checkout path. To choose the name yourself set `LAB_MACHINE_INSTANCE`. `machine name GROUP` prints the container name. The test `reader_machine_test.py` (run by `docker.sh selftest`) follows these commands on a real terminal.
+
+Files you change outside `/run` and `/tmp` survive a reboot. Processes and files in `/run` and `/tmp` do not. `machine down` is the cleanup.
+
+### Check the lab
+
+```sh
+bash exercises/linux/env/docker.sh smoke      # build, enter, check identity, tools and reset
+bash exercises/linux/env/docker.sh test       # workspace test, verifier tests, all cases, dispatcher self-test
+bash exercises/linux/env/docker.sh check GROUP   # replay a group, run its cases, check the results
+bash exercises/linux/env/docker.sh check all
+bash exercises/linux/env/docker.sh run [--root] [GROUP] -- COMMAND...   # one command, no terminal needed
+bash exercises/linux/env/docker.sh info       # image tag, base digest, tool versions
+```
+
+The image tag comes from the contents of the book files, so a changed file gives a new image and another checkout never uses yours. Reports and run state go to `~/.local/state/ten-steps-linux-lab` (set `LAB_STATE_DIR` to change it). `exercises/linux/env/CONTRACT.md` describes how a chapter group plugs into these commands.
+
+Set `PRACTICE_IMAGE` to use another image. An image that `docker.sh build` made is used as it is. Any other image (for example `ubuntu:24.04`) gets `exercises` and `samples` as read-only mounts, as in the first version. A lesson that needs BusyBox can use the `busybox` image the same way. Windows Sandbox can host a Windows-side walkthrough; this step does not need it.

@@ -1,0 +1,12 @@
+# syntax=docker/dockerfile:1
+# Lab layer: packages and fixtures that only one lab's environment has.
+# Built by docker.sh from the common image. See CONTRACT.md.
+ARG COMMON=ubuntu:24.04
+FROM ${COMMON}
+ARG GROUP
+ARG LABS=/book/exercises/linux/labs
+ARG RUN_BUILD=0
+USER root
+RUN LAB_LABS=${LABS} LAB_RUN_BUILD=${RUN_BUILD} bash /book/exercises/linux/env/layer-build.sh "${GROUP}"
+LABEL io.tensteps.lab.layer=${GROUP}
+USER learner

@@ -1,0 +1,8 @@
+#!/bin/bash
+# SMTP sink on 127.0.0.5:25 (the name "smtp"). Captured messages: /var/spool/lab-smtp
+set -eu
+here=$(dirname "$(readlink -f "$0")")
+rm -rf /var/spool/lab-smtp
+install -d -m 0755 /var/spool/lab-smtp
+setsid nohup python3 "$here/sink.py" 127.0.0.5 25 /var/spool/lab-smtp >> /var/log/lab/network-smtp.out 2>&1 < /dev/null &
+echo $! > "$LAB_SERVICE_DIR/pid"

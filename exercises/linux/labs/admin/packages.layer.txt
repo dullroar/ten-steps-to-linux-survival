@@ -1,0 +1,7 @@
+# Packages that only the admin lab's environment has.
+# finit is a real, packaged init (PID 1 of the lab machine). finit-sysv gives it the
+# commands the book prints: reboot, shutdown, halt, poweroff. The plugins are the
+# packaged finit plugins; layer.sh sets aside those that need devices a container lacks.
+finit
+finit-sysv
+finit-plugins

@@ -452,6 +452,24 @@ The most current release of the book should always be available for
 download in different formats on
 \href{https://github.com/dullroar/ten-steps-to-linux-survival/releases}{GitHub}.
 
+If you want a safe place to type along, the repository has a practice
+lab: a disposable Linux container with the book's \texttt{Foo} and
+\texttt{Invoices} folders ready, so nothing you break touches your own
+machine. It runs on your computer (the \emph{host}, not the lab), so you
+need Docker and Bash there. Get the repository with the
+\texttt{git\ clone} command in the ``Conventions'' section below, open a
+host terminal in its top folder, then run
+\texttt{bash\ exercises/linux/env/docker.sh\ build} once and
+\texttt{bash\ exercises/linux/env/docker.sh\ shell} every time you want
+a lab prompt. The Docker quick start in
+\texttt{exercises/linux/README.md} has the rest. Two companions go with
+the book, each a PDF and an EPUB in the same releases and in the
+repository's \texttt{build/} folder: \emph{Ten Steps to Linux Survival
+Study Guide} (\texttt{TenStepsToLinuxSurvivalStudyGuide}), which walks
+you through the lab one unit at a time, and \emph{Ten Steps to Linux
+Survival Curriculum} (\texttt{TenStepsToLinuxSurvivalCurriculum}), which
+puts the whole route in order.
+
 \hypertarget{batteries-not-included}{%
 \section*{Batteries Not Included}\label{batteries-not-included}}
 \addcontentsline{toc}{section}{Batteries Not Included}
@@ -677,9 +695,11 @@ commands safely. The practice files are not inside the PDF or EPUB; they
 live in the book's GitHub repository. If you only have a printed or
 downloaded copy, run
 \texttt{git\ clone\ https://github.com/dullroar/ten-steps-to-linux-survival}
-and \texttt{cd\ ten-steps-to-linux-survival}. That folder is the ``book
-directory'' in every ``Try it''. \emph{Start} the practice directory
-from the book directory with
+and \texttt{cd\ ten-steps-to-linux-survival}. In the Docker practice
+lab, which has no network, clone the copy that the lab carries instead:
+\texttt{git\ clone\ /opt/lab/start/ten-steps-to-linux-survival.git\ \&\&\ cd\ ten-steps-to-linux-survival}.
+That folder is the ``book directory'' in every ``Try it''. \emph{Start}
+the practice directory from the book directory with
 \texttt{bash\ exercises/linux/workspace.sh\ start}, then
 \texttt{cd\ "\$(bash\ exercises/linux/workspace.sh\ path)"}. Run
 \texttt{ps\ -AH\ \textgreater{}\ tree.txt}. Your list will differ from
@@ -770,6 +790,13 @@ On Windows there are generally two ways to establish SSH sessions with
 
 \drnet{ssh}
 \drunx{Cygwin}
+
+\textbf{Note:} The third line does not do what it looks like. The
+\texttt{user\%password} form belongs to \texttt{smbclient}, not to
+\texttt{ssh}. OpenSSH takes \texttt{myuser\%mypassword} as the user
+name, asks for the password of that account (which does not exist) and
+ends with \texttt{Permission\ denied}. Type the password at the prompt
+instead.
 
 \textbf{Try it:} the practice machine has no remote host, but
 \texttt{ssh\ -G} only reads the configuration and makes no connection.
@@ -1368,10 +1395,11 @@ directory, make the script and run it:
 \end{Highlighting}
 \end{Shaded}
 
-The file exists, but the run fails. Linux says
-\texttt{bad\ interpreter:\ No\ such\ file\ or\ directory}, and FreeBSD
-says \texttt{Command\ not\ found}. Both name the missing interpreter
-problem in different words. Now change the first line to
+The file exists, but the run fails. Bash 5.2 on Linux says
+\texttt{cannot\ execute:\ required\ file\ not\ found} (older versions
+said \texttt{bad\ interpreter:\ No\ such\ file\ or\ directory}), and
+FreeBSD says \texttt{Command\ not\ found}. Both name the missing
+interpreter problem in different words. Now change the first line to
 \texttt{\#!/bin/bash} and run \texttt{./hello.sh} again. It prints
 \texttt{Hello,\ World!}.
 
@@ -1548,7 +1576,7 @@ support for it: \index{environment variables!assigning}
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{\textasciitilde{}}\NormalTok{ $ FOO=myval /home/myuser/myscript}
+\ExtensionTok{\textasciitilde{}}\NormalTok{ $ FOO=myval \textasciitilde{}/practice/myscript}
 \end{Highlighting}
 \end{Shaded}
 
@@ -1582,7 +1610,7 @@ execution simply by separating them with spaces:
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ExtensionTok{\textasciitilde{}}\NormalTok{ $ FOO=myval BAR=yourval BAZ=ourvals /home/myuser/myscript}
+\ExtensionTok{\textasciitilde{}}\NormalTok{ $ FOO=myval BAR=yourval BAZ=ourvals \textasciitilde{}/practice/myscript}
 \end{Highlighting}
 \end{Shaded}
 
@@ -1862,7 +1890,7 @@ Then we can go about our business of finishing our command.
 
 \texttt{compgen} prints the one name that starts with ``D''. The
 \texttt{mv} moves it, and \texttt{ls\ elsewhere} shows it there. Now
-type \texttt{ls\ Dis} and press \texttt{Tab} yourself.
+type \texttt{ls\ elsewhere/Dis} and press \texttt{Tab} yourself.
 
 One place tab completion in \texttt{bash} is different than
 \texttt{CMD.EXE} is that in \texttt{bash} if you hit \texttt{Tab} and
@@ -2282,10 +2310,10 @@ a derivative of the original
 \index{pagination!\texttt{more} command}
 
 \textbf{Note:} The \texttt{vi} search (\texttt{/}, \texttt{?},
-\texttt{n} and \texttt{p}) and navigation (\texttt{G}, \texttt{0}) keys
-work within \texttt{less}, too. In general \texttt{less} is a great
-lightweight way to motor around in a text file without editing it.
-\dreds{vi}
+\texttt{n} and \texttt{N}) and navigation (\texttt{G} for the end,
+\texttt{g} for the top) keys work within \texttt{less}, too. In general
+\texttt{less} is a great lightweight way to motor around in a text file
+without editing it. \dreds{vi}
 
 We can also look at just the end or \emph{tail} of a file (often the
 most interesting when looking at log files and troubleshooting a current
@@ -2653,7 +2681,11 @@ example) count the leading blanks as part of the key. Then
 \texttt{sort\ -k\ 2\ *} and \texttt{sort\ -k\ 3\ *} print a different
 order than above. Add \texttt{-b} (\texttt{-\/-ignore-leading-blanks}),
 as in the \texttt{sort\ -b\ -k\ 3} line, to get the order printed in
-this chapter on every system. Variation: run
+this chapter on every system. (In the practice container's
+\texttt{en\_US.UTF-8} locale only the last four lines of
+\texttt{sort\ -k\ 3\ *} differ: \texttt{Combine\ brakes\ \ 400} comes
+after the three \texttt{Truck\ \ \ tires\ \ \ 400} lines, and
+\texttt{-b} puts it back.) Variation: run
 \texttt{LC\_ALL=C\ sort\ -k\ 2\ *\ \textbar{}\ head\ -n\ 2} and again
 with \texttt{-b}.
 
@@ -3438,7 +3470,7 @@ instead of the group \texttt{git}:
 \begin{Highlighting}[]
 \ExtensionTok{$}\NormalTok{ ls }\AttributeTok{{-}l}\NormalTok{ /etc }\KeywordTok{|} \FunctionTok{head} \AttributeTok{{-}n}\NormalTok{ 5}
 \ExtensionTok{$}\NormalTok{ ls }\AttributeTok{{-}ld}\NormalTok{ /usr/bin}
-\ExtensionTok{$}\NormalTok{ cd scratch}
+\ExtensionTok{$}\NormalTok{ cd \textasciitilde{}/practice/scratch}
 \ExtensionTok{$}\NormalTok{ echo }\StringTok{"echo hi"} \OperatorTok{\textgreater{}}\NormalTok{ foo}
 \ExtensionTok{$}\NormalTok{ chmod 744 foo}
 \ExtensionTok{$}\NormalTok{ ls }\AttributeTok{{-}l}\NormalTok{ foo}
@@ -5479,8 +5511,10 @@ otherwise appends to it:
 \end{Highlighting}
 \end{Shaded}
 
-\textbf{Try it:} Go to your practice directory and run
-\texttt{echo\ This\ is\ a\ \textgreater{}\ a} and
+\textbf{Try it:} Make an empty scratch directory with
+\texttt{mkdir\ scratch\ \&\&\ cd\ scratch}, so that the \texttt{a} and
+\texttt{b} of \texttt{Foo}, \texttt{grepdemo} and \texttt{data} do not
+match. Run \texttt{echo\ This\ is\ a\ \textgreater{}\ a} and
 \texttt{echo\ This\ is\ b\ \textgreater{}\ b}. Run
 \texttt{find\ .\ -type\ f\ -name\ \textquotesingle{}{[}ab{]}\textquotesingle{}\ -exec\ cat\ \textbackslash{}\{\textbackslash{}\}\ \textbackslash{};\ \textgreater{}find.log}
 twice, then \texttt{wc\ -l\ \textless{}\ find.log}. It prints 2. Now run
@@ -5714,9 +5748,11 @@ check the saved file from the shell. The shell commands and the
 \end{Highlighting}
 \end{Shaded}
 
-Keystrokes inside \texttt{vi} (the cursor starts on the \texttt{T}):
-type \texttt{13\textbar{}} to move to the \texttt{r} of ``word'', then
-\texttt{dw}, then \texttt{:wq} and Enter.
+Keystrokes inside \texttt{vi} (the cursor starts on the \texttt{T};
+\texttt{vi} reopens a file where you left it last time, but
+\texttt{13\textbar{}} is an absolute column): type \texttt{13\textbar{}}
+to move to the \texttt{r} of ``word'', then \texttt{dw}, then
+\texttt{:wq} and Enter.
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -5763,9 +5799,10 @@ sure you understand \texttt{r} means ``replace a single character,'' so
 \end{Highlighting}
 \end{Shaded}
 
-To quit without saving enter \texttt{:q}. To write any file changes to
-disk use \texttt{:w}. To save \textbf{\emph{and}} quit, type
-\texttt{:wq}. \drvic{:q}{quit without saving} \drvic{:w}{write to disk}
+To quit enter \texttt{:q} (with unsaved changes \texttt{vi} refuses,
+\texttt{E37}; see \texttt{:q!} below). To write any file changes to disk
+use \texttt{:w}. To save \textbf{\emph{and}} quit, type \texttt{:wq}.
+\drvic{:q}{quit} \drvic{:w}{write to disk}
 \drvic{:wq}{write to disk and quit}
 
 \hypertarget{undo-me}{%
@@ -5783,7 +5820,9 @@ without saving). \drvic{:q"!}{quit without saving (force)}
 If you want to protect yourself from inadvertent changes to a file you
 can always open it using
 \href{http://linux.die.net/man/1/view}{\texttt{view}}, the alias for
-\texttt{vi} invoked in read-only mode. \dreds{view}
+\texttt{vi} invoked in read-only mode. (\texttt{view} still lets you
+type changes into the buffer, with a warning; it refuses to write them
+back, \texttt{E45}, until you add \texttt{!}.) \dreds{view}
 
 \hypertarget{circumnavigating-vi}{%
 \section{\texorpdfstring{Circumnavigating
@@ -5800,7 +5839,8 @@ exit insert mode, hit \texttt{u} and try again. \drvic{u}{undo}
 
 As an example, under Cygwin I went into \texttt{vi}, went into insert
 mode after the first line, typed in ``This is a new line'' and then hit
-the up arrow five times, yielding this:
+the up arrow five times, yielding this (an old terminal; in \texttt{vim}
+today the arrow just moves the cursor and no \texttt{A} appears):
 
 \drcap{Garbage characters}
 
@@ -5866,8 +5906,9 @@ Keystrokes inside \texttt{vi}, none of which change the file:
 \texttt{\$}, \texttt{0}, \texttt{3w}, \texttt{b}, \texttt{G},
 \texttt{:0} and Enter, \texttt{/foo} and Enter, \texttt{n},
 \texttt{?foo} and Enter. Then leave with \texttt{:q} and Enter. Press
-\texttt{Ctrl-G} after each move to see the line number and column.
-Check: \texttt{3w} stops on ``word'' and \texttt{b} goes back to ``a''.
+\texttt{Ctrl-G} after each move to see the file name and how far down
+you are (the line and column are always at the bottom right). Check:
+\texttt{3w} stops on ``word'' and \texttt{b} goes back to ``a''.
 \texttt{G} lands on line 3, \texttt{:0} returns to line 1, \texttt{/foo}
 stops on the first ``foo'', \texttt{n} on the second and \texttt{?foo}
 goes back to the first. Variation: type \texttt{2w} before \texttt{\$}
@@ -6470,8 +6511,10 @@ This difference manifests in two ways:
 \end{verbatim}
 
   Either of those mean the file lines each end with ``CRLF''
-  (\texttt{\textbackslash{}r\textbackslash{}n}). To change it in
-  \texttt{vi} you can override the \texttt{ff} (file format) setting:
+  (\texttt{\textbackslash{}r\textbackslash{}n}; today's \texttt{vim}
+  says \texttt{"Agenda.md"\ {[}dos{]}\ 16L,\ 1692B} and hides the
+  \texttt{\^{}M}). To change it in \texttt{vi} you can override the
+  \texttt{ff} (file format) setting:
 
 \begin{verbatim}
  :set ff=unix
@@ -6515,6 +6558,8 @@ Keystrokes inside \texttt{vi}:
 Check: the first count is \texttt{2} and the second is \texttt{0}.
 Variation: use \texttt{cat\ -A\ tabs.txt} before and after. A tab shows
 as \texttt{\^{}I}, and after the edit you see plain spaces.
+(\texttt{grep} exits with status 1 for the count \texttt{0}, because no
+line matched.)
 
 \hypertarget{lets-get-small}{%
 \section*{Let's Get Small}\label{lets-get-small}}
@@ -6579,7 +6624,9 @@ case, the generated Github-flavored Markdown of this document:
 \end{Highlighting}
 \end{Shaded}
 
-Two things to note about the above:
+Two things to note about the above (the picture is nano 2.2.6; the nano
+7.2 of the lab image labels the bar \texttt{\^{}G\ Help} and
+\texttt{\^{}O\ Write\ Out}):
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -6707,6 +6754,12 @@ For example, our friend
 \end{Highlighting}
 \end{Shaded}
 
+\textbf{Note:} In the practice lab there is no internet, so the sites
+named in this chapter (\texttt{www.yahoo.com}, \texttt{google.com},
+\texttt{foocorp.com} and the like) answer from small stand-ins on your
+own machine. You may see \texttt{127.0.0.2} where the book shows a
+public address. The commands and the way you read them stay the same.
+
 One difference with \texttt{ping} is that by default in Linux
 \texttt{ping} doesn't stop until the user presses \texttt{Ctrl-C} (which
 sends the
@@ -6800,6 +6853,8 @@ You can do some digging in DNS with
 \StringTok{;; MSG SIZE  rcvd: 86}
 \end{Highlighting}
 \end{Shaded}
+
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<7\baselineskip\ifdim\pagegoal<\maxdimen\vfil\penalty-10000\fi\fi
 
 \textbf{Try it:} \texttt{dig} asks a DNS server, which you may not have.
 \texttt{getent\ hosts} asks the system the same way a program would, and
@@ -7702,8 +7757,9 @@ Check: \texttt{ps} lists your shell, \texttt{sleep} and \texttt{ps}
 itself. In \texttt{ps\ -AH} the \texttt{sleep} line sits indented under
 your shell. Variation: run \texttt{ps\ -o\ pid,ppid,comm} and compare
 the \texttt{PPID} of \texttt{sleep} with the \texttt{PID} of
-\texttt{bash}. They match, because the shell is the parent. Leave
-\texttt{sleep} running for the next exercise.
+\texttt{bash}. They match, because the shell is the parent. Then stop it
+with \texttt{kill\ \%1}, so the next exercise starts with no other
+\texttt{sleep}.
 
 To show processes from \emph{all} users in a process \emph{hierarchy}
 (child processes indented under parents) use \texttt{ps\ -AH}:
@@ -7769,21 +7825,26 @@ That's:
   \textbf{\texttt{\textbar{}}} - pipe \emph{stdout} from \texttt{grep}
   to next command. \drfnd{grep}{search files}
 \item
-  \textbf{\texttt{kill}} - send a \texttt{SIGINT} signal to a process
-  specified by: \index{signals}
+  \textbf{\texttt{kill}} - send a \texttt{SIGTERM} signal (the default)
+  to a process specified by: \index{signals}
 \item
   \textbf{\texttt{\textasciigrave{}cut\ -f2\ -d"\ "\textasciigrave{}}} -
   execute the \href{http://linux.die.net/man/1/cut}{\texttt{cut}}
-  command and take the second space-delimited field (in this case the
-  process id - the first ``field'' is just leading spaces), and place
-  the results of the command execution as the parameter to the
-  \texttt{kill} command. \drtxt{cut}
+  command and take the second space-delimited field (meant to be the
+  process id, which an old \texttt{ps} printed after one leading space;
+  today \texttt{ps} right-aligns it behind several spaces, so the field
+  is empty), and place the results of the command execution as the
+  parameter to the \texttt{kill} command. \drtxt{cut}
 \end{itemize}
 
 \textbf{Note:} As printed, that pipeline does not work. \texttt{kill}
-reads no \emph{stdin}, so the pipe gives it nothing, and
-\texttt{grep\ vi} also matches the \texttt{grep} itself. The safe way is
-to find the process id and give it to \texttt{kill} directly.
+reads no \emph{stdin}, so the pipe gives it nothing (only the
+\texttt{cut} inside the backticks reads it, and it finds an empty second
+field, as above). \texttt{grep\ vi} does not match the \texttt{grep}
+itself, because \texttt{ps\ -A} shows only command names, but it does
+match \texttt{view} and anything else with \texttt{vi} in its name. The
+safe way is to find the process id and give it to \texttt{kill}
+directly.
 
 \textbf{Try it:} \texttt{sleep} is the throwaway process. Start it, find
 its id with \texttt{pgrep}, and stop only that process:
@@ -7807,8 +7868,8 @@ prints before you give it to \texttt{kill}.
 To monitor the ongoing CPU, memory and other resource utilization of the
 \emph{top} processes, you use the
 \href{http://linux.die.net/man/1/top}{\texttt{top}} command, which
-unlike most in this book updates dynamically every second by default:
-\drsys{top}{list processes by resource use}
+unlike most in this book updates dynamically every three seconds by
+default: \drsys{top}{list processes by resource use}
 
 \drcap{\texttt{top} command}
 
@@ -7838,7 +7899,9 @@ unlike most in this book updates dynamically every second by default:
 \end{Highlighting}
 \end{Shaded}
 
-\textbf{Note:} Use \texttt{Q} or \texttt{Ctrl-C} to exit \texttt{top}.
+\textbf{Note:} Use \texttt{q} or \texttt{Ctrl-C} to exit \texttt{top} (a
+capital \texttt{Q} does not quit the current
+\texttt{top}).\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<7\baselineskip\ifdim\pagegoal<\maxdimen\vfil\penalty-10000\fi\fi
 
 \textbf{Try it:} take one plain snapshot instead of a live screen:
 
@@ -8006,7 +8069,8 @@ with yet more statistics.
 \end{Shaded}
 
 Check: \texttt{ls\ /proc} shows numeric folders, and \texttt{ls\ -ld}
-shows one owned by you. The folder holds \texttt{cmdline} and
+shows one owned by you. The folder holds \texttt{cmdline}, and further
+down (past the first 20 names that \texttt{head\ -20} shows)
 \texttt{status}. \texttt{status} names \texttt{bash}, and \texttt{io}
 lists \texttt{rchar} and \texttt{wchar} counts. If \texttt{io} is
 refused on your system, the other files still work. Variation: run
@@ -8111,7 +8175,11 @@ messages and usually is useful for debugging things like device driver
 issues. It can also be displayed directly with the
 \href{http://linux.die.net/man/8/dmesg}{\texttt{dmesg}} command. The
 other is \texttt{messages}, which holds more general ``system''
-messages. \drsys{dmesg}{display kernel log}
+messages. Containers and locked-down systems refuse the \texttt{dmesg}
+command itself
+(\texttt{dmesg:\ read\ kernel\ buffer\ failed:\ Operation\ not\ permitted}),
+as the practice lab does, but the \texttt{/var/log/dmesg} example below
+works there from a seeded file. \drsys{dmesg}{display kernel log}
 \index{files and directories!special!varlogdmesg@\texttt{/var/log/dmesg}}
 \index{files and directories!special!varlogmessages@\texttt{/var/log/messages}}
 \index{varlogdmesg@\texttt{/var/log/dmesg} (kernel log)}
@@ -8350,7 +8418,9 @@ proof, let me know and I will give them credit.
 
 Besides \texttt{man}, many GNU tools come with help in \texttt{info}
 format, which is originally from \texttt{emacs}. Here are the results of
-\texttt{info\ find}: \drdoc{info}
+\texttt{info\ find} (from an older \texttt{info}; the current one shows
+the node name in its bottom line instead of the \texttt{File:} header):
+\drdoc{info}
 
 \drcap{Running \texttt{info find} command}
 
@@ -8503,7 +8573,10 @@ and coreutils manual pages first. The check is
 (\texttt{Step09-b07}).
 
 And yes, you can \texttt{man\ man}, \texttt{man\ info},
-\texttt{info\ info} and \texttt{info\ man}, for that matter!
+\texttt{info\ info} and \texttt{info\ man}, for that matter! (Where no
+info manual named \texttt{man} is installed, as in the practice lab,
+\texttt{info\ man} only answers
+\texttt{info:\ No\ menu\ item\ \textquotesingle{}man\textquotesingle{}\ in\ node\ \textquotesingle{}(dir)Top\textquotesingle{}}.)
 
 \hypertarget{how-do-you-google-man}{%
 \section*{\texorpdfstring{How Do You Google,
@@ -9035,7 +9108,7 @@ The \texttt{locate} command, if installed, is basically a database of
 all of the file names on the system (collected periodically - not in
 real time). You are simply searching the database for a pattern. It is a
 quicker way to look than
-\texttt{find\ /\ -name\ \textbackslash{}*pattern*\textbackslash{}}.
+\texttt{find\ /\ -name\ \textquotesingle{}*pattern*\textquotesingle{}}.
 
 One final note on which thing gets executed. Unlike in Windows, ``UNIX''
 environments do not consider the local directory (the current directory
@@ -9065,6 +9138,11 @@ directory and get: \drfnd{pwd}{print working directory}
 \ExtensionTok{foo:}\NormalTok{ command not found}
 \end{Highlighting}
 \end{Shaded}
+
+\textbf{Note:} The list of suggestions comes from an optional helper
+(the \texttt{command-not-found} package) and those package names are
+from 2015. A plain Bash, such as the one in the practice lab, prints
+only the last line: \texttt{bash:\ foo:\ command\ not\ found}.
 
 Instead, to invoke \texttt{foo}, you can either fully qualify the path
 as shown by \texttt{pwd}:
@@ -9224,6 +9302,16 @@ shutting down: \drsys{shutdown}{shutdown or reboot system}
 \end{Highlighting}
 \end{Shaded}
 
+\textbf{Note:} In the practice lab ``the system'' is a container, so
+these two commands would not touch your computer. The lab has a small
+machine of its own with a real init (\texttt{finit}) as PID 1: start it
+with \texttt{docker.sh\ machine\ up\ admin}, enter it with
+\texttt{docker.sh\ machine\ shell\ admin}, and type the two commands
+there. \texttt{sudo\ reboot} ends your session and the machine starts
+again by itself; log in again with the same command.
+\texttt{sudo\ shutdown\ -h\ now} ends it and the machine stays down
+until you start it again.
+
 \hypertarget{turn-on-your-signals}{%
 \section*{Turn on Your Signals}\label{turn-on-your-signals}}
 \addcontentsline{toc}{section}{Turn on Your Signals}
@@ -9328,6 +9416,10 @@ Consider if the file \texttt{foo} exists and \texttt{bar} does not:
 \ExtensionTok{2}
 \end{Highlighting}
 \end{Shaded}
+
+\textbf{Note:} Newer versions of \texttt{ls} put the name in quotes:
+\texttt{ls:\ cannot\ access\ \textquotesingle{}bar\textquotesingle{}:\ No\ such\ file\ or\ directory}.
+The status is still \texttt{2}.
 
 \textbf{Try it:} Run \texttt{ls} on a file that exists and on one that
 does not, and read \texttt{\$?} after each:
@@ -10104,9 +10196,9 @@ Dropbox so I can run it quickly and easily on any new machine I set up
 \FunctionTok{cmake} \AttributeTok{{-}DCMAKE\_BUILD\_TYPE}\OperatorTok{=}\NormalTok{Debug }\AttributeTok{{-}DWITH\_SSE2}\OperatorTok{=}\NormalTok{ON .}
 \FunctionTok{make}
 \FunctionTok{sudo}\NormalTok{ make install}
-\FunctionTok{sudo}\NormalTok{ echo }\StringTok{"/usr/local/lib/freerdp"} \OperatorTok{\textgreater{}}\NormalTok{ /etc/ld.so.conf.d/freerdp.conf}
-\FunctionTok{sudo}\NormalTok{ echo }\StringTok{"/usr/local/lib64/freerdp"} \OperatorTok{\textgreater{}\textgreater{}}\NormalTok{ /etc/ld.so.conf.d/freerdp.conf}
-\FunctionTok{sudo}\NormalTok{ echo }\StringTok{"/usr/local/lib"} \OperatorTok{\textgreater{}\textgreater{}}\NormalTok{ /etc/ld.so.conf.d/freerdp.conf}
+\BuiltInTok{echo} \StringTok{"/usr/local/lib/freerdp"} \KeywordTok{|} \FunctionTok{sudo}\NormalTok{ tee /etc/ld.so.conf.d/freerdp.conf }\OperatorTok{\textgreater{}}\NormalTok{ /dev/null}
+\BuiltInTok{echo} \StringTok{"/usr/local/lib64/freerdp"} \KeywordTok{|} \FunctionTok{sudo}\NormalTok{ tee }\AttributeTok{{-}a}\NormalTok{ /etc/ld.so.conf.d/freerdp.conf }\OperatorTok{\textgreater{}}\NormalTok{ /dev/null}
+\BuiltInTok{echo} \StringTok{"/usr/local/lib"} \KeywordTok{|} \FunctionTok{sudo}\NormalTok{ tee }\AttributeTok{{-}a}\NormalTok{ /etc/ld.so.conf.d/freerdp.conf }\OperatorTok{\textgreater{}}\NormalTok{ /dev/null}
 \FunctionTok{sudo}\NormalTok{ ldconfig}
 \FunctionTok{which}\NormalTok{ xfreerdp}
 \ExtensionTok{xfreerdp} \AttributeTok{{-}{-}version}
@@ -10129,11 +10221,45 @@ the new RDP protocol version 8 support that I want to use the latest and
 greatest \texttt{freerdp} from GitHub for performance reasons. But now
 it's up to me to track and update the software (if I care).
 
-\textbf{Try it:} do not run this script as it is. It needs
-\texttt{sudo}, the network and a long build. The exercise
-\texttt{X-app-script} uses local stub commands in the same shape
-(\texttt{cd}, a \texttt{\textbackslash{}} continuation, \texttt{which},
-a version check). Change its package list and run it again.
+\textbf{Corrected:} the original script had
+\texttt{sudo\ echo\ "..."\ \textgreater{}\ /etc/ld.so.conf.d/freerdp.conf}
+here. That only works as \texttt{root}: the \texttt{\textgreater{}} is
+done by \emph{your} shell, before \texttt{sudo} runs, so an ordinary
+user gets \texttt{Permission\ denied}. Piping into \texttt{sudo\ tee}
+does the write as \texttt{root}.
+
+\textbf{In the practice lab} the script runs for real, with three
+changes because the lab has no network and this is 2026. The
+\texttt{git\ clone} line uses a local copy of a small project that
+stands in for FreeRDP (a shared library and an \texttt{xfreerdp} program
+built with \texttt{cmake}):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{git}\NormalTok{ clone /opt/lab/admin/FreeRDP.git}
+\FunctionTok{sudo}\NormalTok{ apt{-}get }\AttributeTok{{-}y}\NormalTok{ install build{-}essential cmake libssl{-}dev libcunit1{-}dev}
+\end{Highlighting}
+\end{Shaded}
+
+The second line replaces the long package list. \texttt{git-core} is now
+just \texttt{git}, and \texttt{libgstreamer0.10-dev} and
+\texttt{libgstreamer-plugins-base0.10-dev} no longer exist in Ubuntu.
+The X11, sound, printing and video libraries are only needed by the real
+FreeRDP. \texttt{libcunit1-dev} is a real package the lab has not
+installed yet, so \texttt{apt-get} really installs it from the lab's
+local repository.
+
+\textbf{Try it:} in the root exercise environment
+(\texttt{docker.sh\ root\ -\/-as\ learner\ admin}) run
+\texttt{lab\ prepare\ admin\ installrdp},
+\texttt{cd\ \textasciitilde{}/practice/admin/installrdp} and
+\texttt{sudo\ bash\ ./installrdp}. It ends with the path of
+\texttt{xfreerdp} and a version line, and the program runs because
+\texttt{ldconfig} found the library it installed. Then remove a name
+from the package list (for example \texttt{libcunit1-dev}) and run the
+script again. The second run prints
+\texttt{fatal:\ destination\ path\ \textquotesingle{}FreeRDP\textquotesingle{}\ already\ exists}
+(the script does not check) and still ends with the version line.
 
 \renewcommand{\chaptername}{}
 \renewcommand{\thechapter}{C}

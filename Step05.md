@@ -229,7 +229,8 @@ otherwise appends to it:
 ~ $ find . -exec cat \{\} \; >>/tmp/find.log
 ```
 
-**Try it:** Go to your practice directory and run `echo This is a > a` and `echo This is b > b`.
+**Try it:** Make an empty scratch directory with `mkdir scratch && cd scratch`, so that the `a` and
+`b` of `Foo`, `grepdemo` and `data` do not match. Run `echo This is a > a` and `echo This is b > b`.
 Run `find . -type f -name '[ab]' -exec cat \{\} \; >find.log` twice, then `wc -l < find.log`. It
 prints 2. Now run the same command with `>>` and count again. It prints 4.
 

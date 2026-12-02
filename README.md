@@ -227,6 +227,22 @@ The most current release of the book should always be available for
 download in different formats on
 [GitHub](https://github.com/dullroar/ten-steps-to-linux-survival/releases).
 
+If you want a safe place to type along, the repository has a practice
+lab: a disposable Linux container with the book’s `Foo` and `Invoices`
+folders ready, so nothing you break touches your own machine. It runs on
+your computer (the *host*, not the lab), so you need Docker and Bash
+there. Get the repository with the `git clone` command in the
+“Conventions” section below, open a host terminal in its top folder,
+then run `bash exercises/linux/env/docker.sh build` once and
+`bash exercises/linux/env/docker.sh shell` every time you want a lab
+prompt. The Docker quick start in `exercises/linux/README.md` has the
+rest. Two companions go with the book, each a PDF and an EPUB in the
+same releases and in the repository’s `build/` folder: *Ten Steps to
+Linux Survival Study Guide* (`TenStepsToLinuxSurvivalStudyGuide`), which
+walks you through the lab one unit at a time, and *Ten Steps to Linux
+Survival Curriculum* (`TenStepsToLinuxSurvivalCurriculum`), which puts
+the whole route in order.
+
 ## Batteries Not Included
 
 It should be obvious that there is ***plenty*** that is not covered:
@@ -419,9 +435,12 @@ commands safely. The practice files are not inside the PDF or EPUB; they
 live in the book’s GitHub repository. If you only have a printed or
 downloaded copy, run
 `git clone https://github.com/dullroar/ten-steps-to-linux-survival` and
-`cd ten-steps-to-linux-survival`. That folder is the “book directory” in
-every “Try it”. *Start* the practice directory from the book directory
-with `bash exercises/linux/workspace.sh start`, then
+`cd ten-steps-to-linux-survival`. In the Docker practice lab, which has
+no network, clone the copy that the lab carries instead:
+`git clone /opt/lab/start/ten-steps-to-linux-survival.git && cd ten-steps-to-linux-survival`.
+That folder is the “book directory” in every “Try it”. *Start* the
+practice directory from the book directory with
+`bash exercises/linux/workspace.sh start`, then
 `cd "$(bash exercises/linux/workspace.sh path)"`. Run
 `ps -AH > tree.txt`. Your list will differ from the one above, but it
 must begin with the same `PID TTY TIME CMD` header, and
@@ -481,6 +500,12 @@ On Windows there are generally two ways to establish SSH sessions with
 ~ $ ssh myuser@remotehost
 ~ $ ssh myuser%mypassword@remotehost
 ```
+
+**Note:** The third line does not do what it looks like. The
+`user%password` form belongs to `smbclient`, not to `ssh`. OpenSSH takes
+`myuser%mypassword` as the user name, asks for the password of that
+account (which does not exist) and ends with `Permission denied`. Type
+the password at the prompt instead.
 
 **Try it:** the practice machine has no remote host, but `ssh -G` only
 reads the configuration and makes no connection. Run
@@ -945,8 +970,9 @@ chmod u+x hello.sh
 ./hello.sh
 ```
 
-The file exists, but the run fails. Linux says
-`bad interpreter: No such file or directory`, and FreeBSD says
+The file exists, but the run fails. Bash 5.2 on Linux says
+`cannot execute: required file not found` (older versions said
+`bad interpreter: No such file or directory`), and FreeBSD says
 `Command not found`. Both name the missing interpreter problem in
 different words. Now change the first line to `#!/bin/bash` and run
 `./hello.sh` again. It prints `Hello, World!`.
@@ -1080,7 +1106,7 @@ program, to the point that `bash` has built-in “one-line” support for
 it:
 
 ``` bash
-~ $ FOO=myval /home/myuser/myscript
+~ $ FOO=myval ~/practice/myscript
 ```
 
 This sets the environment variable `FOO` to “myval” but only for the
@@ -1108,7 +1134,7 @@ You can assign multiple variables for a single command or script
 execution simply by separating them with spaces:
 
 ``` bash
-~ $ FOO=myval BAR=yourval BAZ=ourvals /home/myuser/myscript
+~ $ FOO=myval BAR=yourval BAZ=ourvals ~/practice/myscript
 ```
 
 Note that passing in values in this way does not safeguard sensitive
@@ -1317,8 +1343,8 @@ ls elsewhere
 ```
 
 `compgen` prints the one name that starts with “D”. The `mv` moves it,
-and `ls elsewhere` shows it there. Now type `ls Dis` and press `Tab`
-yourself.
+and `ls elsewhere` shows it there. Now type `ls elsewhere/Dis` and press
+`Tab` yourself.
 
 One place tab completion in `bash` is different than `CMD.EXE` is that
 in `bash` if you hit `Tab` and there are multiple candidates, it will
@@ -1638,9 +1664,10 @@ name). `less` is a paginator, where the `Space`, `Page Down` or down
 arrow keys scroll down and the `Page Up` or up arrow keys scrolls up.
 `Q` quits.
 
-**Note:** The `vi` search (`/`, `?`, `n` and `p`) and navigation (`G`,
-`0`) keys work within `less`, too. In general `less` is a great
-lightweight way to motor around in a text file without editing it.
+**Note:** The `vi` search (`/`, `?`, `n` and `N`) and navigation (`G`
+for the end, `g` for the top) keys work within `less`, too. In general
+`less` is a great lightweight way to motor around in a text file without
+editing it.
 
 We can also look at just the end or *tail* of a file (often the most
 interesting when looking at log files and troubleshooting a current
@@ -1934,7 +1961,10 @@ long form prints the same eight lines.
 count the leading blanks as part of the key. Then `sort -k 2 *` and
 `sort -k 3 *` print a different order than above. Add `-b`
 (`--ignore-leading-blanks`), as in the `sort -b -k 3` line, to get the
-order printed in this chapter on every system. Variation: run
+order printed in this chapter on every system. (In the practice
+container’s `en_US.UTF-8` locale only the last four lines of
+`sort -k 3 *` differ: `Combine brakes  400` comes after the three
+`Truck   tires   400` lines, and `-b` puts it back.) Variation: run
 `LC_ALL=C sort -k 2 * | head -n 2` and again with `-b`.
 
 ## Rearranging Deck Chairs
@@ -2514,7 +2544,7 @@ exercise uses your own group with `chgrp` instead of the group `git`:
 ``` bash
 $ ls -l /etc | head -n 5
 $ ls -ld /usr/bin
-$ cd scratch
+$ cd ~/practice/scratch
 $ echo "echo hi" > foo
 $ chmod 744 foo
 $ ls -l foo
@@ -4074,8 +4104,10 @@ if it doesn’t exist, but otherwise appends to it:
 ~ $ find . -exec cat \{\} \; >>/tmp/find.log
 ```
 
-**Try it:** Go to your practice directory and run `echo This is a > a`
-and `echo This is b > b`. Run
+**Try it:** Make an empty scratch directory with
+`mkdir scratch && cd scratch`, so that the `a` and `b` of `Foo`,
+`grepdemo` and `data` do not match. Run `echo This is a > a` and
+`echo This is b > b`. Run
 `find . -type f -name '[ab]' -exec cat \{\} \; >find.log` twice, then
 `wc -l < find.log`. It prints 2. Now run the same command with `>>` and
 count again. It prints 4.
@@ -4254,8 +4286,9 @@ $ echo 'This is a word and so is this.' > word.txt
 $ vi word.txt
 ```
 
-Keystrokes inside `vi` (the cursor starts on the `T`): type `13|` to
-move to the `r` of “word”, then `dw`, then `:wq` and Enter.
+Keystrokes inside `vi` (the cursor starts on the `T`; `vi` reopens a
+file where you left it last time, but `13|` is an absolute column): type
+`13|` to move to the `r` of “word”, then `dw`, then `:wq` and Enter.
 
 ``` bash
 $ cat word.txt
@@ -4289,8 +4322,9 @@ This is a wo|this.
 This is a woxx|xs.
 ```
 
-To quit without saving enter `:q`. To write any file changes to disk use
-`:w`. To save ***and*** quit, type `:wq`.
+To quit enter `:q` (with unsaved changes `vi` refuses, `E37`; see `:q!`
+below). To write any file changes to disk use `:w`. To save ***and***
+quit, type `:wq`.
 
 ## Undo Me
 
@@ -4303,7 +4337,9 @@ to disk, use `:q!` (the `!` means to force the quit without saving).
 
 If you want to protect yourself from inadvertent changes to a file you
 can always open it using [`view`](http://linux.die.net/man/1/view), the
-alias for `vi` invoked in read-only mode.
+alias for `vi` invoked in read-only mode. (`view` still lets you type
+changes into the buffer, with a warning; it refuses to write them back,
+`E45`, until you add `!`.)
 
 ## Circumnavigating `vi`
 
@@ -4318,7 +4354,8 @@ mode, hit `u` and try again.
 
 As an example, under Cygwin I went into `vi`, went into insert mode
 after the first line, typed in “This is a new line” and then hit the up
-arrow five times, yielding this:
+arrow five times, yielding this (an old terminal; in `vim` today the
+arrow just moves the cursor and no `A` appears):
 
 ``` bash
 This is a word and so is this.
@@ -4364,11 +4401,12 @@ $ vi move.txt
 Keystrokes inside `vi`, none of which change the file: `$`, `0`, `3w`,
 `b`, `G`, `:0` and Enter, `/foo` and Enter, `n`, `?foo` and Enter. Then
 leave with `:q` and Enter. Press `Ctrl-G` after each move to see the
-line number and column. Check: `3w` stops on “word” and `b` goes back to
-“a”. `G` lands on line 3, `:0` returns to line 1, `/foo` stops on the
-first “foo”, `n` on the second and `?foo` goes back to the first.
-Variation: type `2w` before `$` and see what changes. Then run
-`cat move.txt` to confirm that the file is unchanged.
+file name and how far down you are (the line and column are always at
+the bottom right). Check: `3w` stops on “word” and `b` goes back to “a”.
+`G` lands on line 3, `:0` returns to line 1, `/foo` stops on the first
+“foo”, `n` on the second and `?foo` goes back to the first. Variation:
+type `2w` before `$` and see what changes. Then run `cat move.txt` to
+confirm that the file is unchanged.
 
 ## Insert Tab A Into Slot B
 
@@ -4798,8 +4836,9 @@ This difference manifests in two ways:
 
          "Agenda.md" [dos format] 16 lines, 1692 characters
 
-    Either of those mean the file lines each end with “CRLF” (`\r\n`).
-    To change it in `vi` you can override the `ff` (file format)
+    Either of those mean the file lines each end with “CRLF” (`\r\n`;
+    today’s `vim` says `"Agenda.md" [dos] 16L, 1692B` and hides the
+    `^M`). To change it in `vi` you can override the `ff` (file format)
     setting:
 
          :set ff=unix
@@ -4831,7 +4870,8 @@ $ grep -c "$(printf '\t')" tabs.txt
 
 Check: the first count is `2` and the second is `0`. Variation: use
 `cat -A tabs.txt` before and after. A tab shows as `^I`, and after the
-edit you see plain spaces.
+edit you see plain spaces. (`grep` exits with status 1 for the count
+`0`, because no line matched.)
 
 ## Let’s Get Small
 
@@ -4882,7 +4922,8 @@ This is my little "Linux and Bash in 10 steps" guide. It's based around what I $
 ^X Exit      ^J Justify   ^W Where Is  ^V Next Page ^U UnCut Text^T To Spell
 ```
 
-Two things to note about the above:
+Two things to note about the above (the picture is nano 2.2.6; the nano
+7.2 of the lab image labels the bar `^G Help` and `^O Write Out`):
 
 1.  The cursor (represented above by `|`) is already in “insert mode”
     like you would expect in a “normal” editor such as Notepad.
@@ -4981,6 +5022,12 @@ PING fd-fp3.wg1.b.yahoo.com (98.138.253.109) 56(84) bytes of data.
 10 packets transmitted, 10 received, 0% packet loss, time 9004ms
 rtt min/avg/max/mdev = 59.933/62.581/70.935/3.191 ms
 ```
+
+**Note:** In the practice lab there is no internet, so the sites named
+in this chapter (`www.yahoo.com`, `google.com`, `foocorp.com` and the
+like) answer from small stand-ins on your own machine. You may see
+`127.0.0.2` where the book shows a public address. The commands and the
+way you read them stay the same.
 
 One difference with `ping` is that by default in Linux `ping` doesn’t
 stop until the user presses `Ctrl-C` (which sends the [`SIGINT`
@@ -5786,8 +5833,8 @@ $ ps -AH
 Check: `ps` lists your shell, `sleep` and `ps` itself. In `ps -AH` the
 `sleep` line sits indented under your shell. Variation: run
 `ps -o pid,ppid,comm` and compare the `PPID` of `sleep` with the `PID`
-of `bash`. They match, because the shell is the parent. Leave `sleep`
-running for the next exercise.
+of `bash`. They match, because the shell is the parent. Then stop it
+with `kill %1`, so the next exercise starts with no other `sleep`.
 
 To show processes from *all* users in a process *hierarchy* (child
 processes indented under parents) use `ps -AH`:
@@ -5840,18 +5887,23 @@ That’s:
 
 - **`|`** - pipe *stdout* from `grep` to next command.
 
-- **`kill`** - send a `SIGINT` signal to a process specified by:
+- **`kill`** - send a `SIGTERM` signal (the default) to a process
+  specified by:
 
 - **`` `cut -f2 -d" "` ``** - execute the
   [`cut`](http://linux.die.net/man/1/cut) command and take the second
-  space-delimited field (in this case the process id - the first “field”
-  is just leading spaces), and place the results of the command
-  execution as the parameter to the `kill` command.
+  space-delimited field (meant to be the process id, which an old `ps`
+  printed after one leading space; today `ps` right-aligns it behind
+  several spaces, so the field is empty), and place the results of the
+  command execution as the parameter to the `kill` command.
 
 **Note:** As printed, that pipeline does not work. `kill` reads no
-*stdin*, so the pipe gives it nothing, and `grep vi` also matches the
-`grep` itself. The safe way is to find the process id and give it to
-`kill` directly.
+*stdin*, so the pipe gives it nothing (only the `cut` inside the
+backticks reads it, and it finds an empty second field, as above).
+`grep vi` does not match the `grep` itself, because `ps -A` shows only
+command names, but it does match `view` and anything else with `vi` in
+its name. The safe way is to find the process id and give it to `kill`
+directly.
 
 **Try it:** `sleep` is the throwaway process. Start it, find its id with
 `pgrep`, and stop only that process:
@@ -5871,8 +5923,8 @@ before you give it to `kill`.
 
 To monitor the ongoing CPU, memory and other resource utilization of the
 *top* processes, you use the [`top`](http://linux.die.net/man/1/top)
-command, which unlike most in this book updates dynamically every second
-by default:
+command, which unlike most in this book updates dynamically every three
+seconds by default:
 
 ``` bash
 top - 14:11:26 up 106 days,  5:24,  2 users,  load average: 0.11, 0.05, ...
@@ -5898,7 +5950,8 @@ KiB Swap:  4191228 total,   287620 used,  3903608 free,   654900 cached
 ...and so on...
 ```
 
-**Note:** Use `Q` or `Ctrl-C` to exit `top`.
+**Note:** Use `q` or `Ctrl-C` to exit `top` (a capital `Q` does not quit
+the current `top`).
 
 **Try it:** take one plain snapshot instead of a live screen:
 
@@ -6041,10 +6094,11 @@ $ cat /proc/$$/io
 ```
 
 Check: `ls /proc` shows numeric folders, and `ls -ld` shows one owned by
-you. The folder holds `cmdline` and `status`. `status` names `bash`, and
-`io` lists `rchar` and `wchar` counts. If `io` is refused on your
-system, the other files still work. Variation: run `cat /proc/$$/io`
-twice with some commands between and see the counts grow.
+you. The folder holds `cmdline`, and further down (past the first 20
+names that `head -20` shows) `status`. `status` names `bash`, and `io`
+lists `rchar` and `wchar` counts. If `io` is refused on your system, the
+other files still work. Variation: run `cat /proc/$$/io` twice with some
+commands between and see the counts grow.
 
 In addition, there are system-wide statistics, such as `/proc/cpuinfo`:
 
@@ -6128,7 +6182,11 @@ interest are `dmesg`, which holds kernel-level debug messages and
 usually is useful for debugging things like device driver issues. It can
 also be displayed directly with the
 [`dmesg`](http://linux.die.net/man/8/dmesg) command. The other is
-`messages`, which holds more general “system” messages.
+`messages`, which holds more general “system” messages. Containers and
+locked-down systems refuse the `dmesg` command itself
+(`dmesg: read kernel buffer failed: Operation not permitted`), as the
+practice lab does, but the `/var/log/dmesg` example below works there
+from a seeded file.
 
 Let’s look for kernel errors when booting:
 
@@ -6316,7 +6374,9 @@ is a great quote that explains why:
 let me know and I will give them credit.
 
 Besides `man`, many GNU tools come with help in `info` format, which is
-originally from `emacs`. Here are the results of `info find`:
+originally from `emacs`. Here are the results of `info find` (from an
+older `info`; the current one shows the node name in its bottom line
+instead of the `File:` header):
 
 ``` bash
 File: find.info,  Node: Invoking find,  Next: Invoking locate,  Up: Reference
@@ -6445,7 +6505,9 @@ coreutils manual pages first. The check is
 `exercises/linux/cases/help/X-help-grep.case` (`Step09-b07`).
 
 And yes, you can `man man`, `man info`, `info info` and `info man`, for
-that matter!
+that matter! (Where no info manual named `man` is installed, as in the
+practice lab, `info man` only answers
+`info: No menu item 'man' in node '(dir)Top'`.)
 
 ## How Do You Google, `man`?
 
@@ -6877,7 +6939,7 @@ updates.
 The `locate` command, if installed, is basically a database of all of
 the file names on the system (collected periodically - not in real
 time). You are simply searching the database for a pattern. It is a
-quicker way to look than `find / -name \*pattern*\`.
+quicker way to look than `find / -name '*pattern*'`.
 
 One final note on which thing gets executed. Unlike in Windows, “UNIX”
 environments do not consider the local directory (the current directory
@@ -6902,6 +6964,11 @@ No command 'foo' found, did you mean:
  Command 'goo' from package 'goo' (universe)
 foo: command not found
 ```
+
+**Note:** The list of suggestions comes from an optional helper (the
+`command-not-found` package) and those package names are from 2015. A
+plain Bash, such as the one in the practice lab, prints only the last
+line: `bash: foo: command not found`.
 
 Instead, to invoke `foo`, you can either fully qualify the path as shown
 by `pwd`:
@@ -7020,6 +7087,15 @@ to tell a system to halt and power off after shutting down:
 $ sudo shutdown -h now
 ```
 
+**Note:** In the practice lab “the system” is a container, so these two
+commands would not touch your computer. The lab has a small machine of
+its own with a real init (`finit`) as PID 1: start it with
+`docker.sh machine up admin`, enter it with
+`docker.sh machine shell admin`, and type the two commands there.
+`sudo reboot` ends your session and the machine starts again by itself;
+log in again with the same command. `sudo shutdown -h now` ends it and
+the machine stays down until you start it again.
+
 ## Turn on Your Signals
 
 One of the basic concepts in UNIX program is that of
@@ -7097,6 +7173,10 @@ ls: cannot access bar: No such file or directory
 ~ $ echo $?
 2
 ```
+
+**Note:** Newer versions of `ls` put the name in quotes:
+`ls: cannot access 'bar': No such file or directory`. The status is
+still `2`.
 
 **Try it:** Run `ls` on a file that exists and on one that does not, and
 read `$?` after each:
@@ -7682,9 +7762,9 @@ sudo apt-get -y install build-essential git-core cmake libssl-dev \
 cmake -DCMAKE_BUILD_TYPE=Debug -DWITH_SSE2=ON .
 make
 sudo make install
-sudo echo "/usr/local/lib/freerdp" > /etc/ld.so.conf.d/freerdp.conf
-sudo echo "/usr/local/lib64/freerdp" >> /etc/ld.so.conf.d/freerdp.conf
-sudo echo "/usr/local/lib" >> /etc/ld.so.conf.d/freerdp.conf
+echo "/usr/local/lib/freerdp" | sudo tee /etc/ld.so.conf.d/freerdp.conf > /dev/null
+echo "/usr/local/lib64/freerdp" | sudo tee -a /etc/ld.so.conf.d/freerdp.conf > /dev/null
+echo "/usr/local/lib" | sudo tee -a /etc/ld.so.conf.d/freerdp.conf > /dev/null
 sudo ldconfig
 which xfreerdp
 xfreerdp --version
@@ -7705,10 +7785,38 @@ RDP protocol version 8 support that I want to use the latest and
 greatest `freerdp` from GitHub for performance reasons. But now it’s up
 to me to track and update the software (if I care).
 
-**Try it:** do not run this script as it is. It needs `sudo`, the
-network and a long build. The exercise `X-app-script` uses local stub
-commands in the same shape (`cd`, a `\` continuation, `which`, a version
-check). Change its package list and run it again.
+**Corrected:** the original script had
+`sudo echo "..." > /etc/ld.so.conf.d/freerdp.conf` here. That only works
+as `root`: the `>` is done by *your* shell, before `sudo` runs, so an
+ordinary user gets `Permission denied`. Piping into `sudo tee` does the
+write as `root`.
+
+**In the practice lab** the script runs for real, with three changes
+because the lab has no network and this is 2026. The `git clone` line
+uses a local copy of a small project that stands in for FreeRDP (a
+shared library and an `xfreerdp` program built with `cmake`):
+
+``` bash
+git clone /opt/lab/admin/FreeRDP.git
+sudo apt-get -y install build-essential cmake libssl-dev libcunit1-dev
+```
+
+The second line replaces the long package list. `git-core` is now just
+`git`, and `libgstreamer0.10-dev` and
+`libgstreamer-plugins-base0.10-dev` no longer exist in Ubuntu. The X11,
+sound, printing and video libraries are only needed by the real FreeRDP.
+`libcunit1-dev` is a real package the lab has not installed yet, so
+`apt-get` really installs it from the lab’s local repository.
+
+**Try it:** in the root exercise environment
+(`docker.sh root --as learner admin`) run
+`lab prepare admin installrdp`, `cd ~/practice/admin/installrdp` and
+`sudo bash ./installrdp`. It ends with the path of `xfreerdp` and a
+version line, and the program runs because `ldconfig` found the library
+it installed. Then remove a name from the package list (for example
+`libcunit1-dev`) and run the script again. The second run prints
+`fatal: destination path 'FreeRDP' already exists` (the script does not
+check) and still ends with the version line.
 
 # Colophon
 

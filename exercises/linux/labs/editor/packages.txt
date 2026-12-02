@@ -1,0 +1,3 @@
+# Terminal emulator for the editor lab: the replay types into the reader's real vi, vim-based view
+# and nano on a pseudo-terminal and reads the SCREEN (rows, cursor, status line) through pyte.
+python3-pyte

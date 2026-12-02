@@ -1,0 +1,48 @@
+% LaTeX settings for the study guide and curriculum PDFs. The page size, class
+% and fonts come from the Makefile and match the book.
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{framed}
+\usepackage{fvextra}
+\usepackage{fancyhdr}
+\usepackage{etoolbox}
+
+% Code blocks: shaded, smaller type, and long lines wrap (with a small arrow
+% at the start of the continued line) instead of running off the page.
+\definecolor{shadecolor}{gray}{0.94}
+\DefineVerbatimEnvironment{CompanionCode}{Verbatim}{%
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\tiny\ensuremath{\hookrightarrow}},
+  breaksymbolsepleft=0.3em,
+  breakindent=1em,
+  commandchars=none}
+\BeforeBeginEnvironment{CompanionCode}{\begin{shaded}}
+\AfterEndEnvironment{CompanionCode}{\end{shaded}}
+
+% Long inline code and file names may break at any character if needed.
+\emergencystretch=8em
+\tolerance=1500
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+% Tables: smaller type and no cell touching the next.
+\AtBeginEnvironment{longtable}{\footnotesize}
+\renewcommand{\arraystretch}{1.15}
+
+% Room for three-digit page numbers in the table of contents.
+\makeatletter
+\renewcommand{\@pnumwidth}{2.2em}
+\renewcommand{\@tocrmarg}{3.2em}
+\makeatother
+
+% Running head (one-sided pages): the chapter title, as printed (no capitals).
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{#1}}
+\fancyhead[L]{\slshape\small\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}

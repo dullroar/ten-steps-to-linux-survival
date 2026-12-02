@@ -1,0 +1,12 @@
+#!/bin/bash
+# A real disposable service: a TCP echo server on 127.0.0.1:7077.
+python3 - "$LAB_SERVICE_DIR/pid" <<'PY' &
+import os, socketserver, sys
+open(sys.argv[1], "w").write(str(os.getpid()))
+class H(socketserver.StreamRequestHandler):
+    def handle(self):
+        for line in self.rfile:
+            self.wfile.write(line); self.wfile.flush()
+socketserver.ThreadingTCPServer.allow_reuse_address = True
+socketserver.ThreadingTCPServer(("127.0.0.1", 7077), H).serve_forever()
+PY

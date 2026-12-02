@@ -1,0 +1,2 @@
+learner ALL=(root) NOPASSWD: /usr/bin/id
+learner ALL=(root) NOPASSWD: /book/exercises/linux/env/selftest/labs/selftest/machines/box/reboot, /book/exercises/linux/env/selftest/labs/selftest/machines/box/halt

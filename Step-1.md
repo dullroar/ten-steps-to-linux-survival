@@ -99,6 +99,18 @@ Plus [some stuff](#appendices) at the end to tie the whole room together.
 The most current release of the book should always be available for download in different formats on
 [GitHub](https://github.com/dullroar/ten-steps-to-linux-survival/releases).
 
+If you want a safe place to type along, the repository has a practice lab: a disposable Linux
+container with the book's `Foo` and `Invoices` folders ready, so nothing you break touches your own
+machine. It runs on your computer (the *host*, not the lab), so you need Docker and Bash there. Get
+the repository with the `git clone` command in the "Conventions" section below, open a host
+terminal in its top folder, then run `bash exercises/linux/env/docker.sh build` once and
+`bash exercises/linux/env/docker.sh shell` every time you want a lab prompt. The Docker quick start
+in `exercises/linux/README.md` has the rest. Two companions go with the book, each a PDF and an
+EPUB in the same releases and in the repository's `build/` folder: *Ten Steps to Linux Survival
+Study Guide* (`TenStepsToLinuxSurvivalStudyGuide`), which walks you through the lab one unit at a
+time, and *Ten Steps to Linux Survival Curriculum* (`TenStepsToLinuxSurvivalCurriculum`), which puts
+the whole route in order.
+
 ## Batteries Not Included{.unnumbered}
 
 It should be obvious that there is ***plenty*** that is not covered:
@@ -281,7 +293,9 @@ this:
 **Try it:** the book has a practice directory so you can type these commands safely. The practice
 files are not inside the PDF or EPUB; they live in the book's GitHub repository. If you only have
 a printed or downloaded copy, run `git clone https://github.com/dullroar/ten-steps-to-linux-survival`
-and `cd ten-steps-to-linux-survival`. That folder is the "book directory" in every "Try it". *Start*
+and `cd ten-steps-to-linux-survival`. In the Docker practice lab, which has no network, clone the
+copy that the lab carries instead: `git clone /opt/lab/start/ten-steps-to-linux-survival.git && cd
+ten-steps-to-linux-survival`. That folder is the "book directory" in every "Try it". *Start*
 the practice directory from the book directory with `bash exercises/linux/workspace.sh start`, then
 `cd "$(bash exercises/linux/workspace.sh path)"`. Run `ps -AH > tree.txt`. Your list will differ
 from the one above, but it must begin with the same `PID TTY TIME CMD` header, and `grep bash
@@ -345,6 +359,11 @@ On Windows there are generally two ways to establish SSH sessions with "UNIX" sy
 
 \drnet{ssh}
 \drunx{Cygwin}
+
+**Note:** The third line does not do what it looks like. The `user%password` form belongs to
+`smbclient`, not to `ssh`. OpenSSH takes `myuser%mypassword` as the user name, asks for the password
+of that account (which does not exist) and ends with `Permission denied`. Type the password at the
+prompt instead.
 
 **Try it:** the practice machine has no remote host, but `ssh -G` only reads the configuration and
 makes no connection. Run `ssh -G remotehost | grep '^hostname'` and you see `hostname remotehost`.

@@ -1,0 +1,11 @@
+Dec 13 19:23:39 MtLindsey dhclient: DHCPREQUEST of 192.168.0.8 on eth0 to 192.168.0.1 port 67 (xid=0x1f5a2b3c)
+Dec 13 19:23:40 MtLindsey dhclient: DHCPACK of 192.168.0.8 from 192.168.0.1
+Dec 13 19:23:40 MtLindsey dhclient: bound to 192.168.0.8 -- renewal in 1423 seconds.
+Dec 13 19:23:40 MtLindsey NetworkManager[960]: <info> (eth0): DHCPv4 state changed renew -> renew
+Dec 13 19:23:40 MtLindsey NetworkManager[960]: <info>   address 192.168.0.8
+Dec 13 19:23:40 MtLindsey NetworkManager[960]: <info>   prefix 24 (255.255.255.0)
+Dec 13 19:23:40 MtLindsey NetworkManager[960]: <info>   gateway 192.168.0.1
+Dec 13 19:23:40 MtLindsey NetworkManager[960]: <info>   nameserver '97.64.168.12'
+Dec 13 19:23:40 MtLindsey NetworkManager[960]: <info>   nameserver '192.119.194.131'
+Dec 13 19:23:40 MtLindsey dbus[689]: [system] Activating service name='org.freedesktop.nm_dispatcher' (using servicehelper)
+Dec 13 19:23:40 MtLindsey dbus[689]: [system] Successfully activated service 'org.freedesktop.nm_dispatcher'

@@ -93,7 +93,7 @@ $ echo 'This is a word and so is this.' > word.txt
 $ vi word.txt
 ```
 
-Keystrokes inside `vi` (the cursor starts on the `T`): type `13|` to move to the `r` of "word",
+Keystrokes inside `vi` (the cursor starts on the `T`; `vi` reopens a file where you left it last time, but `13|` is an absolute column): type `13|` to move to the `r` of "word",
 then `dw`, then `:wq` and Enter.
 
 ```bash
@@ -129,9 +129,9 @@ This is a wo|this.
 This is a woxx|xs.
 ```
 
-To quit without saving enter `:q`. To write any file changes to disk use `:w`. To save ***and***
+To quit enter `:q` (with unsaved changes `vi` refuses, `E37`; see `:q!` below). To write any file changes to disk use `:w`. To save ***and***
 quit, type `:wq`.
-\drvic{:q}{quit without saving}
+\drvic{:q}{quit}
 \drvic{:w}{write to disk}
 \drvic{:wq}{write to disk and quit}
 
@@ -146,7 +146,7 @@ If you want to just cancel out of the file without writing any changes to disk, 
 \drvic{:q"!}{quit without saving (force)}
 
 If you want to protect yourself from inadvertent changes to a file you can always open it using
-[`view`](http://linux.die.net/man/1/view), the alias for `vi` invoked in read-only mode.
+[`view`](http://linux.die.net/man/1/view), the alias for `vi` invoked in read-only mode. (`view` still lets you type changes into the buffer, with a warning; it refuses to write them back, `E45`, until you add `!`.)
 \dreds{view}
 
 ## Circumnavigating `vi`{.unnumbered}
@@ -160,7 +160,7 @@ mode, hit `u` and try again.
 \drvic{u}{undo}
 
 As an example, under Cygwin I went into `vi`, went into insert mode after the first line, typed in
-"This is a new line" and then hit the up arrow five times, yielding this:
+"This is a new line" and then hit the up arrow five times, yielding this (an old terminal; in `vim` today the arrow just moves the cursor and no `A` appears):
 
 \drcap{Garbage characters}
 ```bash
@@ -216,7 +216,7 @@ $ vi move.txt
 
 Keystrokes inside `vi`, none of which change the file: `$`, `0`, `3w`, `b`, `G`, `:0` and Enter,
 `/foo` and Enter, `n`, `?foo` and Enter. Then leave with `:q` and Enter. Press `Ctrl-G` after each
-move to see the line number and column. Check: `3w` stops on "word" and `b` goes back to "a". `G`
+move to see the file name and how far down you are (the line and column are always at the bottom right). Check: `3w` stops on "word" and `b` goes back to "a". `G`
 lands on line 3, `:0` returns to line 1, `/foo` stops on the first "foo", `n` on the second and
 `?foo` goes back to the first. Variation: type `2w` before `$` and see what changes. Then run `cat
 move.txt` to confirm that the file is unchanged.
@@ -651,7 +651,7 @@ see something like:
 
         "Agenda.md" [dos format] 16 lines, 1692 characters
 
-    Either of those mean the file lines each end with "CRLF" (`\r\n`). To change it in `vi` you can
+    Either of those mean the file lines each end with "CRLF" (`\r\n`; today's `vim` says `"Agenda.md" [dos] 16L, 1692B` and hides the `^M`). To change it in `vi` you can
     override the `ff` (file format) setting:
 
         :set ff=unix
@@ -680,7 +680,7 @@ $ grep -c "$(printf '\t')" tabs.txt
 ```
 
 Check: the first count is `2` and the second is `0`. Variation: use `cat -A tabs.txt` before and
-after. A tab shows as `^I`, and after the edit you see plain spaces.
+after. A tab shows as `^I`, and after the edit you see plain spaces. (`grep` exits with status 1 for the count `0`, because no line matched.)
 
 ## Let's Get Small{.unnumbered}
 
@@ -730,7 +730,7 @@ This is my little "Linux and Bash in 10 steps" guide. It's based around what I $
 ^X Exit      ^J Justify   ^W Where Is  ^V Next Page ^U UnCut Text^T To Spell
 ```
 
-Two things to note about the above:
+Two things to note about the above (the picture is nano 2.2.6; the nano 7.2 of the lab image labels the bar `^G Help` and `^O Write Out`):
 
 1. The cursor (represented above by `|`) is already in "insert mode" like you would expect in a
 "normal" editor such as Notepad.
