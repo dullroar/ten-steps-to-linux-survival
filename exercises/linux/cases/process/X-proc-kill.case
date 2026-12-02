@@ -1,6 +1,6 @@
-# Step08: kill needs a PID. The book pipeline gives kill no PID on stdin and grep vi matches other names.
+# Step08: kill needs a PID. The book pipeline gives kill no PID (cut finds an empty second field) and grep vi matches other names.
 @inventory Step08-b03
-@note Defect - ps -A | grep vi | kill `cut ...` does not work (kill reads no stdin; grep vi also matches grep and other names). The fix starts a named throwaway child and kills its PID. Variation - pgrep -x finds only the exact name.
+@note Defect - ps -A | grep vi | kill `cut ...` does not work (kill reads no stdin; the cut field 2 is empty; grep vi also matches other names). The fix starts a named throwaway child and kills its PID. Variation - pgrep -x finds only the exact name.
 @script
 cp /bin/sleep ./mysleeper
 ./mysleeper 61 &

@@ -429,8 +429,8 @@ TOP = {
     "name": "top", "session": None,
     "rows": [
         K("C-Step08-020", row_020, cmd="top"),
-        K("C-Step08-021", row_021, cmd="top"),
-        K("C-Step08-022", row_022, cmd="top"),
+        K("C-Step08-021", row_021, cmd="q (in top, after a capital Q that does nothing)"),
+        K("C-Step08-022", row_022, cmd="Ctrl-C (in top)"),
     ],
 }
 
@@ -837,8 +837,7 @@ def m_004(run):
 
 
 def m_005(run):
-    return [("no output (stdout is a file, so no pager)", run.out == ""),
-            ("ls.txt is not empty and its first line starts LS(1)", True)]
+    return [("no output (stdout is a file, so no pager)", run.out == "")]
 
 
 def m_006(run):
