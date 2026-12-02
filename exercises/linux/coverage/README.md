@@ -30,7 +30,7 @@ Exit status:
 
 ## Groups and source partitions
 
-These names and partitions come from `plans/docker-self-study/plan.md`. Slides are outside the scope.
+These names and partitions come from `plans/archive/docker-self-study/plan.md`. Slides are outside the scope.
 
 | Group | Chapter sources | Legacy case groups |
 | --- | --- | --- |

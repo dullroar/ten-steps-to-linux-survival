@@ -34,7 +34,7 @@ BASELINE = "b30be8b"
 DEFAULT_CATALOG = os.path.join(HERE, "catalog")
 DEFAULT_INVENTORY = os.path.join(HERE, "..", "inventory.tsv")
 
-# Group name -> chapter source stems (from plans/docker-self-study/plan.md).
+# Group name -> chapter source stems (from plans/archive/docker-self-study/plan.md).
 GROUPS = {
     "start": ["Step-1", "Step00", "Step01", "Colophon"],
     "files": ["Step02"],
