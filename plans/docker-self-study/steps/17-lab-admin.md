@@ -25,3 +25,7 @@ Run each sequence from its printed starting state. Supply input and check the re
 ## Resume notes
 
 Record the last verified result and the next action here if interrupted.
+
+## Addendum 2026-12-02: reboot row no longer depends on PID values
+
+Flaky assertion `cron1 != cron0` (C-Step10-055) removed: after a reboot the machine has a new PID namespace and finit starts services in the same order, so equal PIDs are legitimate. Replacement in `machines/box/replay_host.py`: `services_restarted()` takes the start time (field 22 of /proc/PID/stat) of PID 1 and of cron and labsvc before and after the reboot, and passes only if each service's new start is later than its old start and not earlier than the new init's start (and the new init started after the old one). All other assertions of the row are unchanged; the shutdown row only prints PIDs in messages and never compares them. Negative demonstration: unit test of the function: equal PIDs with new start times pass; unchanged service start times, a service older than the new init, a missing service (start 0) or garbage all fail. Proof: 30 sequential `docker.sh check admin` runs (the harness cannot run the machine replay alone), 14 more in a second loop running concurrently with the first; 44 of 44 PASS (logs under logs/17/, A-*.log and B-*.log).

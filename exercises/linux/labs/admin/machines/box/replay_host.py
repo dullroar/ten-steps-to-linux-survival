@@ -195,17 +195,29 @@ def press_command(sh, command, row):
     row.check(True, "the command %r was typed at the reader's prompt" % command)
 
 
+def services_restarted(init_old, init_new, services):
+    """True when every service (old_start, new_start) is a new process: it started after the old
+    init did and after the new init did. Start times are field 22 of /proc/PID/stat (ticks since
+    the host booted), so they cannot coincide the way PIDs can in a fresh PID namespace."""
+    try:
+        io, inw = int(init_old), int(init_new)
+        pairs = [(int(a), int(b)) for a, b in services]
+    except ValueError:
+        return False
+    return inw > io and all(old > 0 and new > 0 and new > old and new >= inw for old, new in pairs)
+
+
 def reboot_row():
     row = Row("C-Step10-055", "sudo reboot", 1)
     # --- state before
     rc, out = machine_exec(
         "set -e; echo before > /run/boot-marker; echo before > /tmp/boot-marker; echo persistent > ~/boot-test; "
-        "echo \"$(awk '{print $22}' /proc/1/stat) $(cat /proc/1/comm) $(pgrep -x cron) $(pgrep -f /usr/local/sbin/labsvc | head -1)\"")
+        "echo \"$(awk '{print $22}' /proc/1/stat) $(cat /proc/1/comm) $(pgrep -x cron | head -1) $(pgrep -f /usr/local/sbin/labsvc | head -1) $(awk '{print $22}' /proc/$(pgrep -x cron | head -1)/stat) $(awk '{print $22}' /proc/$(pgrep -f /usr/local/sbin/labsvc | head -1)/stat)\"")
     row.check(rc == 0, "state before the reboot could be recorded (status %s): %s" % (rc, out.strip()))
     try:
-        start0, comm, cron0, labsvc0 = out.split()[:4]
+        start0, comm, cron0, labsvc0, cron_st0, lab_st0 = out.split()[:6]
     except ValueError:
-        start0, comm, cron0, labsvc0 = "0", "?", "0", "0"
+        start0, comm, cron0, labsvc0, cron_st0, lab_st0 = "0", "?", "0", "0", "0", "0"
     row.check(comm == "finit", "PID 1 is finit, a real init (it is %r)" % comm)
     row.check(machine_state() == "running" and d("machine", "boots", GROUP, MACHINE)[1].strip() == "1", "boot 1, running")
     # --- the printed command, on a real terminal
@@ -226,19 +238,21 @@ def reboot_row():
     row.check(ok, "the machine booted a second time without a manual start")
     row.check(d("machine", "wait", GROUP, MACHINE, "ready", "60")[0] == 0, "the machine is ready again")
     rc, out = machine_exec(
-        "echo \"$(awk '{print $22}' /proc/1/stat) $(cat /proc/1/comm) $(pgrep -x cron) $(pgrep -f /usr/local/sbin/labsvc | head -1)\"; "
+        "echo \"$(awk '{print $22}' /proc/1/stat) $(cat /proc/1/comm) $(pgrep -x cron | head -1) $(pgrep -f /usr/local/sbin/labsvc | head -1) $(awk '{print $22}' /proc/$(pgrep -x cron | head -1)/stat) $(awk '{print $22}' /proc/$(pgrep -f /usr/local/sbin/labsvc | head -1)/stat)\"; "
         "test ! -e /run/boot-marker && echo runtime-gone; test ! -e /tmp/boot-marker && echo tmp-gone; "
         "cat ~/boot-test; cat /var/log/labsvc.log")
     lines = out.split("\n")
     try:
-        start1, comm1, cron1, labsvc1 = lines[0].split()[:4]
+        start1, comm1, cron1, labsvc1, cron_st1, lab_st1 = lines[0].split()[:6]
     except ValueError:
-        start1, comm1, cron1, labsvc1 = "0", "?", "0", "0"
+        start1, comm1, cron1, labsvc1, cron_st1, lab_st1 = "0", "?", "0", "0", "0", "0"
     row.check(int(start1) > int(start0), "PID 1 started later (start time %s > %s)" % (start1, start0))
     row.check("runtime-gone" in lines and "tmp-gone" in lines, "the markers in /run and /tmp are gone")
     row.check("persistent" in lines, "the marker in the machine's persistent storage survived")
-    row.check(cron1 != cron0 and cron1.isdigit() and labsvc1.isdigit() and labsvc1 != labsvc0,
-              "cron and labsvc run again under new PIDs (cron %s -> %s)" % (cron0, cron1))
+    # PIDs may coincide (a new PID namespace, the same start order); start times cannot.
+    row.check(services_restarted(start0, start1, [(cron_st0, cron_st1), (lab_st0, lab_st1)]),
+              "init started cron and labsvc again after the reboot (start ticks: init %s -> %s, cron %s -> %s, labsvc %s -> %s)"
+              % (start0, start1, cron_st0, cron_st1, lab_st0, lab_st1))
     row.check(any("SIGTERM received, flushing" in l for l in lines) and any("stopped cleanly" in l for l in lines),
               "init stopped the service labsvc on the way down (its log says so)")
     row.check(sum(1 for l in lines if " started pid " in l) >= 2, "labsvc started once per boot")
