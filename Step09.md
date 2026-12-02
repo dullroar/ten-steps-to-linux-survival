@@ -154,7 +154,8 @@ reading them, especially any warnings. There is a great quote that explains why:
 them credit.
 
 Besides `man`, many GNU tools come with help in `info` format, which is originally from `emacs`.
-Here are the results of `info find`:
+Here are the results of `info find` (from an older `info`; the current one shows the node name in its
+bottom line instead of the `File:` header):
 \drdoc{info}
 
 \drcap{Running \texttt{info find} command}
@@ -277,7 +278,9 @@ the `-R, -r, --recursive` line. Change `recurs` to `preserv` to find the options
 attributes. If `man cp` says "No manual entry", install the `man-db` and coreutils manual pages
 first. The check is `exercises/linux/cases/help/X-help-grep.case` (`Step09-b07`).
 
-And yes, you can `man man`, `man info`, `info info` and `info man`, for that matter!
+And yes, you can `man man`, `man info`, `info info` and `info man`, for that matter! (Where no info
+manual named `man` is installed, as in the practice lab, `info man` only answers
+`info: No menu item 'man' in node '(dir)Top'`.)
 
 ## How Do You Google, `man`?{.unnumbered}
 

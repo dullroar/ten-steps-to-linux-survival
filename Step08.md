@@ -34,8 +34,8 @@ $ ps -AH
 
 Check: `ps` lists your shell, `sleep` and `ps` itself. In `ps -AH` the `sleep` line sits indented
 under your shell. Variation: run `ps -o pid,ppid,comm` and compare the `PPID` of `sleep` with the
-`PID` of `bash`. They match, because the shell is the parent. Leave `sleep` running for the next
-exercise.
+`PID` of `bash`. They match, because the shell is the parent. Then stop it with `kill %1`, so the
+next exercise starts with no other `sleep`.
 
 To show processes from *all* users in a process *hierarchy* (child processes indented under parents)
 use `ps -AH`:
@@ -91,16 +91,19 @@ anything else containing the string `vi`, too).
 * **`|`** - pipe *stdout* from `grep` to next command.
 \drfnd{grep}{search files}
 
-* **`kill`** - send a `SIGINT` signal to a process specified by:
+* **`kill`** - send a `SIGTERM` signal (the default) to a process specified by:
 \index{signals}
 
 * **`` `cut -f2 -d" "` ``** - execute the [`cut`](http://linux.die.net/man/1/cut) command and take
-the second space-delimited field (in this case the process id - the first "field" is just leading
-spaces), and place the results of the command execution as the parameter to the `kill` command.
+the second space-delimited field (meant to be the process id, which an old `ps` printed after one
+leading space; today `ps` right-aligns it behind several spaces, so the field is empty), and place
+the results of the command execution as the parameter to the `kill` command.
 \drtxt{cut}
 
 **Note:** As printed, that pipeline does not work. `kill` reads no *stdin*, so the pipe gives it
-nothing, and `grep vi` also matches the `grep` itself. The safe way is to find the process id and
+nothing (only the `cut` inside the backticks reads it, and it finds an empty second field, as above).
+`grep vi` does not match the `grep` itself, because `ps -A` shows only command names, but it does
+match `view` and anything else with `vi` in its name. The safe way is to find the process id and
 give it to `kill` directly.
 
 **Try it:** `sleep` is the throwaway process. Start it, find its id with `pgrep`, and stop only
@@ -120,7 +123,7 @@ prints before you give it to `kill`.
 
 To monitor the ongoing CPU, memory and other resource utilization of the *top* processes, you use
 the [`top`](http://linux.die.net/man/1/top) command, which unlike most in this book updates
-dynamically every second by default:
+dynamically every three seconds by default:
 \drsys{top}{list processes by resource use}
 
 \drcap{\texttt{top} command}
@@ -148,7 +151,7 @@ KiB Swap:  4191228 total,   287620 used,  3903608 free,   654900 cached
 ...and so on...
 ```
 
-**Note:** Use `Q` or `Ctrl-C` to exit `top`.
+**Note:** Use `q` or `Ctrl-C` to exit `top` (a capital `Q` does not quit the current `top`).
 
 **Try it:** take one plain snapshot instead of a live screen:
 
@@ -289,8 +292,9 @@ $ cat /proc/$$/io
 ```
 
 Check: `ls /proc` shows numeric folders, and `ls -ld` shows one owned by you. The folder holds
-`cmdline` and `status`. `status` names `bash`, and `io` lists `rchar` and `wchar` counts. If `io` is
-refused on your system, the other files still work. Variation: run `cat /proc/$$/io` twice with
+`cmdline`, and further down (past the first 20 names that `head -20` shows) `status`. `status` names
+`bash`, and `io` lists `rchar` and `wchar` counts. If `io` is refused on your system, the other files
+still work. Variation: run `cat /proc/$$/io` twice with
 some commands between and see the counts grow.
 
 In addition, there are system-wide statistics, such as `/proc/cpuinfo`:
@@ -374,7 +378,9 @@ If you are pursuing a problem with a specific subsystem (like `samba`), it is go
 log files. The two log files of general interest are `dmesg`, which holds kernel-level debug
 messages and usually is useful for debugging things like device driver issues. It can also be
 displayed directly with the [`dmesg`](http://linux.die.net/man/8/dmesg) command. The other is
-`messages`, which holds more general "system" messages.
+`messages`, which holds more general "system" messages. Containers and locked-down systems refuse the
+`dmesg` command itself (`dmesg: read kernel buffer failed: Operation not permitted`), as the practice
+lab does, but the `/var/log/dmesg` example below works there from a seeded file.
 \drsys{dmesg}{display kernel log}
 \index{files and directories!special!varlogdmesg@\texttt{/var/log/dmesg}}
 \index{files and directories!special!varlogmessages@\texttt{/var/log/messages}}
