@@ -1,0 +1,123 @@
+"""touch, mkdir and moving around (rows 123-199)."""
+from engine import R, Scenario
+from _h import ls_row, DATE
+
+EMPTY_DOC = ls_row("-rw-r--r--", "NewEmptyDissertation.doc", links="1", size="0")
+FOO_LS = [ls_row("-rw-r--r--", "a", size="0"), ls_row("-rw-r--r--", "b", size="0"), ls_row("-rw-r--r--", "c", size="0"),
+          ls_row("drwxr-xr-x", "d", size="4096")]
+
+
+def names(r):
+    return [l.split()[-1] for l in r.lines[1:]]
+
+
+touching = Scenario("files/touching", "touching", [
+    R("C-Step02-123", "touch NewEmptyDissertation.doc", pre=["cd ~/sandbox/touch-empty"],
+      pre_sh=["[ -z \"$(ls -A)\" ]"], out=[], err=[], sh=["[ -f NewEmptyDissertation.doc -a ! -s NewEmptyDissertation.doc ]"]),
+    R("C-Step02-124", "ls -l", out_re=[r"^total 0$", EMPTY_DOC], py=[lambda r: len(r.lines) == 2]),
+    R("C-Step02-125", "touch NewEmptyDissertation.doc", pre=["cd ~/sandbox/touch-old", "__before=$(stat -c %Y NewEmptyDissertation.doc)"],
+      pre_sh=['[ "$(( $(date +%s) - __before ))" -ge 240 ]'], out=[], err=[],
+      sh=['[ "$(stat -c %Y NewEmptyDissertation.doc)" -gt "$__before" ]']),
+    R("C-Step02-126", "ls -l", out_re=[r"^total 0$", EMPTY_DOC],
+      py=[lambda r: r.lines[1].split()[7] != "00:00" and ":" in r.lines[1].split()[7]]),
+    R("C-Step02-127", "touch -t 201412242300 NewEmptyDissertation.doc", pre=["cd ~/sandbox/touch-t"], out=[], err=[],
+      sh=['[ "$(stat -c %y NewEmptyDissertation.doc | cut -c1-16)" = "2014-12-24 23:00" ]']),
+    R("C-Step02-128", "ls -l",
+      out_re=[r"^total 0$", r"^-rw-r--r-- 1 learner learner 0 Dec 24  2014 NewEmptyDissertation\.doc$"]),
+    R("C-Step02-129", "cd Foo", pre=["cd ~/sandbox/mkdir-demo"], out=[], err=[],
+      sh=['[ "$PWD" = "$HOME/sandbox/mkdir-demo/Foo" ]']),
+    R("C-Step02-130", "ls -l", out_re=[r"^total 4$"] + FOO_LS, py=[lambda r: names(r) == ["a", "b", "c", "d"]]),
+    R("C-Step02-131", "mkdir Bar", out=[], err=[], sh=["[ -d Bar ]"]),
+    R("C-Step02-132", "ls -l", out_re=[r"^total 8$", ls_row("drwxr-xr-x", "Bar", size="4096")] + FOO_LS,
+      py=[lambda r: names(r) == ["a", "b", "Bar", "c", "d"]]),
+    R("C-Step02-133", "mkdir Xyzzy/Something", pre=["cd ~/sandbox/mkdir-demo"], pre_sh=["[ ! -e Xyzzy ]"],
+      out=[], diag=r"mkdir: cannot create directory .Xyzzy/Something.: No such file or directory",
+      sh=["[ ! -e Xyzzy ]"]),
+    R("C-Step02-134", "mkdir --parents Xyzzy/Something", pre=["cd ~/sandbox/mkdir-demo/Foo"],
+      pre_sh=["[ -d Bar -a ! -e Xyzzy ]"], out=[], err=[], sh=["[ -d Xyzzy/Something ]"]),
+    R("C-Step02-135", "ls ", out=["a", "b", "Bar", "c", "d", "Xyzzy"]),
+    R("C-Step02-136", "ls Xyzzy", out=["Something"]),
+    # the Try it, from ~/practice/scratch/MyDissertation
+    R("C-Step02-137", "cd ..", pre=["cd ~/practice/scratch/MyDissertation"], out=[], err=[],
+      sh=['[ "$PWD" = "$HOME/practice/scratch" ]']),
+    R("C-Step02-138", "cd ..", pre=["cd ~/practice/scratch/MyDissertation"], out=[], err=[],
+      sh=['[ "$PWD" = "$HOME/practice/scratch" ]']),
+    R("C-Step02-139", "touch NewEmptyDissertation.doc", out=[], err=[], sh=["[ -f NewEmptyDissertation.doc -a ! -s NewEmptyDissertation.doc ]"]),
+    R("C-Step02-140", "ls -l NewEmptyDissertation.doc", out_re=[EMPTY_DOC], py=[lambda r: len(r.lines) == 1]),
+    R("C-Step02-141", "touch -d '2000-01-01 00:00' old.doc", out=[], err=[],
+      sh=['[ "$(stat -c %y old.doc | cut -c1-16)" = "2000-01-01 00:00" ]']),
+    R("C-Step02-142", "ls -l old.doc", out_re=[r"^-rw-r--r-- 1 learner learner 0 Jan  1  2000 old\.doc$"]),
+    R("C-Step02-143", "touch old.doc", out=[], err=[], sh=['[ "$(stat -c %y old.doc | cut -c1-4)" = "$(date +%Y)" ]']),
+    R("C-Step02-144", "ls -l old.doc", out_re=[ls_row("-rw-r--r--", "old.doc", links="1", size="0")],
+      out_not=["2000"], py=[lambda r: ":" in r.lines[0].split()[7]]),
+    R("C-Step02-145", "touch -t 201412242300 NewEmptyDissertation.doc", out=[], err=[],
+      sh=['[ "$(stat -c %y NewEmptyDissertation.doc | cut -c1-16)" = "2014-12-24 23:00" ]']),
+    R("C-Step02-146", "ls -l NewEmptyDissertation.doc", out_re=[r"Dec 24  2014 NewEmptyDissertation\.doc$"]),
+    R("C-Step02-147", "cd ../Foo", out=[], err=[], sh=['[ "$PWD" = "$HOME/practice/Foo" ]']),
+    R("C-Step02-148", "mkdir Bar", out=[], err=[], pre_sh=["[ ! -e Bar ]"], sh=["[ -d Bar ]"]),
+    R("C-Step02-149", "ls", out=["a", "b", "Bar", "c", "d"]),
+    R("C-Step02-150", "mkdir Xyzzy/Something", out=[],
+      diag=r"mkdir: cannot create directory .Xyzzy/Something.: No such file or directory", sh=["[ ! -e Xyzzy ]"]),
+    R("C-Step02-151", "mkdir --parents Xyzzy/Something", out=[], err=[], sh=["[ -d Xyzzy/Something ]"]),
+    R("C-Step02-152", "ls Xyzzy", out=["Something"]),
+    R("C-Step02-153", "ls Xyzzy", out=["Something"],
+      sh=["[ ! -s ../scratch/NewEmptyDissertation.doc -a -e ../scratch/NewEmptyDissertation.doc ]",
+          '[ "$(stat -c %y ../scratch/old.doc | cut -c1-4)" != 2000 ]',
+          'ls -l ../scratch/NewEmptyDissertation.doc | grep -q "Dec 24  2014"']),
+    R("C-Step02-154", "mkdir --parents p/q/r", out=[], err=[], sh=["[ -d p/q/r ]"]),
+], cwd="~/practice/scratch/MyDissertation")
+
+# ---- cd, pwd and relative paths -------------------------------------------------
+navigating = Scenario("files/navigating", "navigating", [
+    R("C-Step02-155", "cd /etc", out=[], err=[], sh=['[ "$PWD" = /etc ]']),
+    R("C-Step02-156", "pwd", out=["/etc"]),
+    R("C-Step02-157", "whoami; pwd", out=["learner", "/etc"]),
+    R("C-Step02-158", "cd", pre=["cd /etc"], out=[], err=[], sh=['[ "$PWD" = "$HOME" ]']),
+    R("C-Step02-159", "pwd", out=["/home/learner"]),
+    R("C-Step02-160", "cd ~", pre=["cd /etc"], out=[], err=[], sh=['[ "$PWD" = "$HOME" ]']),
+    R("C-Step02-161", "pwd", out=["/home/learner"]),
+    # the account myuser is made at image build, so the printed command and its output are as printed
+    R("C-Step02-162", "cd ~myuser", pre=["cd ~"], out=[], err=[], sh=['[ "$PWD" = /home/myuser ]']),
+    R("C-Step02-163", "pwd", out=["/home/myuser"]),
+    R("C-Step02-164", "cd /etc", pre=["cd /tmp"], out=[], err=[],
+      sh=['[ "$PWD" = /etc ]', '( cd /usr && cd /etc && [ "$PWD" = /etc ] )']),
+    R("C-Step02-165", "cd Dissertations", pre=["cd ~/sandbox/dissertations"], out=[], err=[],
+      sh=['[ "$PWD" = "$HOME/sandbox/dissertations/Dissertations" ]']),
+    R("C-Step02-166", "ls", pre=["cd ~/sandbox/relative/Foo"], out=[], err=[]),
+    R("C-Step02-167", "mkdir Bar Baz", out=[], err=[], sh=["[ -d Bar -a -d Baz ]"]),
+    R("C-Step02-168", "ls", out=["Bar", "Baz"]),
+    R("C-Step02-169", "cd Bar", out=[], err=[], sh=['[ "$PWD" = "$HOME/sandbox/relative/Foo/Bar" ]']),
+    R("C-Step02-170", "touch a b c", out=[], err=[], sh=['[ "$(ls)" = "$(printf "a\\nb\\nc")" ]']),
+    R("C-Step02-171", "ls", out=["a", "b", "c"]),
+    R("C-Step02-172", "cd ../Baz", out=[], err=[], sh=['[ "$PWD" = "$HOME/sandbox/relative/Foo/Baz" ]']),
+    R("C-Step02-173", "touch d e f", out=[], err=[], sh=['[ "$(ls)" = "$(printf "d\\ne\\nf")" ]']),
+    R("C-Step02-174", "ls", out=["d", "e", "f"]),
+    R("C-Step02-175", "ls ..", out=["Bar", "Baz"]),
+    R("C-Step02-176", "ls ../Bar", out=["a", "b", "c"]),
+    # the Try it, from ~/practice/Foo
+    R("C-Step02-177", "cd /etc", pre=["cd ~/practice/Foo"], out=[], err=[], sh=['[ "$PWD" = /etc ]']),
+    R("C-Step02-178", "cd /etc", pre=["cd ~/practice/Foo"], out=[], err=[], sh=['[ "$PWD" = /etc ]']),
+    R("C-Step02-179", "pwd", out=["/etc"]),
+    R("C-Step02-180", "cd", out=[], err=[], sh=['[ "$PWD" = "$HOME" ]']),
+    R("C-Step02-181", "pwd", out=["/home/learner"]),
+    R("C-Step02-182", "cd /etc", out=[], err=[], sh=['[ "$PWD" = /etc ]']),
+    R("C-Step02-183", "cd ~", out=[], err=[], sh=['[ "$PWD" = "$HOME" ]']),
+    R("C-Step02-184", "pwd", out=["/home/learner"]),
+    R("C-Step02-185", 'eval "cd ~$(id -un)"', out=[], err=[], sh=['[ "$PWD" = "$HOME" ]', '[ "$PWD" = "$(getent passwd "$(id -un)" | cut -d: -f6)" ]']),
+    R("C-Step02-186", "pwd", out=["/home/learner"]),
+    R("C-Step02-187", "cd ~/practice", out=[], err=[], sh=['[ "$PWD" = "$HOME/practice" ]']),
+    R("C-Step02-188", "pwd", out=["/home/learner/practice"]),
+    R("C-Step02-189", "mkdir Lab", out=[], err=[], pre_sh=["[ ! -e Lab ]"], sh=["[ -d Lab ]"]),
+    R("C-Step02-190", "cd Lab", out=[], err=[], sh=['[ "$PWD" = "$HOME/practice/Lab" ]']),
+    R("C-Step02-191", "mkdir Bar Baz", out=[], err=[], sh=["[ -d Bar -a -d Baz ]"]),
+    R("C-Step02-192", "cd Bar", out=[], err=[], sh=['[ "$PWD" = "$HOME/practice/Lab/Bar" ]']),
+    R("C-Step02-193", "touch a b c", out=[], err=[], sh=['[ "$(ls)" = "$(printf "a\\nb\\nc")" ]']),
+    R("C-Step02-194", "cd ../Baz", out=[], err=[], sh=['[ "$PWD" = "$HOME/practice/Lab/Baz" ]']),
+    R("C-Step02-195", "touch d e f", out=[], err=[], sh=['[ "$(ls)" = "$(printf "d\\ne\\nf")" ]']),
+    R("C-Step02-196", "ls ..", out=["Bar", "Baz"]),
+    R("C-Step02-197", "ls ../Bar", out=["a", "b", "c"]),
+    R("C-Step02-198", "ls ..; ls ../Bar", out=["Bar", "Baz", "a", "b", "c"]),
+    R("C-Step02-199", "ls ../Bar/..", out=["Bar", "Baz"]),
+])
+
+SCENARIOS = [touching, navigating]

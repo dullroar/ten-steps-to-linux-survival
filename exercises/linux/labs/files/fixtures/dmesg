@@ -1,0 +1,20 @@
+[    0.000000] Initializing cgroup subsys cpuset
+[    0.000000] Initializing cgroup subsys cpu
+[    0.000000] Linux version 3.16.0-30-generic (buildd@lamiak) (gcc version 4.8.2)
+[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-3.16.0-30-generic root=/dev/mapper/mint--vg-root ro quiet splash
+[    3.898771] Bluetooth: Core ver 2.19
+[    3.899169] Bluetooth: HCI socket layer initialized
+[    3.899170] Bluetooth: L2CAP socket layer initialized
+[    3.899179] Bluetooth: SCO socket layer initialized
+[    3.913306] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[    3.913309] Bluetooth: BNEP filters: protocol multicast
+[    3.913318] Bluetooth: BNEP socket layer initialized
+[    3.914888] Bluetooth: RFCOMM TTY layer initialized
+[    3.914895] Bluetooth: RFCOMM socket layer initialized
+[    3.914900] Bluetooth: RFCOMM ver 1.11
+[    3.935772] init: failsafe main process (732) killed by TERM signal
+[    4.046700] init: cups main process (896) killed by HUP signal
+[    4.046710] init: cups main process ended, respawning
+[    4.186239] init: samba-ad-dc main process (919) terminated with status 1
+[    4.328999] r8169 0000:02:00.0 eth0: link down
+[    4.329037] IPv6: ADDRCONF(NETDEV_UP): eth0: link is not ready
