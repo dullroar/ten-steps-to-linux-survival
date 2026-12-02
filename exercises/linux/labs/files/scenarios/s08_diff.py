@@ -21,7 +21,7 @@ diff = Scenario("files/diff", "diff", [
     # The book shows the author's own Step02.bak. The lesson makes one (this chapter without the
     # introductory paragraph), so the printed command runs as printed and exits 1.
     R("C-Step02-371", "diff Step02.bak Step02.md", pre=["cd ~/sandbox/diff"], pre_sh=["test -f Step02.bak -a -f Step02.md"],
-      err=[], py=[paragraph_diff],
+      err=[], py=[paragraph_diff], diag=("out", r"^\d+a\d+,\d+$"),
       sh=['[ "$(diff Step02.bak Step02.md | grep -c "^> ")" = 4 ]', '! diff -q Step02.bak Step02.md >/dev/null']),
     R("C-Step02-372", "cat orig.conf", out=ORIG),
     R("C-Step02-373", "cat new.conf", out=NEW),

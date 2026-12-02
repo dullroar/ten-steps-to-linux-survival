@@ -1,4 +1,5 @@
 """Helpers shared by the scenario files. Run me when: a scenario needs a common pattern."""
+import os
 import re
 
 USER = "learner"
@@ -20,7 +21,7 @@ def numbered(prefix, a, b):
     return ["%s%d" % (prefix, i) for i in range(a, b + 1)]
 
 
-BOOK_FILE = "/book/Step02.md"
+BOOK_FILE = os.path.join(os.environ.get("LAB_BOOK", "/book"), "Step02.md")
 _PROMPT = re.compile(r"^(?:~\S*|/\S+|\S+@\S+:\S*) \$ ?(.*)$|^# (.*)$|^\$ (.*)$")
 
 
