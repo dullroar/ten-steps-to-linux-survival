@@ -1,0 +1,8 @@
+#!/bin/sh
+# PID 1 of the lab machine: finit, the packaged init. The only thing this wrapper does first is
+# hide the file /.dockerenv that Docker creates. finit looks for it, decides that it runs in a
+# container and then ends with exit status 0 instead of calling reboot(2). Without the file it
+# stops its services and calls reboot(2) exactly as on a real machine; in a container's own PID
+# namespace the kernel then ends PID 1 (SIGHUP for reboot, SIGINT for halt).
+[ -e /.dockerenv ] && mv -f /.dockerenv /.dockerenv.hidden-by-lab
+exec /sbin/finit "$@"

@@ -364,7 +364,7 @@ It finds nothing until the database updates.
 
 The `locate` command, if installed, is basically a database of all of the file names on the system
 (collected periodically - not in real time). You are simply searching the database for a pattern.
-It is a quicker way to look than `find / -name \*pattern*\`.
+It is a quicker way to look than `find / -name '*pattern*'`.
 
 One final note on which thing gets executed. Unlike in Windows, "UNIX" environments do not consider
 the local directory (the current directory you are sitting at the command prompt, i.e., what
@@ -389,6 +389,10 @@ No command 'foo' found, did you mean:
  Command 'goo' from package 'goo' (universe)
 foo: command not found
 ```
+
+**Note:** The list of suggestions comes from an optional helper (the `command-not-found` package) and
+those package names are from 2015. A plain Bash, such as the one in the practice lab, prints only the
+last line: `bash: foo: command not found`.
 
 Instead, to invoke `foo`, you can either fully qualify the path as shown by `pwd`:
 
@@ -510,6 +514,12 @@ down:
 $ sudo shutdown -h now
 ```
 
+**Note:** In the practice lab "the system" is a container, so these two commands would not touch your
+computer. The lab has a small machine of its own with a real init (`finit`) as PID 1: start it with
+`docker.sh machine up admin`, enter it with `docker.sh machine shell admin`, and type the two commands
+there. `sudo reboot` ends your session and the machine starts again by itself; log in again with the same
+command. `sudo shutdown -h now` ends it and the machine stays down until you start it again.
+
 ## Turn on Your Signals{.unnumbered}
 
 One of the basic concepts in UNIX program is that of
@@ -588,6 +598,9 @@ ls: cannot access bar: No such file or directory
 ~ $ echo $?
 2
 ```
+
+**Note:** Newer versions of `ls` put the name in quotes: `ls: cannot access 'bar': No such file or directory`.
+The status is still `2`.
 
 **Try it:** Run `ls` on a file that exists and on one that does not, and read `$?` after each:
 
