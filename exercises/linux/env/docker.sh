@@ -606,8 +606,8 @@ cmd_selftest() {
     bad() { say "FAIL $*"; rc=1; }
     say "== self-test of the dispatcher (suite $suite)"
     # 1. a group without a lab directory must fail, never pass or skip
-    out=$(LAB_LABS_DIR=$LABS_DIR_DEFAULT "$self" check start 2>&1); st=$?
-    if [ $st != 0 ] && grep -q 'FAIL \[start\]' <<<"$out"; then ok "check start fails while labs/start is absent"; else bad "check start did not fail ($st): $out"; fi
+    out=$(LAB_LABS_DIR=$ST "$self" check start 2>&1); st=$?   # the fixture folder has no lab named start
+    if [ $st != 0 ] && grep -q 'FAIL \[start\]' <<<"$out"; then ok "check start fails in a labs folder that has no start lab"; else bad "check start did not fail ($st): $out"; fi
     LAB_LABS_DIR=$LABS_DIR_DEFAULT "$self" check nosuchgroup >/dev/null 2>&1; st=$?
     [ $st = 64 ] && ok "check nosuchgroup is a usage error" || bad "check nosuchgroup returned $st"
     # 2. the complete fixture lab
