@@ -154,7 +154,8 @@ reading them, especially any warnings. There is a great quote that explains why:
 them credit.
 
 Besides `man`, many GNU tools come with help in `info` format, which is originally from `emacs`.
-Here are the results of `info find`:
+Here are the results of `info find` (from an older `info`; the current one shows the node name in its
+bottom line instead of the `File:` header):
 \drdoc{info}
 
 \drcap{Running \texttt{info find} command}

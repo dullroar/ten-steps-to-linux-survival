@@ -123,7 +123,7 @@ prints before you give it to `kill`.
 
 To monitor the ongoing CPU, memory and other resource utilization of the *top* processes, you use
 the [`top`](http://linux.die.net/man/1/top) command, which unlike most in this book updates
-dynamically every second by default:
+dynamically every three seconds by default:
 \drsys{top}{list processes by resource use}
 
 \drcap{\texttt{top} command}
@@ -151,7 +151,7 @@ KiB Swap:  4191228 total,   287620 used,  3903608 free,   654900 cached
 ...and so on...
 ```
 
-**Note:** Use `Q` or `Ctrl-C` to exit `top`.
+**Note:** Use `q` or `Ctrl-C` to exit `top` (a capital `Q` does not quit the current `top`).
 
 **Try it:** take one plain snapshot instead of a live screen:
 
