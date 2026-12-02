@@ -58,6 +58,8 @@ def load_catalog():
         return {r["id"]: r for r in csv.DictReader(fh, delimiter="\t")}
 
 
+# a command that would run a script: a shell as a command word or after a pipe, ./x, source, .
+EXEC_WORDS = re.compile(r"(^|[;&|\n]\s*)(sudo\s+)?(ba|da)?sh(\s|$)|\|\s*(sudo\s+)?(ba|da)?sh\b|(^|[;&|\n]\s*)\./\S|(^|[;&|\n]\s*)(source|\.)\s")
 PROMPT = re.compile(r"^~?\s?[$#%]\s+")
 
 
@@ -115,7 +117,7 @@ def parse_table(path):
         line = raw.rstrip("\n")
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        if line[0].isspace() and line.split(None, 1)[0] in ("cmd", "setup", "rootsetup", "sh", "shl"):
+        if line[0].isspace() and line.split(None, 1)[0] in ("cmd", "setup", "after", "rootsetup", "sh", "shl"):
             kw = line.split(None, 1)[0]
             rawtext = line.strip()[len(kw):].strip()
             if kw == "cmd":
@@ -376,7 +378,7 @@ def check_file(words):
     elif op == "missing":
         ok = not os.path.lexists(path)
     elif op == "mode":
-        ok = os.path.exists(path) and oct(os.stat(path).st_mode & 0o777)[2:] == args[0].lstrip("0").zfill(3)
+        ok = os.path.exists(path) and format(os.stat(path).st_mode & 0o777, "03o") == args[0]
     elif op == "same":
         ok = os.path.exists(path) and os.path.exists(args[0]) and open(path, "rb").read() == open(args[0], "rb").read()
     elif op in ("has", "lacks", "line", "is", "re", "nore", "first", "last", "count", "empty", "order"):
@@ -464,7 +466,7 @@ class Runner:
         else:
             cmd = row.cmd
         # the one safety rule of the lab: the book's bad script is displayed, never executed
-        if sc.opts.get("guard") == "bad-script" and re.search(r"\|\s*(ba)?sh\b|(^|[;&\n]\s*)\./|\b(ba)?sh\s+\S|\bsource\b|(^|[;&\n]\s*)\.\s", cmd):
+        if sc.opts.get("guard") == "bad-script" and EXEC_WORDS.search(cmd):
             bad = "/srv/lab-web/foocorp/installs/install.sh"
             local = os.path.join(PRACTICE, "install.sh")
             for f in (bad, local):
@@ -488,9 +490,11 @@ class Runner:
                         raise Fail("setup failed (%s): %s" % (" ".join(words[1:]), out))
                 else:
                     run_as("learner", ["bash", "-c", " ".join(words[1:])], cwd=PRACTICE)
-        observed, screen, out, err = None, "", "", ""
+        observed, screen, out, err, elapsed = None, "", "", "", 0.0
         if kind == "pipe":
+            t0 = time.time()
             rc, out, err, timed_out = sess.run(cmd, timeout)
+            elapsed = time.time() - t0
             observed = rc
             if timed_out:
                 self.write(row.id, "timeout", n, expected, "n/a", cmd.split("\n")[0], "", sc.name, seq, "row timed out after %ds" % timeout)
@@ -520,7 +524,11 @@ class Runner:
                 elif w == "sleep":
                     time.sleep(float(words[1]))
                 elif w == "wait":
-                    wait = words[1]
+                    if words[1] == "none":
+                        wait = "none"
+                    elif words[1] == "prompt":
+                        if not sess.wait_prompt(timeout):
+                            raise Fail("the command did not return to the prompt in %ds; screen: %s" % (timeout, sess.screen()[-500:].replace("\n", " | ")))
                 elif w == "ends":
                     ended = words[1]
                 elif w == "screen":  # checked now: a full-screen program leaves no trace afterwards
@@ -543,7 +551,7 @@ class Runner:
         try:
             for lineno, words in row.steps:
                 w = words[0]
-                if w in ("lesson", "setup", "rootsetup", "expect", "type", "keys", "ctrl", "key", "sleep", "wait", "ends"):
+                if w in ("lesson", "setup", "after", "rootsetup", "expect", "type", "keys", "ctrl", "key", "sleep", "wait", "ends"):
                     continue
                 if w == "screen" and kind == "tty":
                     continue
@@ -572,6 +580,10 @@ class Runner:
                         if (words[2] == "alive") != (rc2 == 0):
                             raise Fail("line %d: $%s (%s) is not %s" % (lineno, words[1], o, words[2]))
                         n += 1
+                elif w == "elapsed":  # elapsed >= SECONDS   (the row's command took at least this long)
+                    if elapsed < float(words[2]):
+                        raise Fail("line %d: the command took %.2fs, wanted >= %s" % (lineno, elapsed, words[2]))
+                    n += 1
                 elif w == "diag":
                     src = texts.get("err", texts.get("screen", ""))
                     check_text("diagnostic source", src, "has", [words[1]])
@@ -581,6 +593,9 @@ class Runner:
                     detail = " ".join(words[1:])
                 else:
                     raise SystemExit("scenarios.txt:%d: unknown step %s" % (lineno, w))
+            for lineno, words in row.steps:
+                if words[0] == "after" and kind == "pipe":
+                    sess.quiet(" ".join(words[1:]))
             if kind == "tty" and wait != "prompt":
                 # the command is still running: its status is known when a later row ends it
                 self.pending = (row, seq, sc, cmd, expected, n, screen, diag)

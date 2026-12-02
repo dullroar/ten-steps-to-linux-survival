@@ -15,6 +15,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "labweb/1.0"
 
+    def send_header(self, keyword, value):
+        # the book shows the header as Content-Type; python's own spelling is Content-type
+        super().send_header("Content-Type" if keyword.lower() == "content-type" else keyword, value)
+
     def log_request(self, code="-", size="-"):
         with open(logfile, "a") as fh:
             fh.write("%s %s %s %s %s\n" % (self.client_address[0], self.command, self.path, code, self.headers.get("User-Agent", "-")))

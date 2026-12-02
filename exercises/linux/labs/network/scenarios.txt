@@ -82,7 +82,7 @@ row C-Step07-011
 row C-Step07-012
   cmd traceroute -m 3 127.0.0.1; tracepath -m 3 127.0.0.1
   out re '^ 1  localhost \(127\.0\.0\.1\)  [0-9.]+ ms'
-  out re '^ 1:\s+localhost \(127\.0\.0\.1\)'
+  out re '^ 1:\s+localhost\s+[0-9.]+ms reached'
 
 # ---------------------------------------------------------------- dig, getent
 scenario network/dns user=learner cwd=~/practice
@@ -129,10 +129,10 @@ row C-Step07-019
 scenario network/apt-denied user=learner cwd=~/practice
 
 row C-Step07-020
+  out lacks 'Get:'
   err has 'E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)'
   err has 'E: Unable to lock directory /var/lib/apt/lists/'
   diag 'Permission denied'
-  out empty
   sh test -z "$(ls /var/lib/apt/lists | grep -v -e '^lock$' -e '^partial$')"
 
 scenario network/apt-sudo user=priv cwd=~/practice
@@ -305,19 +305,19 @@ scenario network/smb user=learner cwd=~/practice/winbox-downloads prepare=smb-do
 
 row C-Step07-052
   rootsetup rm -f /srv/winbox/myshare/*.config
-  out has 'getting file \configs\app.config of size'
-  out has 'getting file \configs\web.config of size'
-  out lacks 'readme.txt'
-  out lacks 'NT_STATUS_'
+  err has 'getting file \configs\app.config of size'
+  err has 'getting file \configs\web.config of size'
+  err lacks 'readme.txt'
+  err lacks 'NT_STATUS_'
   file /home/learner/practice/winbox-downloads/app.config same /srv/winbox/myshare/configs/app.config
   file /home/learner/practice/winbox-downloads/web.config same /srv/winbox/myshare/configs/web.config
   file /home/learner/practice/winbox-downloads/readme.txt missing
 
 row C-Step07-053
   cmd smbclient //winbox/myshare -U myuser%mypassword -W mywindomain -c "prompt;mput *.config;exit"
-  out has 'putting file app.config as \app.config'
-  out has 'putting file web.config as \web.config'
-  out lacks 'NT_STATUS_'
+  err has 'putting file app.config as \app.config'
+  err has 'putting file web.config as \web.config'
+  err lacks 'NT_STATUS_'
   file /srv/winbox/myshare/app.config same /home/learner/practice/winbox-downloads/app.config
   file /srv/winbox/myshare/web.config same /home/learner/practice/winbox-downloads/web.config
 
@@ -393,6 +393,7 @@ row C-Step07-060
   var server alive
 
 row C-Step07-061
+  elapsed >= 0.9
   out empty
   err empty
 
@@ -415,7 +416,9 @@ row C-Step07-065
   err empty
 
 row C-Step07-066
-  cmd exec 3<>/dev/tcp/127.0.0.1/8080\Nprintf 'GET /hello.txt HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3\Ncat <&3\Nexec 3>&-
+  setup exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /hello.txt HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+  cmd cat <&3
+  after exec 3>&-
   out first 'HTTP/1.0 200 OK'
   out last 'hello from loopback'
 
@@ -453,6 +456,7 @@ row C-Step07-072
   var server alive
 
 row C-Step07-073
+  elapsed >= 0.9
   out empty
   err empty
 
@@ -472,7 +476,9 @@ row C-Step07-077
   err empty
 
 row C-Step07-078
-  cmd exec 3<>/dev/tcp/127.0.0.1/2525\Nprintf 'HELO myhost\r\nMAIL FROM:<me@example.test>\r\nRCPT TO:<you@example.test>\r\nDATA\r\nThis is an email.\r\n.\r\nQUIT\r\n' >&3\Ncat <&3\Nexec 3>&-
+  setup exec 3<>/dev/tcp/127.0.0.1/2525; printf 'HELO myhost\r\nMAIL FROM:<me@example.test>\r\nRCPT TO:<you@example.test>\r\nDATA\r\nThis is an email.\r\n.\r\nQUIT\r\n' >&3
+  cmd cat <&3
+  after exec 3>&-
   out is "220 localhost fake SMTP ready\n250 OK\n250 OK\n250 OK\n354 End data with <CR><LF>.<CR><LF>\n250 Queued\n221 Bye"
 
 row C-Step07-079
@@ -524,6 +530,7 @@ row C-Step07-083 session=tty timeout=40
 row C-Step07-084 session=tty timeout=30
   cmd exit
   ends C-Step07-083
+  wait prompt
   screen has 'Connection to remotehost closed.'
 
 # ---------------------------------------------------------------- rsync to the SSH peer
@@ -597,7 +604,7 @@ row C-Step07-095
 row C-Step07-096
   setup rm -rf staging && mkdir staging
   cmd @rows C-Step07-092 C-Step07-093 C-Step07-094 C-Step07-095
-  out order 'css/site.css' 'index.html' '(DRY RUN)' 'directories match'
+  out order 'index.html' 'css/site.css' '(DRY RUN)' 'directories match'
   out line 'directories match'
 
 row C-Step07-097

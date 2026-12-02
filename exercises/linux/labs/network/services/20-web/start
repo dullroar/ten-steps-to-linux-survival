@@ -11,7 +11,8 @@ install -d -m 0755 "$root/google" "$root/foocorp"
 install -d -o learner -g learner -m 0755 "$root/foocorp/installs"
 cat > "$root/google/index.html" <<'H'
 <html><head><title>Google</title></head><body>
-<p>Search Images Maps Play YouTube News Gmail Drive More &raquo;<br>
+<p><a href="/search">Search</a> <a href="/images">Images</a> <a href="/maps">Maps</a> <a href="/play">Play</a>
+<a href="/youtube">YouTube</a> <a href="/news">News</a> <a href="/gmail">Gmail</a> <a href="/drive">Drive</a> More &raquo;<br>
 Web History | Settings | Sign in</p>
 <h1>Google</h1>
 <form action="/search" method="get">

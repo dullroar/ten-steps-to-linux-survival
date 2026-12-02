@@ -1,5 +1,6 @@
 #!/bin/bash
 d=$LAB_SERVICE_DIR
+[ -f "$d/hosts.orig" ] && cat "$d/hosts.orig" > /etc/hosts
 [ -f "$d/resolv.orig" ] && cat "$d/resolv.orig" > /etc/resolv.conf
 if [ -f "$d/dnsmasq.pid" ]; then
     pid=$(cat "$d/dnsmasq.pid"); kill "$pid" 2>/dev/null
