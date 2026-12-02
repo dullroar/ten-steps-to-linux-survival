@@ -552,7 +552,7 @@ man -k passwd | grep -c .	^[1-9][0-9]*$
 info --version | head -1	^info \(GNU texinfo\)
 test -f /book/Step01.md && test -f /book/exercises/linux/workspace.sh && test -f /book/samples/setup && test ! -e /book/.git && echo book-ok	^book-ok$
 touch /book/x	denied|Read-only	1
-ls /home	^learner$
+ls /home | tr '\n' ' '	^learner myuser $
 test ! -S /var/run/docker.sock && test ! -e /var/run/docker.sock && echo nosocket	^nosocket$
 grep CapEff /proc/self/status	0000000000000000$
 ls /sys/class/net	^lo$
