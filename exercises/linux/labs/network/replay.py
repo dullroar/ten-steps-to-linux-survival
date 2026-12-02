@@ -547,6 +547,9 @@ class Runner:
             else:
                 screen = sess.screen()
             texts = {"out": screen, "screen": screen}
+        if os.environ.get("NETLAB_DUMP"):
+            with open(os.environ["NETLAB_DUMP"], "a") as dump:
+                dump.write("=== %s rc=%s\n$ %s\n--- out\n%s\n--- err\n%s\n" % (row.id, observed, cmd, texts.get("out", ""), texts.get("err", "")))
         # assertions after the command
         try:
             for lineno, words in row.steps:
