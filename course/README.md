@@ -202,7 +202,7 @@ ls / | grep -x -e etc -e usr
 
 ## Links and navigation
 
-The checker resolves every relative link in a guide file and in the curriculum: the file must exist and an anchor must be a heading id of that Markdown file (an explicit `{#id}` or the Pandoc id of the heading). External links are not fetched. A link into `build/` fails, so navigation never depends on a built file. Book to guide and curriculum navigation is the book's job (the publishing step adds it); the guide and curriculum point back with the volume names and source links above.
+The checker resolves every relative link in a guide file and in the curriculum: the file must exist and an anchor must be a heading id of that Markdown file (an explicit `{#id}` or the Pandoc id of the heading). External links are not fetched. A link into `build/` fails, so navigation never depends on a built file. Every guide file must link `../curriculum.md`. Guide steps run before the curriculum is written, so `check.py guide GROUP` (and `guide all`) prints a NOTE and does not fail when that link's target, exactly `course/curriculum.md`, does not exist yet; every other unresolved link or anchor still fails, and an anchor into the curriculum is checked once the file exists. `check.py curriculum` fails while the file is missing, and `check.py all` resolves every guide-to-curriculum link in full, so the release gate loses nothing. Book to guide and curriculum navigation is the book's job (the publishing step adds it); the guide and curriculum point back with the volume names and source links above.
 
 ## Pandoc compatibility
 

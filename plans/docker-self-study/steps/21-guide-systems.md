@@ -1,6 +1,6 @@
 ---
 id: 21-guide-systems
-status: pending
+status: done
 depends_on: [10-course-checks, 18-combined-replay]
 touches:
   - course/study-guide/network.md
@@ -11,7 +11,7 @@ gate: python3 course/check.py guide network && bash exercises/linux/env/docker.s
 requirements: [R4]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Gate: python3 course/check.py guide network && bash exercises/linux/env/docker.sh check network && python3 course/check.py guide operations && bash exercises/linux/env/docker.sh check operations && python3 course/check.py guide admin && bash exercises/linux/env/docker.sh check admin. Result 2026-12-02: all PASS (exit 0) with a temporary untracked stub course/curriculum.md (deleted before commit); in the committed tree the only guide-check failure is the unresolved ../curriculum.md link (step 22 writes it). Units: network.md 16 (107 bound rows mapped), operations.md 10 (87), admin.md 17 (119). Real trace (2026-12-02, network image, docker.sh run network): ping -c 2 127.0.0.1 -> two 'bytes from 127.0.0.1' lines and '2 packets transmitted, 2 received, 0% packet loss' (C-Step07-003); also the machine trace: sudo reboot -> boots 2, ~/keep.txt kept, /tmp/gone.txt gone; sudo shutdown -h now -> state exited exit-code 130 (C-Step10-055/056). Learner evidence: one learning-log line per unit (unit ID, prediction, observed output, one-sentence explanation) plus saved output of the trace."
 ---
 
 # Write the study guide units for network, operations, admin
