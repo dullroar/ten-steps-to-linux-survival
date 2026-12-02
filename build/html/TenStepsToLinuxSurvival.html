@@ -384,6 +384,24 @@ room together.</p>
 <p>The most current release of the book should always be available for
 download in different formats on <a
 href="https://github.com/dullroar/ten-steps-to-linux-survival/releases">GitHub</a>.</p>
+<p>If you want a safe place to type along, the repository has a practice
+lab: a disposable Linux container with the book’s <code>Foo</code> and
+<code>Invoices</code> folders ready, so nothing you break touches your
+own machine. It runs on your computer (the <em>host</em>, not the lab),
+so you need Docker and Bash there. Get the repository with the
+<code>git clone</code> command in the “Conventions” section below, open
+a host terminal in its top folder, then run
+<code>bash exercises/linux/env/docker.sh build</code> once and
+<code>bash exercises/linux/env/docker.sh shell</code> every time you
+want a lab prompt. The Docker quick start in
+<code>exercises/linux/README.md</code> has the rest. Two companions go
+with the book, each a PDF and an EPUB in the same releases and in the
+repository’s <code>build/</code> folder: <em>Ten Steps to Linux Survival
+Study Guide</em> (<code>TenStepsToLinuxSurvivalStudyGuide</code>), which
+walks you through the lab one unit at a time, and <em>Ten Steps to Linux
+Survival Curriculum</em>
+(<code>TenStepsToLinuxSurvivalCurriculum</code>), which puts the whole
+route in order.</p>
 <h2 class="unnumbered" id="batteries-not-included">Batteries Not
 Included</h2>
 <p>It should be obvious that there is <strong><em>plenty</em></strong>
@@ -556,9 +574,11 @@ type these commands safely. The practice files are not inside the PDF or
 EPUB; they live in the book’s GitHub repository. If you only have a
 printed or downloaded copy, run
 <code>git clone https://github.com/dullroar/ten-steps-to-linux-survival</code>
-and <code>cd ten-steps-to-linux-survival</code>. That folder is the
-“book directory” in every “Try it”. <em>Start</em> the practice
-directory from the book directory with
+and <code>cd ten-steps-to-linux-survival</code>. In the Docker practice
+lab, which has no network, clone the copy that the lab carries instead:
+<code>git clone /opt/lab/start/ten-steps-to-linux-survival.git &amp;&amp; cd ten-steps-to-linux-survival</code>.
+That folder is the “book directory” in every “Try it”. <em>Start</em>
+the practice directory from the book directory with
 <code>bash exercises/linux/workspace.sh start</code>, then
 <code>cd "$(bash exercises/linux/workspace.sh path)"</code>. Run
 <code>ps -AH &gt; tree.txt</code>. Your list will differ from the one
@@ -620,6 +640,12 @@ Cygwin or Mac command prompt:</li>
 <pre class="bash"><code>~ $ ssh remotehost
 ~ $ ssh myuser@remotehost
 ~ $ ssh myuser%mypassword@remotehost</code></pre>
+<p><strong>Note:</strong> The third line does not do what it looks like.
+The <code>user%password</code> form belongs to <code>smbclient</code>,
+not to <code>ssh</code>. OpenSSH takes <code>myuser%mypassword</code> as
+the user name, asks for the password of that account (which does not
+exist) and ends with <code>Permission denied</code>. Type the password
+at the prompt instead.</p>
 <p><strong>Try it:</strong> the practice machine has no remote host, but
 <code>ssh -G</code> only reads the configuration and makes no
 connection. Run <code>ssh -G remotehost | grep '^hostname'</code> and
@@ -1056,10 +1082,11 @@ practice directory, make the script and run it:</p>
 <pre class="bash"><code>printf &#39;%s\n&#39; &#39;#!/nonexistent/dash&#39; &#39;echo Hello, World!&#39; &gt; hello.sh
 chmod u+x hello.sh
 ./hello.sh</code></pre>
-<p>The file exists, but the run fails. Linux says
-<code>bad interpreter: No such file or directory</code>, and FreeBSD
-says <code>Command not found</code>. Both name the missing interpreter
-problem in different words. Now change the first line to
+<p>The file exists, but the run fails. Bash 5.2 on Linux says
+<code>cannot execute: required file not found</code> (older versions
+said <code>bad interpreter: No such file or directory</code>), and
+FreeBSD says <code>Command not found</code>. Both name the missing
+interpreter problem in different words. Now change the first line to
 <code>#!/bin/bash</code> and run <code>./hello.sh</code> again. It
 prints <code>Hello, World!</code>.</p>
 <h2 class="unnumbered"
@@ -1180,7 +1207,7 @@ run-time execution in Linux than in Windows. In fact, it is quite common
 to assign a given environment variable for the single execution of a
 program, to the point that <code>bash</code> has built-in “one-line”
 support for it: </p>
-<pre class="bash"><code>~ $ FOO=myval /home/myuser/myscript</code></pre>
+<pre class="bash"><code>~ $ FOO=myval ~/practice/myscript</code></pre>
 <p>This sets the environment variable <code>FOO</code> to “myval” but
 only for the duration and scope of running <code>myscript</code>.</p>
 <p><strong>Try it:</strong> In your practice directory, make a script
@@ -1199,7 +1226,7 @@ almost without exception “UNIX” is case-sensitive and Windows is
 not.</p>
 <p>You can assign multiple variables for a single command or script
 execution simply by separating them with spaces:</p>
-<pre class="bash"><code>~ $ FOO=myval BAR=yourval BAZ=ourvals /home/myuser/myscript</code></pre>
+<pre class="bash"><code>~ $ FOO=myval BAR=yourval BAZ=ourvals ~/practice/myscript</code></pre>
 <p>Note that passing in values in this way does not safeguard sensitive
 information from other users on the system who can see the values at
 least while the script is running using the <code>ps -x</code> command.
@@ -1356,7 +1383,8 @@ mv Disabled\ User\ Accounts.csv elsewhere/.
 ls elsewhere</code></pre>
 <p><code>compgen</code> prints the one name that starts with “D”. The
 <code>mv</code> moves it, and <code>ls elsewhere</code> shows it there.
-Now type <code>ls Dis</code> and press <code>Tab</code> yourself.</p>
+Now type <code>ls elsewhere/Dis</code> and press <code>Tab</code>
+yourself.</p>
 <p>One place tab completion in <code>bash</code> is different than
 <code>CMD.EXE</code> is that in <code>bash</code> if you hit
 <code>Tab</code> and there are multiple candidates, it will expand as
@@ -1634,10 +1662,10 @@ name). <code>less</code> is a paginator, where the <code>Space</code>,
 <code>Page Up</code> or up arrow keys scrolls up. <code>Q</code> quits.
 </p>
 <p><strong>Note:</strong> The <code>vi</code> search (<code>/</code>,
-<code>?</code>, <code>n</code> and <code>p</code>) and navigation
-(<code>G</code>, <code>0</code>) keys work within <code>less</code>,
-too. In general <code>less</code> is a great lightweight way to motor
-around in a text file without editing it. </p>
+<code>?</code>, <code>n</code> and <code>N</code>) and navigation
+(<code>G</code> for the end, <code>g</code> for the top) keys work
+within <code>less</code>, too. In general <code>less</code> is a great
+lightweight way to motor around in a text file without editing it. </p>
 <p>We can also look at just the end or <em>tail</em> of a file (often
 the most interesting when looking at log files and troubleshooting a
 current problem) with the <a
@@ -1874,9 +1902,12 @@ for example) count the leading blanks as part of the key. Then
 order than above. Add <code>-b</code>
 (<code>--ignore-leading-blanks</code>), as in the
 <code>sort -b -k 3</code> line, to get the order printed in this chapter
-on every system. Variation: run
-<code>LC_ALL=C sort -k 2 * | head -n 2</code> and again with
-<code>-b</code>.</p>
+on every system. (In the practice container’s <code>en_US.UTF-8</code>
+locale only the last four lines of <code>sort -k 3 *</code> differ:
+<code>Combine brakes  400</code> comes after the three
+<code>Truck   tires   400</code> lines, and <code>-b</code> puts it
+back.) Variation: run <code>LC_ALL=C sort -k 2 * | head -n 2</code> and
+again with <code>-b</code>.</p>
 <h2 class="unnumbered" id="rearranging-deck-chairs">Rearranging Deck
 Chairs</h2>
 <p>We can copy, move (or rename - same thing) and delete files and
@@ -2346,7 +2377,7 @@ administrator, so the exercise uses your own group with
 <code>chgrp</code> instead of the group <code>git</code>:</p>
 <pre class="bash"><code>$ ls -l /etc | head -n 5
 $ ls -ld /usr/bin
-$ cd scratch
+$ cd ~/practice/scratch
 $ echo &quot;echo hi&quot; &gt; foo
 $ chmod 744 foo
 $ ls -l foo
@@ -3695,7 +3726,10 @@ re-writing a file versus appending. The following creates a new
 <code>/tmp/find.log</code> file if it doesn’t exist, but otherwise
 appends to it: </p>
 <pre class="bash"><code>~ $ find . -exec cat \{\} \; &gt;&gt;/tmp/find.log</code></pre>
-<p><strong>Try it:</strong> Go to your practice directory and run
+<p><strong>Try it:</strong> Make an empty scratch directory with
+<code>mkdir scratch &amp;&amp; cd scratch</code>, so that the
+<code>a</code> and <code>b</code> of <code>Foo</code>,
+<code>grepdemo</code> and <code>data</code> do not match. Run
 <code>echo This is a &gt; a</code> and
 <code>echo This is b &gt; b</code>. Run
 <code>find . -type f -name '[ab]' -exec cat \{\} \; &gt;find.log</code>
@@ -3851,8 +3885,10 @@ the <code>vi</code> keystrokes are separate steps.</p>
 $ echo &#39;This is a word and so is this.&#39; &gt; word.txt
 $ vi word.txt</code></pre>
 <p>Keystrokes inside <code>vi</code> (the cursor starts on the
-<code>T</code>): type <code>13|</code> to move to the <code>r</code> of
-“word”, then <code>dw</code>, then <code>:wq</code> and Enter.</p>
+<code>T</code>; <code>vi</code> reopens a file where you left it last
+time, but <code>13|</code> is an absolute column): type <code>13|</code>
+to move to the <code>r</code> of “word”, then <code>dw</code>, then
+<code>:wq</code> and Enter.</p>
 <pre class="bash"><code>$ cat word.txt</code></pre>
 <p>Check: <code>cat</code> prints
 <code>This is a woand so is this.</code> Variation: repeat the exercise
@@ -3876,8 +3912,9 @@ repeaters as above, just be sure you understand <code>r</code> means
 <pre class="bash"><code>This is a wo|this.</code></pre>
 <p>…results in:</p>
 <pre class="bash"><code>This is a woxx|xs.</code></pre>
-<p>To quit without saving enter <code>:q</code>. To write any file
-changes to disk use <code>:w</code>. To save
+<p>To quit enter <code>:q</code> (with unsaved changes <code>vi</code>
+refuses, <code>E37</code>; see <code>:q!</code> below). To write any
+file changes to disk use <code>:w</code>. To save
 <strong><em>and</em></strong> quit, type <code>:wq</code>. </p>
 <h2 class="unnumbered" id="undo-me">Undo Me</h2>
 <p><code>u</code> is the “undo” command. It “undoes” or reverts the last
@@ -3889,7 +3926,9 @@ the quit without saving). </p>
 <p>If you want to protect yourself from inadvertent changes to a file
 you can always open it using <a
 href="http://linux.die.net/man/1/view"><code>view</code></a>, the alias
-for <code>vi</code> invoked in read-only mode. </p>
+for <code>vi</code> invoked in read-only mode. (<code>view</code> still
+lets you type changes into the buffer, with a warning; it refuses to
+write them back, <code>E45</code>, until you add <code>!</code>.) </p>
 <h2 data-number="6.1" id="circumnavigating-vi"><span
 class="header-section-number">6.1</span> Circumnavigating <code
 class="unnumbered">vi</code></h2>
@@ -3904,7 +3943,9 @@ correctly. I usually just swear, exit insert mode, hit <code>u</code>
 and try again. </p>
 <p>As an example, under Cygwin I went into <code>vi</code>, went into
 insert mode after the first line, typed in “This is a new line” and then
-hit the up arrow five times, yielding this:</p>
+hit the up arrow five times, yielding this (an old terminal; in
+<code>vim</code> today the arrow just moves the cursor and no
+<code>A</code> appears):</p>
 <pre class="bash"><code>This is a word and so is this.
 A
 A
@@ -3945,8 +3986,9 @@ $ vi move.txt</code></pre>
 <code>G</code>, <code>:0</code> and Enter, <code>/foo</code> and Enter,
 <code>n</code>, <code>?foo</code> and Enter. Then leave with
 <code>:q</code> and Enter. Press <code>Ctrl-G</code> after each move to
-see the line number and column. Check: <code>3w</code> stops on “word”
-and <code>b</code> goes back to “a”. <code>G</code> lands on line 3,
+see the file name and how far down you are (the line and column are
+always at the bottom right). Check: <code>3w</code> stops on “word” and
+<code>b</code> goes back to “a”. <code>G</code> lands on line 3,
 <code>:0</code> returns to line 1, <code>/foo</code> stops on the first
 “foo”, <code>n</code> on the second and <code>?foo</code> goes back to
 the first. Variation: type <code>2w</code> before <code>$</code> and see
@@ -4247,8 +4289,10 @@ href="https://notepad-plus-plus.org/">Notepad++</a> instead.</p></li>
 something like:</p>
 <pre><code> &quot;Agenda.md&quot; [dos format] 16 lines, 1692 characters</code></pre>
 <p>Either of those mean the file lines each end with “CRLF”
-(<code>\r\n</code>). To change it in <code>vi</code> you can override
-the <code>ff</code> (file format) setting:</p>
+(<code>\r\n</code>; today’s <code>vim</code> says
+<code>"Agenda.md" [dos] 16L, 1692B</code> and hides the
+<code>^M</code>). To change it in <code>vi</code> you can override the
+<code>ff</code> (file format) setting:</p>
 <pre><code> :set ff=unix</code></pre></li>
 </ol>
 <p>Since regular expressions have syntax for expressing control codes in
@@ -4267,7 +4311,8 @@ Enter, then <code>:wq</code> and Enter.</p>
 <p>Check: the first count is <code>2</code> and the second is
 <code>0</code>. Variation: use <code>cat -A tabs.txt</code> before and
 after. A tab shows as <code>^I</code>, and after the edit you see plain
-spaces.</p>
+spaces. (<code>grep</code> exits with status 1 for the count
+<code>0</code>, because no line matched.)</p>
 <h2 class="unnumbered" id="lets-get-small">Let’s Get Small</h2>
 <p>So, <code>vi</code> is the best we can do? No. On many Linux systems
 an alternative terminal-based editor will be installed, often several.
@@ -4318,7 +4363,9 @@ This is my little &quot;Linux and Bash in 10 steps&quot; guide. It&#39;s based a
                               [ Read 3627 lines ]
 ^G Get Help  ^O WriteOut  ^R Read File ^Y Prev Page ^K Cut Text  ^C Cur Pos
 ^X Exit      ^J Justify   ^W Where Is  ^V Next Page ^U UnCut Text^T To Spell</code></pre>
-<p>Two things to note about the above:</p>
+<p>Two things to note about the above (the picture is nano 2.2.6; the
+nano 7.2 of the lab image labels the bar <code>^G Help</code> and
+<code>^O Write Out</code>):</p>
 <ol type="1">
 <li><p>The cursor (represented above by <code>|</code>) is already in
 “insert mode” like you would expect in a “normal” editor such as
@@ -4413,6 +4460,12 @@ PING fd-fp3.wg1.b.yahoo.com (98.138.253.109) 56(84) bytes of data.
 --- fd-fp3.wg1.b.yahoo.com ping statistics ---
 10 packets transmitted, 10 received, 0% packet loss, time 9004ms
 rtt min/avg/max/mdev = 59.933/62.581/70.935/3.191 ms</code></pre>
+<p><strong>Note:</strong> In the practice lab there is no internet, so
+the sites named in this chapter (<code>www.yahoo.com</code>,
+<code>google.com</code>, <code>foocorp.com</code> and the like) answer
+from small stand-ins on your own machine. You may see
+<code>127.0.0.2</code> where the book shows a public address. The
+commands and the way you read them stay the same.</p>
 <p>One difference with <code>ping</code> is that by default in Linux
 <code>ping</code> doesn’t stop until the user presses
 <code>Ctrl-C</code> (which sends the <a
@@ -5109,8 +5162,9 @@ $ ps -AH</code></pre>
 line sits indented under your shell. Variation: run
 <code>ps -o pid,ppid,comm</code> and compare the <code>PPID</code> of
 <code>sleep</code> with the <code>PID</code> of <code>bash</code>. They
-match, because the shell is the parent. Leave <code>sleep</code> running
-for the next exercise.</p>
+match, because the shell is the parent. Then stop it with
+<code>kill %1</code>, so the next exercise starts with no other
+<code>sleep</code>.</p>
 <p>To show processes from <em>all</em> users in a process
 <em>hierarchy</em> (child processes indented under parents) use
 <code>ps -AH</code>:</p>
@@ -5156,20 +5210,24 @@ processes.</p></li>
 <code>vi</code>, too).</p></li>
 <li><p><strong><code>|</code></strong> - pipe <em>stdout</em> from
 <code>grep</code> to next command. </p></li>
-<li><p><strong><code>kill</code></strong> - send a <code>SIGINT</code>
-signal to a process specified by: </p></li>
+<li><p><strong><code>kill</code></strong> - send a <code>SIGTERM</code>
+signal (the default) to a process specified by: </p></li>
 <li><p><strong><code>`cut -f2 -d" "`</code></strong> - execute the <a
 href="http://linux.die.net/man/1/cut"><code>cut</code></a> command and
-take the second space-delimited field (in this case the process id - the
-first “field” is just leading spaces), and place the results of the
-command execution as the parameter to the <code>kill</code> command.
-</p></li>
+take the second space-delimited field (meant to be the process id, which
+an old <code>ps</code> printed after one leading space; today
+<code>ps</code> right-aligns it behind several spaces, so the field is
+empty), and place the results of the command execution as the parameter
+to the <code>kill</code> command. </p></li>
 </ul>
 <p><strong>Note:</strong> As printed, that pipeline does not work.
-<code>kill</code> reads no <em>stdin</em>, so the pipe gives it nothing,
-and <code>grep vi</code> also matches the <code>grep</code> itself. The
-safe way is to find the process id and give it to <code>kill</code>
-directly.</p>
+<code>kill</code> reads no <em>stdin</em>, so the pipe gives it nothing
+(only the <code>cut</code> inside the backticks reads it, and it finds
+an empty second field, as above). <code>grep vi</code> does not match
+the <code>grep</code> itself, because <code>ps -A</code> shows only
+command names, but it does match <code>view</code> and anything else
+with <code>vi</code> in its name. The safe way is to find the process id
+and give it to <code>kill</code> directly.</p>
 <p><strong>Try it:</strong> <code>sleep</code> is the throwaway process.
 Start it, find its id with <code>pgrep</code>, and stop only that
 process:</p>
@@ -5187,8 +5245,8 @@ nothing, so the process is gone. Variation: start
 <p>To monitor the ongoing CPU, memory and other resource utilization of
 the <em>top</em> processes, you use the <a
 href="http://linux.die.net/man/1/top"><code>top</code></a> command,
-which unlike most in this book updates dynamically every second by
-default: </p>
+which unlike most in this book updates dynamically every three seconds
+by default: </p>
 <pre class="bash"><code>top - 14:11:26 up 106 days,  5:24,  2 users,  load average: 0.11, 0.05, ...
 Tasks:  95 total,   1 running,  94 sleeping,   0 stopped,   0 zombie
 %Cpu(s):  0.2 us,  0.8 sy,  0.0 ni, 99.0 id,  0.0 wa,  0.0 hi,  0.0 si, ...
@@ -5210,8 +5268,9 @@ KiB Swap:  4191228 total,   287620 used,  3903608 free,   654900 cached
    12 root      rt   0     0    0    0 S   0.0  0.0   0:21.38 watchdog/1
    13 root       0 -20     0    0    0 S   0.0  0.0   0:00.00 cpuset
 ...and so on...</code></pre>
-<p><strong>Note:</strong> Use <code>Q</code> or <code>Ctrl-C</code> to
-exit <code>top</code>.</p>
+<p><strong>Note:</strong> Use <code>q</code> or <code>Ctrl-C</code> to
+exit <code>top</code> (a capital <code>Q</code> does not quit the
+current <code>top</code>).</p>
 <p><strong>Try it:</strong> take one plain snapshot instead of a live
 screen:</p>
 <pre class="bash"><code>$ top -b -n 1 | head -15</code></pre>
@@ -5330,11 +5389,13 @@ $ grep Name /proc/$$/status
 $ cat /proc/$$/io</code></pre>
 <p>Check: <code>ls /proc</code> shows numeric folders, and
 <code>ls -ld</code> shows one owned by you. The folder holds
-<code>cmdline</code> and <code>status</code>. <code>status</code> names
-<code>bash</code>, and <code>io</code> lists <code>rchar</code> and
-<code>wchar</code> counts. If <code>io</code> is refused on your system,
-the other files still work. Variation: run <code>cat /proc/$$/io</code>
-twice with some commands between and see the counts grow.</p>
+<code>cmdline</code>, and further down (past the first 20 names that
+<code>head -20</code> shows) <code>status</code>. <code>status</code>
+names <code>bash</code>, and <code>io</code> lists <code>rchar</code>
+and <code>wchar</code> counts. If <code>io</code> is refused on your
+system, the other files still work. Variation: run
+<code>cat /proc/$$/io</code> twice with some commands between and see
+the counts grow.</p>
 <p>In addition, there are system-wide statistics, such as
 <code>/proc/cpuinfo</code>:</p>
 <pre class="bash"><code>~ # cat /proc/cpuinfo 
@@ -5405,7 +5466,11 @@ kernel-level debug messages and usually is useful for debugging things
 like device driver issues. It can also be displayed directly with the <a
 href="http://linux.die.net/man/8/dmesg"><code>dmesg</code></a> command.
 The other is <code>messages</code>, which holds more general “system”
-messages. </p>
+messages. Containers and locked-down systems refuse the
+<code>dmesg</code> command itself
+(<code>dmesg: read kernel buffer failed: Operation not permitted</code>),
+as the practice lab does, but the <code>/var/log/dmesg</code> example
+below works there from a seeded file. </p>
 <p>Let’s look for kernel errors when booting:</p>
 <pre class="bash"><code>~ # cat /var/log/dmesg | grep -i error
 [   15.828463] EXT4-fs (dm-1): re-mounted. Opts: errors=remount-ro</code></pre>
@@ -5577,7 +5642,9 @@ unknown</p>
 can send proof, let me know and I will give them credit.</p>
 <p>Besides <code>man</code>, many GNU tools come with help in
 <code>info</code> format, which is originally from <code>emacs</code>.
-Here are the results of <code>info find</code>: </p>
+Here are the results of <code>info find</code> (from an older
+<code>info</code>; the current one shows the node name in its bottom
+line instead of the <code>File:</code> header): </p>
 <pre class="bash"><code>File: find.info,  Node: Invoking find,  Next: Invoking locate,  Up: Reference
 
 7.1 Invoking &#39;find&#39;
@@ -5696,7 +5763,10 @@ recursively with <code>cp</code>: </p>
 <code>exercises/linux/cases/help/X-help-grep.case</code>
 (<code>Step09-b07</code>).</p>
 <p>And yes, you can <code>man man</code>, <code>man info</code>,
-<code>info info</code> and <code>info man</code>, for that matter!</p>
+<code>info info</code> and <code>info man</code>, for that matter!
+(Where no info manual named <code>man</code> is installed, as in the
+practice lab, <code>info man</code> only answers
+<code>info: No menu item 'man' in node '(dir)Top'</code>.)</p>
 <h2 class="unnumbered" id="how-do-you-google-man">How Do You Google,
 <code>man</code>?</h2>
 <p>You can often search the internet for “UNIX” documentation, and the
@@ -6070,7 +6140,7 @@ finds nothing until the database updates.</p>
 database of all of the file names on the system (collected periodically
 - not in real time). You are simply searching the database for a
 pattern. It is a quicker way to look than
-<code>find / -name \*pattern*\</code>.</p>
+<code>find / -name '*pattern*'</code>.</p>
 <p>One final note on which thing gets executed. Unlike in Windows,
 “UNIX” environments do not consider the local directory (the current
 directory you are sitting at the command prompt, i.e., what <a
@@ -6092,6 +6162,11 @@ No command &#39;foo&#39; found, did you mean:
  Command &#39;xoo&#39; from package &#39;xoo&#39; (universe)
  Command &#39;goo&#39; from package &#39;goo&#39; (universe)
 foo: command not found</code></pre>
+<p><strong>Note:</strong> The list of suggestions comes from an optional
+helper (the <code>command-not-found</code> package) and those package
+names are from 2015. A plain Bash, such as the one in the practice lab,
+prints only the last line:
+<code>bash: foo: command not found</code>.</p>
 <p>Instead, to invoke <code>foo</code>, you can either fully qualify the
 path as shown by <code>pwd</code>:</p>
 <pre class="bash"><code>~ $ /home/myuser/foo</code></pre>
@@ -6183,6 +6258,15 @@ command with the <code>-r</code> option, but why? The handier use for
 <code>shutdown</code> is to tell a system to halt and power off after
 shutting down: </p>
 <pre class="bash"><code>$ sudo shutdown -h now</code></pre>
+<p><strong>Note:</strong> In the practice lab “the system” is a
+container, so these two commands would not touch your computer. The lab
+has a small machine of its own with a real init (<code>finit</code>) as
+PID 1: start it with <code>docker.sh machine up admin</code>, enter it
+with <code>docker.sh machine shell admin</code>, and type the two
+commands there. <code>sudo reboot</code> ends your session and the
+machine starts again by itself; log in again with the same command.
+<code>sudo shutdown -h now</code> ends it and the machine stays down
+until you start it again.</p>
 <h2 class="unnumbered" id="turn-on-your-signals">Turn on Your
 Signals</h2>
 <p>One of the basic concepts in UNIX program is that of <a
@@ -6243,6 +6327,10 @@ foo
 ls: cannot access bar: No such file or directory
 ~ $ echo $?
 2</code></pre>
+<p><strong>Note:</strong> Newer versions of <code>ls</code> put the name
+in quotes:
+<code>ls: cannot access 'bar': No such file or directory</code>. The
+status is still <code>2</code>.</p>
 <p><strong>Try it:</strong> Run <code>ls</code> on a file that exists
 and on one that does not, and read <code>$?</code> after each:</p>
 <pre class="bash"><code>$ touch foo
@@ -6814,9 +6902,9 @@ sudo apt-get -y install build-essential git-core cmake libssl-dev \
 cmake -DCMAKE_BUILD_TYPE=Debug -DWITH_SSE2=ON .
 make
 sudo make install
-sudo echo &quot;/usr/local/lib/freerdp&quot; &gt; /etc/ld.so.conf.d/freerdp.conf
-sudo echo &quot;/usr/local/lib64/freerdp&quot; &gt;&gt; /etc/ld.so.conf.d/freerdp.conf
-sudo echo &quot;/usr/local/lib&quot; &gt;&gt; /etc/ld.so.conf.d/freerdp.conf
+echo &quot;/usr/local/lib/freerdp&quot; | sudo tee /etc/ld.so.conf.d/freerdp.conf &gt; /dev/null
+echo &quot;/usr/local/lib64/freerdp&quot; | sudo tee -a /etc/ld.so.conf.d/freerdp.conf &gt; /dev/null
+echo &quot;/usr/local/lib&quot; | sudo tee -a /etc/ld.so.conf.d/freerdp.conf &gt; /dev/null
 sudo ldconfig
 which xfreerdp
 xfreerdp --version</code></pre>
@@ -6834,11 +6922,37 @@ enough behind the new RDP protocol version 8 support that I want to use
 the latest and greatest <code>freerdp</code> from GitHub for performance
 reasons. But now it’s up to me to track and update the software (if I
 care).</p>
-<p><strong>Try it:</strong> do not run this script as it is. It needs
-<code>sudo</code>, the network and a long build. The exercise
-<code>X-app-script</code> uses local stub commands in the same shape
-(<code>cd</code>, a <code>\</code> continuation, <code>which</code>, a
-version check). Change its package list and run it again.</p>
+<p><strong>Corrected:</strong> the original script had
+<code>sudo echo "..." &gt; /etc/ld.so.conf.d/freerdp.conf</code> here.
+That only works as <code>root</code>: the <code>&gt;</code> is done by
+<em>your</em> shell, before <code>sudo</code> runs, so an ordinary user
+gets <code>Permission denied</code>. Piping into <code>sudo tee</code>
+does the write as <code>root</code>.</p>
+<p><strong>In the practice lab</strong> the script runs for real, with
+three changes because the lab has no network and this is 2026. The
+<code>git clone</code> line uses a local copy of a small project that
+stands in for FreeRDP (a shared library and an <code>xfreerdp</code>
+program built with <code>cmake</code>):</p>
+<pre class="bash"><code>git clone /opt/lab/admin/FreeRDP.git
+sudo apt-get -y install build-essential cmake libssl-dev libcunit1-dev</code></pre>
+<p>The second line replaces the long package list. <code>git-core</code>
+is now just <code>git</code>, and <code>libgstreamer0.10-dev</code> and
+<code>libgstreamer-plugins-base0.10-dev</code> no longer exist in
+Ubuntu. The X11, sound, printing and video libraries are only needed by
+the real FreeRDP. <code>libcunit1-dev</code> is a real package the lab
+has not installed yet, so <code>apt-get</code> really installs it from
+the lab’s local repository.</p>
+<p><strong>Try it:</strong> in the root exercise environment
+(<code>docker.sh root --as learner admin</code>) run
+<code>lab prepare admin installrdp</code>,
+<code>cd ~/practice/admin/installrdp</code> and
+<code>sudo bash ./installrdp</code>. It ends with the path of
+<code>xfreerdp</code> and a version line, and the program runs because
+<code>ldconfig</code> found the library it installed. Then remove a name
+from the package list (for example <code>libcunit1-dev</code>) and run
+the script again. The second run prints
+<code>fatal: destination path 'FreeRDP' already exists</code> (the
+script does not check) and still ends with the version line.</p>
 <h1 data-number="12" id="colophon"><span
 class="header-section-number">12</span> Colophon</h1>
 <blockquote>

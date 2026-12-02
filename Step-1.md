@@ -99,6 +99,18 @@ Plus [some stuff](#appendices) at the end to tie the whole room together.
 The most current release of the book should always be available for download in different formats on
 [GitHub](https://github.com/dullroar/ten-steps-to-linux-survival/releases).
 
+If you want a safe place to type along, the repository has a practice lab: a disposable Linux
+container with the book's `Foo` and `Invoices` folders ready, so nothing you break touches your own
+machine. It runs on your computer (the *host*, not the lab), so you need Docker and Bash there. Get
+the repository with the `git clone` command in the "Conventions" section below, open a host
+terminal in its top folder, then run `bash exercises/linux/env/docker.sh build` once and
+`bash exercises/linux/env/docker.sh shell` every time you want a lab prompt. The Docker quick start
+in `exercises/linux/README.md` has the rest. Two companions go with the book, each a PDF and an
+EPUB in the same releases and in the repository's `build/` folder: *Ten Steps to Linux Survival
+Study Guide* (`TenStepsToLinuxSurvivalStudyGuide`), which walks you through the lab one unit at a
+time, and *Ten Steps to Linux Survival Curriculum* (`TenStepsToLinuxSurvivalCurriculum`), which puts
+the whole route in order.
+
 ## Batteries Not Included{.unnumbered}
 
 It should be obvious that there is ***plenty*** that is not covered:

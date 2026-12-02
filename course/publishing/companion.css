@@ -1,0 +1,39 @@
+/* Style sheet for the study guide and curriculum EPUB editions. */
+/* The book's style sheet sets a minimum width on pre; a reflowed page must not
+   scroll sideways, so the code wraps instead. */
+pre {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  background-color: #f4f4f4;
+  padding: 0.4em 0.6em;
+  font-size: 0.85em;
+}
+pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+code {
+  overflow-wrap: anywhere;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+th, td {
+  border: 1px solid #999;
+  padding: 0.25em 0.4em;
+  vertical-align: top;
+  text-align: left;
+  font-size: 0.8em;
+  padding: 0.2em 0.25em;
+  overflow-wrap: break-word;
+}
+th {
+  background-color: #e8e8e8;
+}
