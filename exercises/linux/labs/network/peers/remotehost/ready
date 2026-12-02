@@ -1,0 +1,2 @@
+#!/bin/bash
+ssh-keyscan -T 3 -t ed25519 127.0.0.1 2>/dev/null | grep -q ssh-ed25519

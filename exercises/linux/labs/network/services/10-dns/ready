@@ -1,0 +1,2 @@
+#!/bin/bash
+[ "$(dig +short +time=2 +tries=1 www.yahoo.com @127.0.0.1)" = 127.0.0.2 ]

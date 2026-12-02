@@ -1,0 +1,5 @@
+#!/bin/bash
+exec 3<>/dev/tcp/127.0.0.6/43 || exit 1
+printf 'ready.test\r\n' >&3
+read -r -t 5 -u 3 _ || true
+exit 0

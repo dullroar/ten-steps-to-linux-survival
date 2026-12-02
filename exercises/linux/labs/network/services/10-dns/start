@@ -1,0 +1,26 @@
+#!/bin/bash
+# Local resolver. Answers the book's names with lab endpoints and forwards
+# everything else (peer names such as remotehost) to the container's resolver.
+set -eu
+d=$LAB_SERVICE_DIR
+cp /etc/resolv.conf "$d/resolv.orig"
+{
+    echo "port=53"
+    echo "listen-address=127.0.0.1"
+    echo "bind-interfaces"
+    echo "no-resolv"
+    echo "no-poll"
+    echo "pid-file=$d/dnsmasq.pid"
+    awk '$1 == "nameserver" && $2 ~ /^[0-9.]+$/ { print "server=" $2 }' "$d/resolv.orig"
+    # name -> lab endpoint (a name also covers its sub-domains, so www.yahoo.com works)
+    echo "address=/google.com/127.0.0.2"
+    echo "address=/yahoo.com/127.0.0.2"
+    echo "address=/foocorp.com/127.0.0.3"
+    echo "address=/winbox/127.0.0.4"
+    echo "address=/smtp/127.0.0.5"
+} > "$d/dnsmasq.conf"
+# getent hosts localhost: show 127.0.0.1 (the book's check) and not only ::1
+cp /etc/hosts "$d/hosts.orig"
+sed 's/^::1[[:space:]]\+localhost[[:space:]]\+/::1\t/' "$d/hosts.orig" > "$d/hosts.new" && cat "$d/hosts.new" > /etc/hosts
+dnsmasq --conf-file="$d/dnsmasq.conf"
+{ echo "nameserver 127.0.0.1"; grep -Ev '^(nameserver|#|$)' "$d/resolv.orig" || true; } > /etc/resolv.conf
