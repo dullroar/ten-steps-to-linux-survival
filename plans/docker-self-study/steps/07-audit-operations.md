@@ -18,6 +18,10 @@ Read `Step08.md`, `Step09.md` at the planning baseline and the current sources. 
 
 Write one catalog shard. For each runnable action record the printed sequence, reader-visible setup, tools/services, expected effect or error, and which existing case actually proves it. List gaps, dependencies and difficult cases explicitly. Record an explanation for each exclusion. Run the audit gate and include counts by disposition and one difficult row in evidence. This gate proves an inventory exists. Execution evidence belongs to the lab steps.
 
+## Addendum 2026-12-01
+
+Owner decision: C-Step08-045 (`dmesg`) is no longer blocked. It is now kind `error`, status 1, stderr `dmesg: read kernel buffer failed: Operation not permitted`, no CAP_SYSLOG. The operations lab step adds one explanatory sentence to Step08. Gate re-run: `audit operations` ok with no blocked row (counts now blocked 0, error 4); `test_check.py` passes.
+
 ## Resume notes
 
 Record the last verified result and the next action here if interrupted.
