@@ -14,7 +14,7 @@ LAB_REPORT_DIR=${LAB_REPORT_DIR:-/var/lab/report}
 LAB_PRACTICE=${LAB_PRACTICE:-/home/learner/practice}
 LAB_PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
-# Legacy case groups of each lab group (plans/docker-self-study/plan.md).
+# Legacy case groups of each lab group (plans/archive/docker-self-study/plan.md).
 lab_legacy_groups() {
     case $1 in
         start) echo "intro shell" ;;
