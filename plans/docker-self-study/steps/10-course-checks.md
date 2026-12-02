@@ -1,6 +1,6 @@
 ---
 id: 10-course-checks
-status: pending
+status: done
 depends_on: [01-coverage-contract]
 touches:
   - course/check.py
@@ -11,7 +11,7 @@ gate: python3 course/test_check.py
 requirements: [R4, R5]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-01: `python3 course/test_check.py` from the worktree root: Ran 50 tests, OK. `python3 scripts/check_context.py`: all ok. `check.py guide start` on the real tree fails as intended (no guide file yet, exit 1); `check.py all` exits 2 until the other shards exist. Printed commands are not run by this checker."
 ---
 
 # Define the study guide and curriculum checks
@@ -22,4 +22,4 @@ Use miniature valid and broken fixtures. Prove failures for missing units, unkno
 
 ## Resume notes
 
-Record the last verified result and the next action here if interrupted.
+Done. Nothing to resume.
