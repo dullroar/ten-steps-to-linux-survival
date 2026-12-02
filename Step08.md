@@ -151,7 +151,7 @@ KiB Swap:  4191228 total,   287620 used,  3903608 free,   654900 cached
 ...and so on...
 ```
 
-**Note:** Use `q` or `Ctrl-C` to exit `top` (a capital `Q` does not quit the current `top`).
+**Note:** Use `q` or `Ctrl-C` to exit `top` (a capital `Q` does not quit the current `top`).`\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<7\baselineskip\ifdim\pagegoal<\maxdimen\vfil\penalty-10000\fi\fi`{=latex}
 
 **Try it:** take one plain snapshot instead of a live screen:
 

@@ -6854,6 +6854,8 @@ You can do some digging in DNS with
 \end{Highlighting}
 \end{Shaded}
 
+\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<7\baselineskip\ifdim\pagegoal<\maxdimen\vfil\penalty-10000\fi\fi
+
 \textbf{Try it:} \texttt{dig} asks a DNS server, which you may not have.
 \texttt{getent\ hosts} asks the system the same way a program would, and
 it reads your local \texttt{/etc/hosts} file first:
@@ -7898,7 +7900,8 @@ default: \drsys{top}{list processes by resource use}
 \end{Shaded}
 
 \textbf{Note:} Use \texttt{q} or \texttt{Ctrl-C} to exit \texttt{top} (a
-capital \texttt{Q} does not quit the current \texttt{top}).
+capital \texttt{Q} does not quit the current
+\texttt{top}).\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<7\baselineskip\ifdim\pagegoal<\maxdimen\vfil\penalty-10000\fi\fi
 
 \textbf{Try it:} take one plain snapshot instead of a live screen:
 

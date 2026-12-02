@@ -113,6 +113,8 @@ yahoo.com.		605	IN	A	98.139.183.24
 ;; MSG SIZE  rcvd: 86
 ```
 
+`\par\ifdim\dimexpr\pagegoal-\pagetotal\relax<7\baselineskip\ifdim\pagegoal<\maxdimen\vfil\penalty-10000\fi\fi`{=latex}
+
 **Try it:** `dig` asks a DNS server, which you may not have. `getent hosts` asks the system the
 same way a program would, and it reads your local `/etc/hosts` file first:
 
