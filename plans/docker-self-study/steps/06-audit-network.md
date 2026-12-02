@@ -1,6 +1,6 @@
 ---
 id: 06-audit-network
-status: pending
+status: done
 depends_on: [01-coverage-contract]
 touches:
   - exercises/linux/coverage/catalog/network.tsv
@@ -9,7 +9,7 @@ gate: python3 exercises/linux/coverage/check.py audit network
 requirements: [R1, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Gate: python3 exercises/linux/coverage/check.py audit network. Result 2026-12-01: audit ok: network, 109 rows, 0 problems. Counts: exercise 74, variation 13, check 9, keys 7, error 3, output 2, script 1; no blocked, removed, syntax, platform-excluded or host-bootstrap rows. Step07.md is unchanged since b30be8b, so base_loc equals cur_loc. Difficult row: C-Step07-083 (ssh to remotehost, host-key prompt) needs a real sshd peer, a pty driver and an empty known_hosts, so a key login or ssh -G cannot stand in; the ED25519 SHA256 text differs from the book's ECDSA MD5 sample."
 ---
 
 # Inventory the reader actions in Step07.md
