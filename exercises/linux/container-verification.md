@@ -174,7 +174,15 @@ python3 scripts/check_context.py && python3 exercises/linux/check_inventory.py &
 | Scratch clone, empty learner home | `5b26590` | 0 | 793 s |
 | Plan worktree (driver gate) | `5b26590` | 0 | 793 s (the two ran at the same time, so each was slower than a single run) |
 
-Both runs: inventory ok (283 entries); `audit all` ok (1158 rows, 0 problems); `smoke` PASS; `test` PASS (workspace test, 15 verifier tests, 91 legacy cases in 12 of 12 groups, dispatcher self-test with the reader machine test); `check all` PASS; `course/check.py all` ok; `check_editions` ok ("six artifacts, fresh scratch build equals the shipped editions"); `check_book` "book build check passed". Both gate runs left the scratch tree clean. Adding this section changes the image content hash (the tree under `exercises/` is baked in), so the gate was run again in the plan worktree after the last edit of this file; the step file lists that run, its commit and its image tag. Only this record and the step file changed after the runs above.
+Both runs: inventory ok (283 entries); `audit all` ok (1158 rows, 0 problems); `smoke` PASS; `test` PASS (workspace test, 15 verifier tests, 91 legacy cases in 12 of 12 groups, dispatcher self-test with the reader machine test); `check all` PASS; `course/check.py all` ok; `check_editions` ok ("six artifacts, fresh scratch build equals the shipped editions"); `check_book` "book build check passed". Both gate runs left the scratch tree clean.
+
+This record is baked into the image (the tree under `exercises/` is hashed), so the gate was run again on the commit that added it, `0acd443cb03d4ff1b9d17249518d839c6d593736` (reader tag `tsl-reader:614e0406fdfa7a08`, image ID `sha256:45eace2ebeb9882b47f12eafaa8a9c7ceb3a6b44c32bb0eaed09c05faa2ed2ec`, admin layer `tsl-lab-admin:74002ae20dcf5621`). Only this record and the step file changed after that commit.
+
+| Place | Revision | Exit | Duration |
+| --- | --- | --- | --- |
+| Plan worktree (driver gate), at the same time as the next line | `0acd443` | 0 | 814 s |
+| Scratch clone (empty learner home), at the same time as the line above | `0acd443` | 1 | 773 s: `check all` failed on one row, finding 3 below |
+| Scratch clone (empty learner home), run alone | `0acd443` | 0 | 769 s |
 
 ### Images and tools
 
@@ -285,10 +293,12 @@ The machine's own networking was not changed.
 
 ### Findings from the walkthrough
 
-None stops a reader from finishing the course. Neither needs a product edit to be completed, but both are visible to every reader.
+Findings 1 and 2 do not stop a reader from finishing the course and are visible to every reader. Finding 3 is a flaky assertion in the gate, not in the reader path.
 
 1. `lab reset` run while the current directory is `~/practice` prints `shell-init: error retrieving current directory: getcwd: cannot access parent directories: No such file or directory` and a second `chdir:` line, then `Practice root ready:` with the practice path, status 0, and leaves the shell in the rebuilt directory. Reproducer: `bash exercises/linux/env/docker.sh run -- bash -c 'cd ~/practice; lab reset; echo rc=$?'`. Where a reader meets it: eight units of the Study Guide (PDF and EPUB; for example U-Step08-kill, whose first Container Bash block is `lab reset`, `cd ~/practice`) and every "Reset: type `lab reset`" sentence (33 mentions), because the lab shell starts in `~/practice`. The curriculum capstone avoids it with `cd ~` first (step 22 found it). The cause is the `lab reset` command deleting the directory the caller stands in; the responsible step is the one that wrote the `lab` dispatcher (lab steps 04 to 05), or the guide steps 19 to 21 if the answer is to print `cd ~` first. It does not change any result.
 2. In the Curriculum PDF a unit ID can break after a hyphen at the end of a line (for example `U-Step08-` and `logs`); the text is still findable by the module, and the EPUB has no such break. A copy of the ID from the PDF needs the line break removed. Cosmetic.
+
+3. A rare false failure of the reboot row of the admin lab. In one of four full gate runs (the scratch clone, while the driver gate ran at the same time) `check all` failed with `replay-host: FAIL C-Step10-055 cron and labsvc run again under new PIDs (cron 27 -> 27)` and nothing else; the other 120 admin rows and every other group passed. Cause: `exercises/linux/labs/admin/machines/box/replay_host.py` (`reboot_row`) asserts `cron1 != cron0`, that the cron PID after the reboot differs from the PID before it. A reboot gives the machine a new PID namespace and finit starts its services in the same order, so the same PID is legitimate; the assertion passes only when start-up timing happens to shift the numbers. The other checks of the row (PID 1 start time later, markers in `/run` and `/tmp` gone, labsvc log, boots 2) are sound and passed. Reproducer: run `bash exercises/linux/env/docker.sh check admin` repeatedly, best from two checkouts at once; it failed once in 27 machine replays (11 solo runs and 6 pairs of concurrent runs passed; the full logs are in the run's log folder). Responsible step: `17-lab-admin` (the machine replay of C-Step10-055). Suggested repair, for that step: compare each service's start time (field 22 of `/proc/PID/stat` against PID 1's) or its labsvc log lines instead of the PID. It does not affect a reader: `sudo reboot` behaved as printed in the walkthrough.
 
 Not a finding: PDF code blocks mark a continued line with a small arrow; the Study Guide's front matter says to type it as one line, and every wrapped command that was typed worked that way.
 
@@ -298,7 +308,7 @@ Not a finding: PDF code blocks mark a continued line with a small arrow; the Stu
 | --- | --- | --- |
 | R1 Account for every printed Linux example | Met | `audit all` ok: 1158 rows, 0 problems, per-group kind counts above; 1100 bound rows, 58 rows with a stated disposition; baseline `b30be8b` is in the history |
 | R2 Same lab for learners and tests | Met | the lab built from a fresh clone with an empty home; started from the published `docker.sh` commands on pseudo-terminals as `learner`; fixtures through `lab prepare`; no host home, devices, Docker socket or writable host mount; a new launch started clean (`keep.txt` gone); only this run's containers and networks existed and none remained |
-| R3 Behaviour proved in the built image | Met | `smoke`, `test` and `check all` pass: 1100 of 1100 rows with real assertions, 41 intended errors by their own status and diagnostic; reboot and shutdown on a real init observed (boots 2, exit code 130) |
+| R3 Behaviour proved in the built image | Met, but the gate is not yet reliable: one flaky assertion (finding 3) failed one of four full runs | `smoke`, `test` and `check all` pass: 1100 of 1100 rows with real assertions, 41 intended errors by their own status and diagnostic; reboot and shutdown on a real init observed (boots 2, exit code 130) |
 | R4 Study guide tied to verified practice | Met | 102 units, every bound row mapped (`course/check.py all`); one unit repeated from the PDF text (U-Step06, U-Step-1-ssh, U-Step-1, U-Step10-machine) and one from the EPUB text (U-Step08-kill) using only reader instructions |
 | R5 A course an independent learner can finish | Met | 28 modules; the capstone completed from a fresh session as published and scored 20 of 20 with the printed rubric |
 | R6 Book, guide and curriculum in PDF and EPUB | Met, with the limits below | six distinct tracked artifacts; `check_editions` rebuilt in scratch and equals the shipped files; titles, contents lists, section order and links checked; cross-volume pointers followed in both formats; the introduction and the companions' front matter name the repository, the releases and the launcher |
