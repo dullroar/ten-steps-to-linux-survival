@@ -150,13 +150,14 @@ None.
 
 ## Clean release verification
 
-Result of step 24 (`24-clean-release`), the last step of the plan `docker-self-study`. Date: 2026-12-02. Verbose logs, transcripts, the extracted book texts and the scratch clone stay outside the checkout.
+Two passes were made. The first pass (revision `5b26590` and its record commit `0acd443`) did the whole reader walkthrough and found three defects; they were repaired and the second pass (the retry, revision `f673dd9`) reran the gates and re-observed what the repairs touched. Each observation below says which pass it is from. Result of step 24 (`24-clean-release`), the last step of the plan `docker-self-study`. Date: 2026-12-02. Verbose logs, transcripts, the extracted book texts and the scratch clone stay outside the checkout.
 
 ### Input and method
 
 | Item | Value |
 | --- | --- |
-| Input revision | `5b2659007ffc0f9cfc6e9066e3b9ab6b708ad1de` (tip of `plan/docker-self-study`, steps 01 to 23 merged; subject "Keep two Try it paragraphs on one PDF page; finish step 23") |
+| First-pass input revision | `5b2659007ffc0f9cfc6e9066e3b9ab6b708ad1de` (tip of `plan/docker-self-study`, steps 01 to 23 merged; subject "Keep two Try it paragraphs on one PDF page; finish step 23") |
+| Retry input revision | `f673dd988fa0f7bc2c9a7ed25234e37ac312a338` (tip after the repairs of findings 1 to 3; a new scratch clone, 168 commits, `b30be8b` an ancestor, `git status` clean) |
 | Scratch clone | `git clone` of the plan worktree into a folder outside the checkout, full history (162 commits), planning baseline `b30be8b` present and an ancestor of the input (`git merge-base --is-ancestor`); `git status` clean before and after |
 | Reader-side environment | an empty folder as `HOME`, `LAB_STATE_DIR` inside it, `env -i` with a minimal `PATH`; Docker used the machine's daemon only |
 | Driver gate | the same gate in the plan worktree with the user's own home |
@@ -183,6 +184,27 @@ This record is baked into the image (the tree under `exercises/` is hashed), so 
 | Plan worktree (driver gate), at the same time as the next line | `0acd443` | 0 | 814 s |
 | Scratch clone (empty learner home), at the same time as the line above | `0acd443` | 1 | 773 s: `check all` failed on one row, finding 3 below |
 | Scratch clone (empty learner home), run alone | `0acd443` | 0 | 769 s |
+
+### Retry on the repaired merge (second pass)
+
+Repairs since the first pass: finding 3 `acd2e94` (the admin host replay proves the restart by process start times), finding 1 `2bef9d1` and `3900f4e` (`lab` is a shell function in the interactive shell that resets from `/`, the script form does `cd /` first, and smoke has a PTY section for it), finding 2 `f673dd9` (identifiers unbreakable in the companion PDFs; `check_editions.py` fails on a split identifier; all six editions rebuilt).
+
+The literal gate (above) on a new scratch clone at `f673dd9` with an empty learner home, and in the plan worktree at the same revision:
+
+| Run | Exit | Duration |
+| --- | --- | --- |
+| Scratch clone and plan worktree, both at the same time | 0 and 0 | 777 s and 777 s |
+| Scratch clone, run alone afterwards | 0 | 776 s |
+
+All three runs: `audit all` ok, 1158 rows; `check all` PASS; `course/check.py all` ok; `check_editions` "six artifacts, fresh scratch build equals the shipped editions"; `check_book` "book build check passed". Counts (rows, bound rows, errors, exclusions, units, modules) are unchanged from the first pass. Images of the retry: reader `tsl-reader:ba4619c2e7b9bb96`, ID `sha256:a51bcb997f2651a4592a067459cdcd73a5941d93f7403c446de5e87ea475ddb4`, content hash `085e8716399ade167acf12e02ffab16b896c82299fa5bbec23b9af0b4cadc340`; admin layer `tsl-lab-admin:70ce4485b44e69e7`, `sha256:ffc21300c7bc8f514a0ff39c7e5ee6dd86ac02797bddb446060e116ccf26f24f`. Because this record is baked into the image, the final gate ran on `f673dd9`; only this record and the step file changed afterwards (step 18 did the same). The tools and versions of the table below are from the first pass; the base image digest is the same.
+
+Observations of the second pass (typed from the published text, in a reader session on a pseudo-terminal, empty home):
+
+- `lab reset` typed in `~/practice` (the opening of the guide unit U-Step08-kill), then `cd ~/practice`: `Practice root ready:` and nothing else; `pwd` printed the practice path; the rest of the unit (`sleep 61 &`, `pgrep -x sleep`, `kill $!`, second `pgrep`, `status=1`) as printed.
+- Curriculum PDF text (from the tracked file): no identifier split across lines (0 line-end `U-` or `C-` identifiers; `U-Step08-logs` and `U-Step08-proc` whole).
+- Reboot and shutdown (U-Step10-machine): after `sudo reboot` `state running boots 2 exit-code 0`, the home file present, the `/tmp` file gone; after `sudo shutdown -h now` `state exited boots 2 exit-code 130` and the refusal with the hint; `machine down` removed the machine.
+- Capstone from a fresh session as published: all 9 checks matched (11, 4, 3, 14003, 1, 1, 1, 1, 1), log criterion met, score 20 of 20 (passing 16).
+- Tracked artifacts at `f673dd9` (the six sizes and page counts are in the table below). Admin machine replay: 11 more solo and 12 concurrent `check admin` runs in the first pass, and 44 of 44 in the repairing step, show no flake; the three gates above passed, two of them concurrently.
 
 ### Images and tools
 
@@ -213,14 +235,16 @@ The image tag is the content hash, so the same tree gives the same tag in the sc
 
 ### The six tracked downloads
 
+Sizes are the tracked files at the retry revision `f673dd9` (page counts and EPUB structure are unchanged from the first pass, when the sizes were 558433, 133989, 423475, 366254 and 189025 bytes; the book PDF is byte-identical). The checks of this table and the cross-reference table were made in the first pass; the retry rebuilt and compared all six with `check_editions`, and re-read the curriculum PDF text.
+
 | File | Pages or size | Checks |
 | --- | --- | --- |
 | `build/pdf/TenStepsToLinuxSurvival.pdf` | 223 pages, 823715 bytes | title "Ten Steps to Linux Survival"; contents list present |
-| `build/pdf/TenStepsToLinuxSurvivalStudyGuide.pdf` | 260 pages, 558433 bytes | title "Ten Steps to Linux Survival Study Guide"; contents list holds all 102 unit lines |
-| `build/pdf/TenStepsToLinuxSurvivalCurriculum.pdf` | 36 pages, 133989 bytes | title "Ten Steps to Linux Survival Curriculum"; contents list holds all 28 module lines |
-| `build/epub/TenStepsToLinuxSurvival.epub` | 423475 bytes, 27 files, 18 spine items, 107 navigation entries | `dc:title` as above, language en-US, `mimetype` first |
-| `build/epub/TenStepsToLinuxSurvivalStudyGuide.epub` | 366254 bytes, 133 files, 125 spine items, 128 navigation entries (102 units) | same |
-| `build/epub/TenStepsToLinuxSurvivalCurriculum.epub` | 189025 bytes, 21 files, 13 spine items, 47 navigation entries (28 modules) | same |
+| `build/pdf/TenStepsToLinuxSurvivalStudyGuide.pdf` | 260 pages, 558166 bytes | title "Ten Steps to Linux Survival Study Guide"; contents list holds all 102 unit lines |
+| `build/pdf/TenStepsToLinuxSurvivalCurriculum.pdf` | 36 pages, 133871 bytes | title "Ten Steps to Linux Survival Curriculum"; contents list holds all 28 module lines |
+| `build/epub/TenStepsToLinuxSurvival.epub` | 423478 bytes, 27 files, 18 spine items, 107 navigation entries | `dc:title` as above, language en-US, `mimetype` first |
+| `build/epub/TenStepsToLinuxSurvivalStudyGuide.epub` | 366256 bytes, 133 files, 125 spine items, 128 navigation entries (102 units) | same |
+| `build/epub/TenStepsToLinuxSurvivalCurriculum.epub` | 189026 bytes, 21 files, 13 spine items, 47 navigation entries (28 modules) | same |
 
 All six are tracked, sit at the paths of the specification, are distinct (six different SHA-256 values) and are readable (`pdftotext`, `pdfinfo`, unpacked EPUB). In the three EPUB files every internal `href` and fragment resolves (145, 384 and 72 links, 0 dead).
 
@@ -293,12 +317,12 @@ The machine's own networking was not changed.
 
 ### Findings from the walkthrough
 
-Findings 1 and 2 do not stop a reader from finishing the course and are visible to every reader. Finding 3 is a flaky assertion in the gate, not in the reader path.
+All three findings of the first pass are resolved; each has the repairing commit and the second-pass re-observation.
 
-1. `lab reset` run while the current directory is `~/practice` prints `shell-init: error retrieving current directory: getcwd: cannot access parent directories: No such file or directory` and a second `chdir:` line, then `Practice root ready:` with the practice path, status 0, and leaves the shell in the rebuilt directory. Reproducer: `bash exercises/linux/env/docker.sh run -- bash -c 'cd ~/practice; lab reset; echo rc=$?'`. Where a reader meets it: eight units of the Study Guide (PDF and EPUB; for example U-Step08-kill, whose first Container Bash block is `lab reset`, `cd ~/practice`) and every "Reset: type `lab reset`" sentence (33 mentions), because the lab shell starts in `~/practice`. The curriculum capstone avoids it with `cd ~` first (step 22 found it). The cause is the `lab reset` command deleting the directory the caller stands in; the responsible step is the one that wrote the `lab` dispatcher (lab steps 04 to 05), or the guide steps 19 to 21 if the answer is to print `cd ~` first. It does not change any result.
-2. In the Curriculum PDF a unit ID can break after a hyphen at the end of a line (for example `U-Step08-` and `logs`); the text is still findable by the module, and the EPUB has no such break. A copy of the ID from the PDF needs the line break removed. Cosmetic.
+1. `lab reset` run while the current directory is `~/practice` prints `shell-init: error retrieving current directory: getcwd: cannot access parent directories: No such file or directory` and a second `chdir:` line, then `Practice root ready:` with the practice path, status 0, and leaves the shell in the rebuilt directory. Reproducer: `bash exercises/linux/env/docker.sh run -- bash -c 'cd ~/practice; lab reset; echo rc=$?'`. Where a reader meets it: eight units of the Study Guide (PDF and EPUB; for example U-Step08-kill, whose first Container Bash block is `lab reset`, `cd ~/practice`) and every "Reset: type `lab reset`" sentence (33 mentions), because the lab shell starts in `~/practice`. The curriculum capstone avoids it with `cd ~` first (step 22 found it). The cause is the `lab reset` command deleting the directory the caller stands in; the responsible step is the one that wrote the `lab` dispatcher (lab steps 04 to 05), or the guide steps 19 to 21 if the answer is to print `cd ~` first. **Resolved** by `2bef9d1` and `3900f4e`; re-observed in the second pass: no error lines.
+2. In the Curriculum PDF a unit ID can break after a hyphen at the end of a line (for example `U-Step08-` and `logs`); the text is still findable by the module, and the EPUB has no such break. A copy of the ID from the PDF needs the line break removed. Cosmetic. **Resolved** by `f673dd9`; re-observed in the second pass: no split identifier in the curriculum PDF text.
 
-3. A rare false failure of the reboot row of the admin lab. In one of four full gate runs (the scratch clone, while the driver gate ran at the same time) `check all` failed with `replay-host: FAIL C-Step10-055 cron and labsvc run again under new PIDs (cron 27 -> 27)` and nothing else; the other 120 admin rows and every other group passed. Cause: `exercises/linux/labs/admin/machines/box/replay_host.py` (`reboot_row`) asserts `cron1 != cron0`, that the cron PID after the reboot differs from the PID before it. A reboot gives the machine a new PID namespace and finit starts its services in the same order, so the same PID is legitimate; the assertion passes only when start-up timing happens to shift the numbers. The other checks of the row (PID 1 start time later, markers in `/run` and `/tmp` gone, labsvc log, boots 2) are sound and passed. Reproducer: run `bash exercises/linux/env/docker.sh check admin` repeatedly, best from two checkouts at once; it failed once in 27 machine replays (11 solo runs and 6 pairs of concurrent runs passed; the full logs are in the run's log folder). Responsible step: `17-lab-admin` (the machine replay of C-Step10-055). Suggested repair, for that step: compare each service's start time (field 22 of `/proc/PID/stat` against PID 1's) or its labsvc log lines instead of the PID. It does not affect a reader: `sudo reboot` behaved as printed in the walkthrough.
+3. A rare false failure of the reboot row of the admin lab. In one of four full gate runs (the scratch clone, while the driver gate ran at the same time) `check all` failed with `replay-host: FAIL C-Step10-055 cron and labsvc run again under new PIDs (cron 27 -> 27)` and nothing else; the other 120 admin rows and every other group passed. Cause: `exercises/linux/labs/admin/machines/box/replay_host.py` (`reboot_row`) asserts `cron1 != cron0`, that the cron PID after the reboot differs from the PID before it. A reboot gives the machine a new PID namespace and finit starts its services in the same order, so the same PID is legitimate; the assertion passes only when start-up timing happens to shift the numbers. The other checks of the row (PID 1 start time later, markers in `/run` and `/tmp` gone, labsvc log, boots 2) are sound and passed. Reproducer: run `bash exercises/linux/env/docker.sh check admin` repeatedly, best from two checkouts at once; it failed once in 27 machine replays (11 solo runs and 6 pairs of concurrent runs passed; the full logs are in the run's log folder). Responsible step: `17-lab-admin` (the machine replay of C-Step10-055). Suggested repair, for that step: compare each service's start time (field 22 of `/proc/PID/stat` against PID 1's) or its labsvc log lines instead of the PID. It does not affect a reader: `sudo reboot` behaved as printed in the walkthrough. **Resolved** by `acd2e94`; re-observed in the second pass: three full gate runs (two concurrent) passed.
 
 Not a finding: PDF code blocks mark a continued line with a small arrow; the Study Guide's front matter says to type it as one line, and every wrapped command that was typed worked that way.
 
@@ -308,7 +332,7 @@ Not a finding: PDF code blocks mark a continued line with a small arrow; the Stu
 | --- | --- | --- |
 | R1 Account for every printed Linux example | Met | `audit all` ok: 1158 rows, 0 problems, per-group kind counts above; 1100 bound rows, 58 rows with a stated disposition; baseline `b30be8b` is in the history |
 | R2 Same lab for learners and tests | Met | the lab built from a fresh clone with an empty home; started from the published `docker.sh` commands on pseudo-terminals as `learner`; fixtures through `lab prepare`; no host home, devices, Docker socket or writable host mount; a new launch started clean (`keep.txt` gone); only this run's containers and networks existed and none remained |
-| R3 Behaviour proved in the built image | Met, but the gate is not yet reliable: one flaky assertion (finding 3) failed one of four full runs | `smoke`, `test` and `check all` pass: 1100 of 1100 rows with real assertions, 41 intended errors by their own status and diagnostic; reboot and shutdown on a real init observed (boots 2, exit code 130) |
+| R3 Behaviour proved in the built image | Met | `smoke`, `test` and `check all` pass: 1100 of 1100 rows with real assertions, 41 intended errors by their own status and diagnostic; reboot and shutdown on a real init observed (boots 2, exit code 130) in both passes; the retry gates (three runs, two concurrent) are clean |
 | R4 Study guide tied to verified practice | Met | 102 units, every bound row mapped (`course/check.py all`); one unit repeated from the PDF text (U-Step06, U-Step-1-ssh, U-Step-1, U-Step10-machine) and one from the EPUB text (U-Step08-kill) using only reader instructions |
 | R5 A course an independent learner can finish | Met | 28 modules; the capstone completed from a fresh session as published and scored 20 of 20 with the printed rubric |
 | R6 Book, guide and curriculum in PDF and EPUB | Met, with the limits below | six distinct tracked artifacts; `check_editions` rebuilt in scratch and equals the shipped files; titles, contents lists, section order and links checked; cross-volume pointers followed in both formats; the introduction and the companions' front matter name the repository, the releases and the launcher |

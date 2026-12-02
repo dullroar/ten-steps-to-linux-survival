@@ -1,6 +1,6 @@
 ---
 id: 24-clean-release
-status: blocked
+status: done
 depends_on: [23-reader-editions]
 touches:
   - exercises/linux/container-verification.md
@@ -9,7 +9,7 @@ gate: python3 scripts/check_context.py && python3 exercises/linux/check_inventor
 requirements: [R1, R2, R3, R4, R5, R6]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-02. Gate (literal): python3 scripts/check_context.py && python3 exercises/linux/check_inventory.py && python3 exercises/linux/coverage/check.py audit all && bash exercises/linux/env/docker.sh smoke && bash exercises/linux/env/docker.sh test && bash exercises/linux/env/docker.sh check all && python3 course/check.py all && python3 course/publishing/check_editions.py && python3 exercises/linux/check_book.py. Input revision f673dd988fa0f7bc2c9a7ed25234e37ac312a338 (b30be8b an ancestor). Retry runs on that revision: new scratch clone with empty learner home and plan worktree concurrently, exit 0 and exit 0, 777 s each; scratch clone alone, exit 0, 776 s. The gate ran on f673dd9; only the record and this step file changed afterwards. First pass (revision 5b26590): scratch and driver both exit 0 (793 s); the record commit 0acd443 run had one failure (flaky admin reboot assertion, now repaired). Images: tsl-reader:ba4619c2e7b9bb96 (sha256:a51bcb997f2651a4592a067459cdcd73a5941d93f7403c446de5e87ea475ddb4), tsl-lab-admin:70ce4485b44e69e7, base ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b. Counts: 1158 catalog rows (start 106, files 386, search 190, editor 151, network 109, operations 95, admin 121); 1100 bound rows passed; 41 intended errors; 58 rows with no action (artwork 2, narrative 15, platform-excluded 8, glossary 2, host-bootstrap 2, output 29); 102 guide units; 28 curriculum modules. Capstone from a fresh session as published, both passes: 20 of 20 (passing 16). Reader walkthrough (first pass) and re-observations of lab reset, the curriculum PDF identifiers, reboot/shutdown and the capstone (second pass) all matched the printed text. Six artifacts at f673dd9: PDFs 223/260/36 pages, 823715/558166/133871 bytes; EPUBs 423478/366256/189026 bytes. Not verified: EPUB validity (no epubcheck), real e-reader layout, the GitHub clone and releases route."
 ---
 
 # Verify the finished course from a clean checkout
@@ -20,12 +20,4 @@ Record the input revision, exact commands, image ID(s), versions, stable counts 
 
 ## Resume notes
 
-Record the last verified result and the next action here if interrupted.
-
-Last result 2026-12-02: BLOCKED by one integration defect; everything else is done and recorded in `exercises/linux/container-verification.md` ("Clean release verification").
-
-- Input revision `5b2659007ffc0f9cfc6e9066e3b9ab6b708ad1de`. Literal gate there: scratch clone with an empty learner home exit 0 (793 s), driver gate exit 0 (793 s, both at the same time).
-- Record commit `0acd443cb03d4ff1b9d17249518d839c6d593736` (image `tsl-reader:614e0406fdfa7a08`): driver gate exit 0 (814 s); scratch gate run at the same time exit 1 (773 s); scratch gate alone exit 0 (769 s).
-- Defect: `check all` failed once, on the admin row C-Step10-055 only: `replay-host: FAIL C-Step10-055 cron and labsvc run again under new PIDs (cron 27 -> 27)`. File: `exercises/linux/labs/admin/machines/box/replay_host.py`, `reboot_row`, the assertion `cron1 != cron0`. A reboot starts a new PID namespace and finit starts services in the same order, so an equal PID is legitimate; the assertion passes only by timing jitter. Reproducer: `bash exercises/linux/env/docker.sh check admin` in a loop, best from two checkouts at once; 1 failure in 27 machine replays (11 solo and 12 concurrent runs passed afterwards). Responsible step: `17-lab-admin`. Suggested repair: compare start times (field 22 of `/proc/PID/stat`) or labsvc log lines, not PIDs.
-- Reader walkthrough complete, no failure: build, start, lesson select, intended errors, vi PTY lesson, ssh to the peer, reset, capstone 20 of 20, one PDF and one EPUB unit, reboot and shutdown, no-egress proof, six artifacts and cross references. Two cosmetic findings (getcwd lines from `lab reset` typed in `~/practice`; a unit ID broken at a hyphen in the curriculum PDF) are in the record.
-- Next action: after step 17 is repaired and merged, rerun the literal gate in a fresh scratch clone and in the plan worktree, update the counts and tags in the record, set `status: done` and fill `evidence`.
+Last result 2026-12-02: done. The first pass (revision 5b26590) was blocked by three findings; they were repaired (acd2e94, 2bef9d1 and 3900f4e, f673dd9) and the retry on revision f673dd988fa0f7bc2c9a7ed25234e37ac312a338 passed. Nothing is open. Details, counts, image IDs and per-requirement results: `exercises/linux/container-verification.md`, section "Clean release verification".
