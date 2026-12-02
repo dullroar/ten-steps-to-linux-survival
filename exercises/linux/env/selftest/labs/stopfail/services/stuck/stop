@@ -1,0 +1,2 @@
+#!/bin/bash
+echo stop refuses to stop >&2; exit 1

@@ -1,0 +1,2 @@
+#!/bin/bash
+killall sleep 2>/dev/null; exit 0
