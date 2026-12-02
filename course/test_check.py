@@ -402,6 +402,32 @@ class GuideBroken(Fixture):
         self.assertFails(["guide", "files"], "duplicate unit ID U-Step02")
 
 
+class CurriculumLink(Fixture):
+    def test_guide_mode_defers_missing_curriculum(self):
+        os.remove(self.p("course/curriculum.md"))
+        c, out = run(self.root, "guide", "files")
+        self.assertEqual(c, 0, out)
+        self.assertIn("NOTE", out)
+        self.assertIn("`curriculum` and `all`", out)
+        self.assertEqual(run(self.root, "guide", "all")[0], 0)
+
+    def test_guide_mode_still_fails_other_missing_target(self):
+        os.remove(self.p("course/curriculum.md"))
+        edit(self.guide(), "**Objective:** Do the thing.", "**Objective:** See [x](../other.md).")
+        self.assertFails(["guide", "files"], "unresolved link target: ../other.md")
+
+    def test_all_fails_without_curriculum(self):
+        os.remove(self.p("course/curriculum.md"))
+        c, out = run(self.root, "all")
+        self.assertEqual(c, 1, out)
+        self.assertIn("missing curriculum file", out)
+        self.assertIn("unresolved link target: ../curriculum.md", out)
+
+    def test_bad_anchor_into_existing_curriculum_fails_in_guide_mode(self):
+        edit(self.guide(), "(../curriculum.md)", "(../curriculum.md#nope)")
+        self.assertFails(["guide", "files"], "unresolved anchor #nope")
+
+
 class CurriculumBroken(Fixture):
     def cur(self):
         return self.p("course/curriculum.md")

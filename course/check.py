@@ -174,6 +174,8 @@ class Ctx:
         self._heads = {}
         self._shards = {}
         self.report = Report()
+        self.notes = []
+        self.defer_curriculum = False  # set by `guide` mode only
 
     def path(self, *parts):
         return os.path.join(self.root, *parts)
@@ -241,6 +243,13 @@ def check_links(ctx, relfile, text, scope):
             ctx.report.fail(scope, "%s:%d link depends on a built file: %s" % (relfile, n, target))
             continue
         if not os.path.exists(full):
+            if ctx.defer_curriculum and rel.replace(os.sep, "/") == "course/curriculum.md":
+                note = ("NOTE [%s] %s:%d link to the curriculum is not checked in guide mode "
+                        "because course/curriculum.md does not exist yet; `curriculum` and `all` "
+                        "check it" % (scope, relfile, n))
+                if note not in ctx.notes:
+                    ctx.notes.append(note)
+                continue
             ctx.report.fail(scope, "%s:%d unresolved link target: %s" % (relfile, n, target))
             continue
         if frag and full.endswith(".md") and os.path.isfile(full):
@@ -717,6 +726,7 @@ def run(argv, out=None):
     cmd = args[0]
     try:
         if cmd == "guide" and len(args) == 2:
+            ctx.defer_curriculum = True
             if args[1] != "all" and args[1] not in GROUPS:
                 raise CannotRun("unknown group %r (groups: %s)" % (args[1], ", ".join(GROUPS)))
             for g in (GROUPS if args[1] == "all" else [args[1]]):
@@ -732,6 +742,8 @@ def run(argv, out=None):
     except CannotRun as exc:
         print("CANNOT RUN: %s" % exc, file=out)
         return 2
+    for note in ctx.notes:
+        print(note, file=out)
     for p in ctx.report.problems:
         print(p, file=out)
     if ctx.report.problems:

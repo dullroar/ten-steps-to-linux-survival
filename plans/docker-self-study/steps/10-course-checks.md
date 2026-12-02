@@ -20,6 +20,8 @@ Define `course/check.py guide GROUP`, `curriculum` and `all` for the source layo
 
 Use miniature valid and broken fixtures. Prove failures for missing units, unknown cases, incorrect chapter targets, a curriculum module without a lab, a missing capstone rubric and unresolved links. Document the smallest valid unit and module, expected filenames, how to name stable anchors and how authors run their checks. Printed commands still need execution in the chapter lab or final walkthrough.
 
+Addendum 2026-12-02: repaired a plan-order defect. `check.py guide GROUP` and `guide all` now print a NOTE and pass when the only unresolved link is the required `../curriculum.md` and `course/curriculum.md` does not exist yet. `curriculum` and `all` still fail without it and resolve every guide-to-curriculum link. Gate `python3 course/test_check.py`: 54 tests, OK.
+
 ## Resume notes
 
 Done. Nothing to resume.
