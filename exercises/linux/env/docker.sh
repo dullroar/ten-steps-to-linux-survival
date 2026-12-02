@@ -572,6 +572,15 @@ echo scratch > Foo/a; lab reset | head -1	^Practice root ready:
 test ! -s Foo/a && echo restored	^restored$
 lab where	^/home/learner/practice$
 STEPS
+    # 3b. lab reset typed in the reader's interactive shell, inside the practice root: no error, valid cwd
+    say "== lab reset from inside the practice root"
+    python3 "$here/pty_drive.py" --timeout 90 -- bash "$self" shell <<'STEPS' || rc=1
+echo keep > Foo/a; mkdir -p Foo/gone; cd ~/practice; lab reset 2>&1; echo "after:$PWD"	^Practice root ready:[^\n]*\nafter:/home/learner/practice$
+test -s Foo/a || echo rebuilt; ls Foo | tr '\n' ' '; ls Invoices | wc -l	^rebuilt\na b c d 3$
+mkdir -p Foo/gone; cd Foo/gone; lab reset 2>&1; echo "rc=$? pwd=$PWD"; pwd	^Practice root ready:[^\n]*\nrc=0 pwd=/home/learner/practice\n/home/learner/practice$
+mkdir -p ~/practice/tmpdir; cd ~/practice/tmpdir; lab reset >/dev/null 2>/tmp/err; echo "rc=$? err=$(wc -c </tmp/err)"; pwd; ls Foo | tr '\n' ' '	^rc=0 err=0\n/home/learner/practice\na b c d $
+cd /tmp; lab reset >/dev/null 2>&1; pwd	^/tmp$
+STEPS
     # 4. root exercise environment is separate from the learner session
     say "== root exercise environment"
     local r

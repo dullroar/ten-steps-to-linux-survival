@@ -117,7 +117,7 @@ lab where                 # print the practice root
 exit                      # leave: the container is removed
 ```
 
-`lab reset` is the same as `bash /book/exercises/linux/workspace.sh reset`. `exit` removes the container and everything you did in it. Running `docker.sh shell` again starts from the initial state. Press Ctrl-C to stop a running command; it does not close the shell.
+`lab reset` is the same as `bash /book/exercises/linux/workspace.sh reset`. In your interactive shell `lab` is a small function (see `env/learner.bashrc`): it runs the reset from `/` and then puts your shell back in the directory you were in, or in `~/practice` if that directory is gone, so typing `lab reset` inside `~/practice` prints no error. Scripts and `bash -c` use the program of the same name. `exit` removes the container and everything you did in it. Running `docker.sh shell` again starts from the initial state. Press Ctrl-C to stop a running command; it does not close the shell.
 
 ### Machines: reboot and shutdown
 

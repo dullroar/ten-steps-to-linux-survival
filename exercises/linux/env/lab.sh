@@ -31,7 +31,7 @@ case $cmd in
         $ws start >/dev/null
         cd "$LAB_PRACTICE" && bash "$labs/$g/prepare.sh" "$@"
         ;;
-    reset) $ws reset ;;
+    reset) cd / && $ws reset ;;   # never stand in the directory that is deleted
     where) $ws path ;;
     info)
         cat /etc/lab-versions.txt
