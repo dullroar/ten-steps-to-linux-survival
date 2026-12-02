@@ -1,0 +1,4 @@
+#!/bin/bash
+mkdir -p /srv/peer && echo "hello from the peer" > /srv/peer/index.txt
+cd /srv/peer && nohup python3 -m http.server 8080 --bind 0.0.0.0 >/dev/null 2>&1 &
+echo $! > "$LAB_SERVICE_DIR/pid"

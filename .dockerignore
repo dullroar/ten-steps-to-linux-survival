@@ -1,0 +1,12 @@
+# Keep the build context to the reader-visible sources. Everything else is
+# ignored. The list must match inputs() in exercises/linux/env/docker.sh: the
+# Dockerfile compares a content hash of /book with the one the launcher computed.
+*
+!Step*.md
+!Appendices.md
+!Colophon.md
+!metadata.yaml
+!samples
+!exercises
+**/__pycache__
+**/*.pyc

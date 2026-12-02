@@ -1,6 +1,6 @@
 ---
 id: 09-reader-image
-status: pending
+status: done
 depends_on: [02-audit-start, 03-audit-files, 04-audit-search, 05-audit-editor, 06-audit-network, 07-audit-operations, 08-audit-admin]
 touches:
   - exercises/linux/env/*
@@ -11,7 +11,7 @@ gate: bash exercises/linux/env/docker.sh smoke && bash exercises/linux/env/docke
 requirements: [R2, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Gate: `bash exercises/linux/env/docker.sh smoke && bash exercises/linux/env/docker.sh test` from the worktree root. Result: exit 0 (\"smoke: PASS\", \"test: PASS\"), 2026-12-01, 55 s with a warm cache. Image tsl-reader:411ee285593b929b, ID sha256:48b1ea58ecc6ded3e74776cff7fbbd77ff1a62f119c1bbce659129cf1d378d16, content hash db3955c7f279. Base ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b (Ubuntu 24.04.5). Versions: bash 5.2.21-2ubuntu4, python3 3.12.3, vi = /usr/bin/vim.basic (vim 9.1.0016-1ubuntu7.20), coreutils 9.4-3ubuntu6.3, man-db 2.12.0-4build2, procps 4.0.4, sudo 1.9.15p5, openssh-client 9.6p1. In the image: test_workspace.sh ALL PASS; test_verify.py 15 tests OK; verify.py --all 12 of 12 groups passed, 91 cases ok, 0 fail (run on a PTY, see CONTRACT.md: intro/ps needs a terminal process for ps -a). Smoke: identity learner uid 1000, cwd ~/practice, totals 1500 4400 3300, sentinel gone in a new shell, no bind mount/device/privilege/network, dmesg and sudo denied for the learner. Dispatcher self-test (fixture under exercises/linux/env/selftest/): check of an absent lab fails; a lab with layer, build hook, prepare, echo service, peer, tmpfs, sysctl, sudoers and a rebooting/halting machine passes; five broken labs fail; two concurrent checks pass and leave nothing. check all with no labs: fails for every group, as required. Logs are outside the checkout."
 ---
 
 # Build the reader image and the common replay entry points

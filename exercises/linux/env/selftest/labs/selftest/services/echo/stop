@@ -1,0 +1,2 @@
+#!/bin/bash
+kill "$(cat "$LAB_SERVICE_DIR/pid")" && sleep 0.3 && ! (exec 3<>/dev/tcp/127.0.0.1/7077) 2>/dev/null

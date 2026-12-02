@@ -1,0 +1,2 @@
+#!/bin/bash
+kill -USR1 1
