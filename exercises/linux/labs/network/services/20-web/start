@@ -1,0 +1,35 @@
+#!/bin/bash
+# Two web servers on port 80. google.com and yahoo.com answer on 127.0.0.2,
+# foocorp.com on 127.0.0.3 (see 10-dns). The install script of foocorp.com is
+# swapped by "lab prepare network foocorp-*"; it starts out harmless.
+set -eu
+d=$LAB_SERVICE_DIR
+here=$(dirname "$(readlink -f "$0")")
+root=/srv/lab-web
+rm -rf "$root"
+install -d -m 0755 "$root/google" "$root/foocorp"
+install -d -o learner -g learner -m 0755 "$root/foocorp/installs"
+cat > "$root/google/index.html" <<'H'
+<html><head><title>Google</title></head><body>
+<p>Search Images Maps Play YouTube News Gmail Drive More &raquo;<br>
+Web History | Settings | Sign in</p>
+<h1>Google</h1>
+<form action="/search" method="get">
+<input type="text" name="q" size="55"><br>
+<input type="submit" value="Google Search"> <input type="submit" value="I'm Feeling Lucky"> Advanced search
+</form>
+<p>Advertising Programs &nbsp; Business Solutions &nbsp; About Google</p>
+<p>&copy; Privacy - Terms</p>
+</body></html>
+H
+cp "$here/install-harmless.sh" "$root/foocorp/installs/install.sh"
+chown learner:learner "$root/foocorp/installs/install.sh"
+chmod 0644 "$root/foocorp/installs/install.sh"
+: > /var/log/lab/web-google.access; : > /var/log/lab/web-foocorp.access
+chmod 0644 /var/log/lab/web-*.access
+i=0
+for spec in "127.0.0.2 google" "127.0.0.3 foocorp"; do
+    set -- $spec
+    setsid nohup python3 "$here/web.py" "$1" 80 "$root/$2" "/var/log/lab/web-$2.access" >> "/var/log/lab/network-web-$2.out" 2>&1 < /dev/null &
+    echo $! > "$d/$2.pid"
+done

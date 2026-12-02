@@ -1,0 +1,40 @@
+#!/bin/bash
+# A real Samba server for the name "winbox" (127.0.0.4, port 445). The share
+# "myshare" belongs to the account myuser, password mypassword.
+set -eu
+. "$(dirname "$(readlink -f "$0")")/../../lib/accounts.sh"
+lab_ensure_myuser
+share=/srv/winbox/myshare
+rm -rf /srv/winbox
+install -d -o myuser -g myuser -m 0755 /srv/winbox "$share" "$share/configs"
+printf '<configuration>\n  <app name="lab"/>\n</configuration>\n' > "$share/configs/app.config"
+printf '<configuration>\n  <web port="80"/>\n</configuration>\n' > "$share/configs/web.config"
+printf 'not a config file\n' > "$share/configs/readme.txt"
+chown -R myuser:myuser "$share"
+mkdir -p /var/log/lab/samba /run/samba /var/lib/samba/private /var/cache/samba /var/lock/samba
+cat > "$LAB_SERVICE_DIR/smb.conf" <<C
+[global]
+   workgroup = MYWINDOMAIN
+   netbios name = WINBOX
+   server string = Lab stand-in for a Windows machine
+   interfaces = 127.0.0.4/8
+   bind interfaces only = yes
+   smb ports = 445
+   disable netbios = yes
+   security = user
+   map to guest = never
+   passdb backend = tdbsam
+   log file = /var/log/lab/samba/%m.log
+   load printers = no
+   printing = bsd
+   printcap name = /dev/null
+   disable spoolss = yes
+   pid directory = $LAB_SERVICE_DIR
+
+[myshare]
+   path = $share
+   read only = no
+   valid users = myuser
+C
+printf '%s\n%s\n' "$LAB_MYUSER_PASSWORD" "$LAB_MYUSER_PASSWORD" | smbpasswd -c "$LAB_SERVICE_DIR/smb.conf" -a -s myuser
+smbd --configfile="$LAB_SERVICE_DIR/smb.conf" --daemon --no-process-group

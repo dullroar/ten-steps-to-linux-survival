@@ -1,0 +1,24 @@
+
+Whois Server Version 2.0
+
+Domain names in the .com and .net domains can now be registered
+with many different competing registrars. Go to http://www.internic.net
+for detailed information.
+
+   Server Name: YAHOO.COM.ACCUTAXSERVICES.COM
+   IP Address: 98.136.43.32
+   IP Address: 66.196.84.168
+   Registrar: WILD WEST DOMAINS, LLC
+   Whois Server: whois.wildwestdomains.com
+   Referral URL: http://www.wildwestdomains.com
+
+   Server Name: YAHOO.COM.ANGRYPIRATES.COM
+   IP Address: 8.8.8.8
+   Registrar: NAME.COM, INC.
+   Whois Server: whois.name.com
+   Referral URL: http://www.name.com
+
+   Server Name: YAHOO.COM.AU
+   Registrar: WILD WEST DOMAINS, LLC
+
+>>> Lab record: local fixture, not real registry data <<<

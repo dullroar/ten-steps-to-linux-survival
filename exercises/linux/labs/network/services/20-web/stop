@@ -1,0 +1,8 @@
+#!/bin/bash
+for f in "$LAB_SERVICE_DIR"/*.pid; do
+    [ -f "$f" ] || continue
+    pid=$(cat "$f"); kill "$pid" 2>/dev/null
+    for _ in $(seq 40); do kill -0 "$pid" 2>/dev/null || continue 2; sleep 0.25; done
+    exit 1
+done
+exit 0
