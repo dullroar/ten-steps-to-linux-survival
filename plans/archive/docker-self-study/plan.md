@@ -8,7 +8,7 @@ Read the [execution agreement](./spec.md) for the coverage standard and the [res
 
 ## Starting point
 
-The first plan is archived under `plans/archive/interactive-shell/`. Its [verification record](../../exercises/linux/verification.md) reports 283 historical inventory entries including slides and 91 passing cases across 12 groups. The [practice directory](../../exercises/linux/README.md) already makes Foo and Invoices. The existing Docker helper mounts exercises and samples into plain Ubuntu and its test runs the workspace check. Use these assets. A successful host replay or that Docker smoke test leaves the current book's reader actions to be verified.
+The first plan is archived under `plans/archive/interactive-shell/`. Its [verification record](../../../exercises/linux/verification.md) reports 283 historical inventory entries including slides and 91 passing cases across 12 groups. The [practice directory](../../../exercises/linux/README.md) already makes Foo and Invoices. The existing Docker helper mounts exercises and samples into plain Ubuntu and its test runs the workspace check. Use these assets. A successful host replay or that Docker smoke test leaves the current book's reader actions to be verified.
 
 The old inventory checker reads commit `8fa3620`. The old verifier can execute selected commands, apply replacements or run a separate script. Keep both as regression checks. Audit the book at `b30be8b` and its final text to catch actions the first plan did not replay verbatim. For example, the Step07 SSH, SCP and SMB sessions include rows previously classified as reference. `ssh -G`, a listing of staged files and a stored transcript cannot demonstrate logging in or copying a file over a protocol.
 

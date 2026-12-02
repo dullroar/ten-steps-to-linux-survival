@@ -1,6 +1,6 @@
 # Docker self-study course specification
 
-Status: draft for owner review. Approval authorizes local implementation of this plan.
+Status: approved by the owner on 2026-12-01 (instruction to implement). Completed 2026-12-02; see `steps/` for evidence.
 
 ## Goal and scope
 
