@@ -2,7 +2,7 @@
 """Small HTTP/1.1 web server for the lab. Usage: web.py ADDRESS PORT DOCROOT ACCESSLOG
 
 Serves static files and writes one line per request to ACCESSLOG:
-CLIENT METHOD PATH STATUS. Python standard library only.
+CLIENT METHOD PATH STATUS USER-AGENT. Python standard library only.
 """
 import functools
 import http.server
@@ -17,7 +17,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def log_request(self, code="-", size="-"):
         with open(logfile, "a") as fh:
-            fh.write("%s %s %s %s\n" % (self.client_address[0], self.command, self.path, code))
+            fh.write("%s %s %s %s %s\n" % (self.client_address[0], self.command, self.path, code, self.headers.get("User-Agent", "-")))
 
     def log_message(self, fmt, *args):
         pass

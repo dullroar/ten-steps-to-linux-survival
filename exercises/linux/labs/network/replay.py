@@ -115,6 +115,17 @@ def parse_table(path):
         line = raw.rstrip("\n")
         if not line.strip() or line.lstrip().startswith("#"):
             continue
+        if line[0].isspace() and line.split(None, 1)[0] in ("cmd", "setup", "rootsetup", "sh", "shl"):
+            kw = line.split(None, 1)[0]
+            rawtext = line.strip()[len(kw):].strip()
+            if kw == "cmd":
+                if rawtext.startswith("@rows"):
+                    row.cmd = ("@rows", rawtext.split()[1:])
+                else:
+                    row.cmd = rawtext.replace("\\N", "\n")
+            else:
+                row.steps.append((n, [kw, rawtext]))
+            continue
         try:
             words = shlex.split(line)
         except ValueError as e:
@@ -131,10 +142,7 @@ def parse_table(path):
             else:
                 raise SystemExit("scenarios.txt:%d: unknown keyword %s" % (n, kw))
         else:
-            if words[0] == "cmd":
-                row.cmd = bytes(" ".join(words[1:]), "utf-8").decode("unicode_escape")
-            else:
-                row.steps.append((n, words))
+            row.steps.append((n, words))
     return scenarios
 
 
@@ -240,7 +248,7 @@ class Pipe:
 
 class Tty:
     """An interactive login shell in a real PTY, inside tmux (TERM=xterm). The screen is text."""
-    PROMPT_RE = re.compile(r"learner@lab:[^\n]*\$ $")
+    PROMPT_RE = re.compile(r"learner@lab:[^\n]*\$ ?$")
 
     def __init__(self, user, cwd, name):
         self.user, self.cwd, self.name = user, expand_cwd(cwd), name
@@ -289,7 +297,8 @@ class Tty:
         self.tmux("clear-history", "-t", "lab")
 
     def type(self, text, enter=True):
-        self.tmux("send-keys", "-t", "lab", "-l", "--", text)
+        if text:
+            self.tmux("send-keys", "-t", "lab", "-l", "--", text)
         if enter:
             self.tmux("send-keys", "-t", "lab", "Enter")
 
@@ -319,6 +328,7 @@ class Fail(Exception):
 
 def check_text(what, text, op, args):
     """Assertions on a block of text. Returns the number of checks made (1) or raises Fail."""
+    text = text.replace("\r", "")
     if op == "has":
         ok = unesc(args[0]) in text
     elif op == "lacks":
@@ -331,6 +341,12 @@ def check_text(what, text, op, args):
         ok = text.strip() == ""
     elif op == "re":
         ok = re.search(args[0], text, re.M) is not None
+    elif op == "nore":
+        ok = re.search(args[0], text, re.M) is None
+    elif op == "first":
+        ok = text.strip("\n").split("\n")[0] == unesc(args[0])
+    elif op == "last":
+        ok = text.strip("\n").split("\n")[-1] == unesc(args[0])
     elif op == "count":  # count of LINES containing TEXT: == N, or >= N when args[1] starts with >=
         n = sum(1 for ln in text.split("\n") if unesc(args[0]) in ln)
         want = args[1]
@@ -363,7 +379,7 @@ def check_file(words):
         ok = os.path.exists(path) and oct(os.stat(path).st_mode & 0o777)[2:] == args[0].lstrip("0").zfill(3)
     elif op == "same":
         ok = os.path.exists(path) and os.path.exists(args[0]) and open(path, "rb").read() == open(args[0], "rb").read()
-    elif op in ("has", "lacks", "line", "is", "re", "count", "empty", "order"):
+    elif op in ("has", "lacks", "line", "is", "re", "nore", "first", "last", "count", "empty", "order"):
         if not os.path.exists(path):
             raise Fail("file %s does not exist" % path)
         return check_text("file " + path, open(path, errors="replace").read(), op, args)
@@ -441,9 +457,14 @@ class Runner:
         cat = self.catalog[row.id]
         expected = cat["expected_status"]
         timeout = int(row.opts.get("timeout", DEFAULT_TIMEOUT))
-        cmd = row.cmd if row.cmd is not None else book_command(cat)
+        if row.cmd is None:
+            cmd = book_command(cat)
+        elif isinstance(row.cmd, tuple):
+            cmd = "\n".join(book_command(self.catalog[r]) for r in row.cmd[1])
+        else:
+            cmd = row.cmd
         # the one safety rule of the lab: the book's bad script is displayed, never executed
-        if sc.opts.get("guard") == "bad-script" and re.search(r"\bbash\b|\bsh\b|\./install\.sh|\bsource\b", cmd):
+        if sc.opts.get("guard") == "bad-script" and re.search(r"\|\s*(ba)?sh\b|(^|[;&\n]\s*)\./|\b(ba)?sh\s+\S|\bsource\b|(^|[;&\n]\s*)\.\s", cmd):
             bad = "/srv/lab-web/foocorp/installs/install.sh"
             local = os.path.join(PRACTICE, "install.sh")
             for f in (bad, local):
@@ -456,6 +477,10 @@ class Runner:
         for lineno, words in row.steps:
             if words[0] == "lesson":
                 self.lesson(" ".join(words[1:]))
+            elif words[0] == "rootsetup":
+                rc, o, e = run_as("root", ["bash", "-c", " ".join(words[1:])])
+                if rc != 0:
+                    raise Fail("rootsetup failed (%s): %s %s" % (" ".join(words[1:]), o, e))
             elif words[0] == "setup":
                 if kind == "pipe":
                     rc, out = sess.quiet(" ".join(words[1:]))
@@ -498,6 +523,8 @@ class Runner:
                     wait = words[1]
                 elif w == "ends":
                     ended = words[1]
+                elif w == "screen":  # checked now: a full-screen program leaves no trace afterwards
+                    n += check_text("screen", sess.screen(), words[1], words[2:])
             if wait == "prompt":
                 if not sess.wait_prompt(timeout):
                     raise Fail("the command did not return to the prompt in %ds; screen: %s" % (timeout, sess.screen()[-500:].replace("\n", " | ")))
@@ -516,7 +543,9 @@ class Runner:
         try:
             for lineno, words in row.steps:
                 w = words[0]
-                if w in ("lesson", "setup", "expect", "type", "keys", "ctrl", "key", "sleep", "wait", "ends"):
+                if w in ("lesson", "setup", "rootsetup", "expect", "type", "keys", "ctrl", "key", "sleep", "wait", "ends"):
+                    continue
+                if w == "screen" and kind == "tty":
                     continue
                 if w in ("out", "err", "screen"):
                     if w not in texts:

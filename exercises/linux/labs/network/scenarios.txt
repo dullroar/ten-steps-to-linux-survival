@@ -1,0 +1,668 @@
+# Scenario table of the network lab. Read by replay.py; see README.md for the format.
+#
+# scenario NAME key=value...     user=learner|priv|root  cwd=~/practice  prepare="LESSON ..."  guard=bad-script
+# row ID [session=tty] [timeout=N] [user=..]    one catalog row. Lines under it (indented) are its steps.
+#   cmd TEXT            command to run. Without it: the command the book prints at the row's locator.
+#   cmd @rows ID ID     the book commands of these rows, one after the other
+#   lesson NAME         lab prepare network NAME (before the command)
+#   setup SHELL         a harness line in the session before the command (not a reader action)
+#   rootsetup SHELL     a harness line as root before the command
+#   expect RE [SECS] | type TEXT | keys TEXT | ctrl K | key K | sleep S | wait none   (tty rows)
+#   out|err|screen has|lacks|line|is|empty|re|nore|first|last|count|order ...
+#   file PATH exists|missing|mode OCT|same PATH|has|is|count ...
+#   sh CMD | shl CMD    must exit 0, run as root | as the learner
+#   cwd is PATH | var NAME re RE|alive|dead | diag TEXT | ends ID
+# The expected exit status is the catalog's expected_status for the row.
+
+# ---------------------------------------------------------------- ping
+scenario network/ping user=learner cwd=~/practice prepare=clean
+
+row C-Step07-001 session=tty timeout=40
+  expect 'PING www\.yahoo\.com \(127\.0\.0\.2\)'
+  expect 'icmp_seq=3 '
+  ctrl c
+  screen has '--- www.yahoo.com ping statistics ---'
+  screen re '(\d+) packets transmitted, \1 received, 0% packet loss'
+  screen count 'bytes from 127.0.0.2' >=3
+
+row C-Step07-002
+  cmd ping -c 2 127.0.0.1
+  out count 'bytes from 127.0.0.1' 2
+  err empty
+
+row C-Step07-003
+  out count 'bytes from 127.0.0.1' 2
+  out has '2 packets transmitted, 2 received, 0% packet loss'
+  err empty
+
+row C-Step07-004
+  cmd ping -c 2 127.0.0.1
+  out count 'bytes from 127.0.0.1' 2
+  out has '2 packets transmitted, 2 received, 0% packet loss'
+
+row C-Step07-005
+  cmd ping -c 3 127.0.0.1
+  out count 'bytes from 127.0.0.1' 3
+  out has '3 packets transmitted, 3 received, 0% packet loss'
+
+row C-Step07-006 session=tty timeout=40
+  cmd ping 127.0.0.1
+  expect 'icmp_seq=3 '
+  ctrl c
+  screen has '--- 127.0.0.1 ping statistics ---'
+  screen re '(\d+) packets transmitted, \1 received, 0% packet loss'
+  screen count 'bytes from 127.0.0.1' >=3
+
+# ---------------------------------------------------------------- traceroute, tracepath
+scenario network/trace user=learner cwd=~/practice
+
+row C-Step07-007
+  out first 'traceroute to google.com (127.0.0.2), 30 hops max, 60 byte packets'
+  out re '^ 1  127\.0\.0\.2 \(127\.0\.0\.2\)  [0-9.]+ ms  [0-9.]+ ms  [0-9.]+ ms$'
+  out nore '^ 2 '
+
+row C-Step07-008
+  cmd traceroute -n -m 3 127.0.0.1; tracepath -n -m 3 127.0.0.1
+  out has 'traceroute to 127.0.0.1 (127.0.0.1), 3 hops max'
+  out re '^ 1:\s+127\.0\.0\.1\s+[0-9.]+ms reached'
+
+row C-Step07-009
+  out first 'traceroute to 127.0.0.1 (127.0.0.1), 3 hops max, 60 byte packets'
+  out re '^ 1  127\.0\.0\.1  [0-9.]+ ms  [0-9.]+ ms  [0-9.]+ ms$'
+  out nore 'localhost'
+
+row C-Step07-010
+  out re '^ 1:\s+127\.0\.0\.1\s+[0-9.]+ms reached$'
+  out re '^\s+Resume: pmtu \d+ hops 1 back 1'
+
+row C-Step07-011
+  cmd traceroute -n -m 3 127.0.0.1
+  out re '^ 1  127\.0\.0\.1 '
+
+row C-Step07-012
+  cmd traceroute -m 3 127.0.0.1; tracepath -m 3 127.0.0.1
+  out re '^ 1  localhost \(127\.0\.0\.1\)  [0-9.]+ ms'
+  out re '^ 1:\s+localhost \(127\.0\.0\.1\)'
+
+# ---------------------------------------------------------------- dig, getent
+scenario network/dns user=learner cwd=~/practice
+
+row C-Step07-013
+  out has '; <<>> DiG'
+  out has ';; ->>HEADER<<- opcode: QUERY, status: NOERROR'
+  out has ';; ANSWER SECTION:'
+  out re '^yahoo\.com\.\s+\d+\s+IN\s+A\s+127\.0\.0\.2$'
+  out has ';; SERVER: 127.0.0.1#53(127.0.0.1)'
+
+row C-Step07-014
+  cmd getent hosts localhost; getent hosts 127.0.0.1
+  out count 'localhost' >=2
+  out re '^127\.0\.0\.1\s+localhost'
+
+row C-Step07-015
+  out re '^127\.0\.0\.1\s+localhost$'
+
+row C-Step07-016
+  out re '^127\.0\.0\.1\s+localhost$'
+
+row C-Step07-017
+  cmd getent hosts localhost; getent hosts 127.0.0.1
+  out count '127.0.0.1' 2
+  out count 'localhost' >=2
+
+row C-Step07-018
+  cmd dig +short localhost @127.0.0.1
+  out is '127.0.0.1'
+  err empty
+
+# ---------------------------------------------------------------- whois
+scenario network/whois user=learner cwd=~/practice
+
+row C-Step07-019
+  rootsetup : > /var/log/lab/whois-queries.log
+  out has 'Whois Server Version 2.0'
+  out has 'Server Name: YAHOO.COM.ACCUTAXSERVICES.COM'
+  out has 'Server Name: YAHOO.COM.AU'
+  file /var/log/lab/whois-queries.log is 'yahoo.com'
+
+# ---------------------------------------------------------------- apt-get update: refused, then done with sudo
+scenario network/apt-denied user=learner cwd=~/practice
+
+row C-Step07-020
+  err has 'E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)'
+  err has 'E: Unable to lock directory /var/lib/apt/lists/'
+  diag 'Permission denied'
+  out empty
+  sh test -z "$(ls /var/lib/apt/lists | grep -v -e '^lock$' -e '^partial$')"
+
+scenario network/apt-sudo user=priv cwd=~/practice
+
+row C-Step07-021
+  out re '^(Get|Hit):1 file:/srv/lab-apt'
+  out has 'Reading package lists...'
+  err lacks 'Permission denied'
+  sh ls /var/lib/apt/lists | grep -q lab-apt
+
+# ---------------------------------------------------------------- file permissions
+scenario network/permission user=learner cwd=~/practice prepare=clean
+
+row C-Step07-022
+  cmd cd ~/practice\Ncat /etc/shadow\Necho secret > locked.txt\Nchmod 000 locked.txt\Ncat locked.txt\Nchmod 600 locked.txt\Ncat locked.txt
+  err has 'cat: /etc/shadow: Permission denied'
+  err has 'cat: locked.txt: Permission denied'
+  out is 'secret'
+
+row C-Step07-023
+  setup rm -f locked.txt
+  cwd is ~/practice
+  out empty
+
+row C-Step07-024
+  out empty
+  err is 'cat: /etc/shadow: Permission denied'
+  diag 'cat: /etc/shadow: Permission denied'
+
+row C-Step07-025
+  out empty
+  file /home/learner/practice/locked.txt is 'secret'
+
+row C-Step07-026
+  out empty
+  file /home/learner/practice/locked.txt mode 000
+
+row C-Step07-027
+  out empty
+  err is 'cat: locked.txt: Permission denied'
+  diag 'cat: locked.txt: Permission denied'
+
+row C-Step07-028
+  out empty
+  file /home/learner/practice/locked.txt mode 600
+
+row C-Step07-029
+  out is 'secret'
+  err empty
+
+row C-Step07-030
+  cmd cat locked.txt
+  out is 'secret'
+
+row C-Step07-031
+  cmd cat /etc/shadow; echo $?
+  err has 'Permission denied'
+  out is '1'
+
+# ---------------------------------------------------------------- lynx
+scenario network/lynx user=learner cwd=~/practice
+
+row C-Step07-033 session=tty timeout=40
+  rootsetup : > /var/log/lab/web-google.access
+  cmd lynx http://google.com
+  expect '\(NORMAL LINK\) Use right-arrow or <return> to activate\.' 20
+  screen has 'Google'
+  screen has 'Search'
+  screen has 'Images'
+  screen has 'Google Search'
+  keys q
+  expect 'Are you sure you want to quit' 10
+  keys y
+  file /var/log/lab/web-google.access count 'GET / 200' 1
+
+# ---------------------------------------------------------------- piping a script into bash (harmless script)
+scenario network/foocorp-pipe user=learner cwd=~/practice prepare="clean foocorp-harmless"
+
+row C-Step07-035
+  rootsetup : > /var/log/lab/web-foocorp.access
+  out is 'bad guy: this line could have deleted your files'
+  err has 'HTTP request sent, awaiting response... 200 OK'
+  file /var/log/lab/web-foocorp.access count 'GET /installs/install.sh 200 Wget' 1
+
+row C-Step07-036
+  rootsetup : > /var/log/lab/web-foocorp.access
+  out is 'bad guy: this line could have deleted your files'
+  file /var/log/lab/web-foocorp.access count 'GET /installs/install.sh 200 curl' 1
+
+# ---------------------------------------------------------------- read first, then run (the bad script is only ever displayed)
+scenario network/foocorp-read user=learner cwd=~/practice prepare="clean foocorp-bad-script" guard=bad-script
+
+row C-Step07-037
+  rootsetup : > /var/log/lab/web-foocorp.access
+  err has '% Total'
+  out empty
+  file /home/learner/practice/install.sh is "#!/bin/bash\n# I'm a script from a bad guy, check out the next line!\nrm -rf /*"
+  file /var/log/lab/web-foocorp.access count 'GET /installs/install.sh 200 curl' 1
+
+row C-Step07-038
+  out is "#!/bin/bash\n# I'm a script from a bad guy, check out the next line!\nrm -rf /*"
+  err empty
+  sh test -x /usr/bin/curl -a -d /home/learner/practice
+
+row C-Step07-039
+  lesson foocorp-good-script
+  rootsetup : > /var/log/lab/web-foocorp.access
+  err has '% Total'
+  file /home/learner/practice/install.sh is "#!/bin/bash\n# I'm a script from a good guy.\n# Do some stuff..."
+  file /var/log/lab/web-foocorp.access count 'GET /installs/install.sh 200 curl' 1
+
+row C-Step07-040
+  out is "#!/bin/bash\n# I'm a script from a good guy.\n# Do some stuff..."
+
+row C-Step07-041
+  out empty
+  file /home/learner/practice/install.sh mode 770
+
+row C-Step07-042
+  out empty
+  err empty
+
+# ---------------------------------------------------------------- the same with a file:// address
+scenario network/foocorp-file user=learner cwd=~/practice prepare=clean
+
+row C-Step07-043
+  cmd @rows C-Step07-044 C-Step07-045 C-Step07-046 C-Step07-047 C-Step07-048 C-Step07-049
+  out has "# I'm a script from a bad guy, check out the next line!"
+  out line 'bad guy: this line could have deleted your files'
+  file /home/learner/practice/foocorp/install.sh same /home/learner/practice/install.sh
+
+row C-Step07-044
+  setup rm -rf foocorp install.sh
+  cwd is ~/practice
+  out empty
+
+row C-Step07-045
+  out empty
+  sh test -d /home/learner/practice/foocorp
+
+row C-Step07-046
+  out empty
+  file /home/learner/practice/foocorp/install.sh is "#!/bin/bash\n# I'm a script from a bad guy, check out the next line!\necho \"bad guy: this line could have deleted your files\""
+
+row C-Step07-047
+  out empty
+  err empty
+  file /home/learner/practice/install.sh same /home/learner/practice/foocorp/install.sh
+
+row C-Step07-048
+  out is "#!/bin/bash\n# I'm a script from a bad guy, check out the next line!\necho \"bad guy: this line could have deleted your files\""
+
+row C-Step07-049
+  out is 'bad guy: this line could have deleted your files'
+
+row C-Step07-050
+  cmd cat install.sh\Ncurl -s file://$PWD/foocorp/install.sh | bash
+  out has 'echo "bad guy: this line could have deleted your files"'
+  out line 'bad guy: this line could have deleted your files'
+
+row C-Step07-051
+  cmd printf '%s\n' '#!/bin/bash' "# I'm a script from a good guy." 'echo "installing good stuff"' > foocorp/install.sh\Ncurl -s file://$PWD/foocorp/install.sh > install.sh\Ncat install.sh\Nchmod 770 install.sh\N./install.sh
+  out has "# I'm a script from a good guy."
+  out has 'echo "installing good stuff"'
+  out line 'installing good stuff'
+  file /home/learner/practice/install.sh mode 770
+
+# ---------------------------------------------------------------- smbclient against a real Samba server
+scenario network/smb user=learner cwd=~/practice/winbox-downloads prepare=smb-download
+
+row C-Step07-052
+  rootsetup rm -f /srv/winbox/myshare/*.config
+  out has 'getting file \configs\app.config of size'
+  out has 'getting file \configs\web.config of size'
+  out lacks 'readme.txt'
+  out lacks 'NT_STATUS_'
+  file /home/learner/practice/winbox-downloads/app.config same /srv/winbox/myshare/configs/app.config
+  file /home/learner/practice/winbox-downloads/web.config same /srv/winbox/myshare/configs/web.config
+  file /home/learner/practice/winbox-downloads/readme.txt missing
+
+row C-Step07-053
+  cmd smbclient //winbox/myshare -U myuser%mypassword -W mywindomain -c "prompt;mput *.config;exit"
+  out has 'putting file app.config as \app.config'
+  out has 'putting file web.config as \web.config'
+  out lacks 'NT_STATUS_'
+  file /srv/winbox/myshare/app.config same /home/learner/practice/winbox-downloads/app.config
+  file /srv/winbox/myshare/web.config same /home/learner/practice/winbox-downloads/web.config
+
+# ---------------------------------------------------------------- email
+scenario network/email user=learner cwd=~/practice prepare=email
+
+row C-Step07-054
+  rootsetup rm -f /var/spool/lab-smtp/*
+  out empty
+  err empty
+  sh python3 /book/exercises/linux/labs/network/mailcheck.py /var/spool/lab-smtp --subject 'Possibly corrupted files found...' --from-header 'NoReply <noreply@mycorp.com>' --rcpt alert@mycorp.com --attachment /home/learner/practice/badfiles.csv
+
+# ---------------------------------------------------------------- telnet
+scenario network/telnet-http user=learner cwd=~/practice
+
+row C-Step07-055 session=tty timeout=40
+  expect 'Connected to google\.com\.'
+  screen has 'Trying 127.0.0.2...'
+  screen has "Escape character is '^]'."
+  type GET / HTTP/1.1
+  type
+  expect '^HTTP/1\.1 200 OK$'
+  expect '^Content-Type: text/html'
+  expect '</html>'
+  ctrl ]
+  expect 'telnet> $' 10
+  type quit
+  screen has 'Connection closed.'
+
+scenario network/telnet-smtp user=learner cwd=~/practice
+
+row C-Step07-056 session=tty timeout=40
+  rootsetup rm -f /var/spool/lab-smtp/*
+  expect 'Connected to smtp\.'
+  expect '^220 '
+  type HELO myhost
+  expect '^250 smtp'
+  type MAIL FROM:<myuser@mydomain.com>
+  expect '^250 .*\n[^\n]*\n?.*'
+  type RCPT TO:<youruser@yourdomain.com>
+  type DATA
+  expect '^354 '
+  type This is an email. A single period terminates it.
+  type .
+  expect '^250 OK message queued'
+  type QUIT
+  expect '^221 '
+  screen has 'Trying 127.0.0.5...'
+  screen count '250 ' >=4
+  file /var/spool/lab-smtp/0001.eml has 'This is an email. A single period terminates it.'
+  file /var/spool/lab-smtp/0001.env has 'mail_from=myuser@mydomain.com'
+  file /var/spool/lab-smtp/0001.env has 'rcpt_to=youruser@yourdomain.com'
+
+# ---------------------------------------------------------------- an HTTP server of your own and a hand-typed request
+scenario network/http-loopback user=learner cwd=~/practice prepare=clean
+
+row C-Step07-057
+  cwd is ~/practice
+  out empty
+
+row C-Step07-058
+  out empty
+  file /home/learner/practice/www/hello.txt is 'hello from loopback'
+  cwd is ~/practice/www
+
+row C-Step07-059
+  out empty
+  sh timeout 10 bash -c 'until exec 3<>/dev/tcp/127.0.0.1/8080; do sleep 0.2; done' 2>/dev/null
+
+row C-Step07-060
+  out empty
+  var server re '^[0-9]+$'
+  var server alive
+
+row C-Step07-061
+  out empty
+  err empty
+
+row C-Step07-062
+  out empty
+  err empty
+  sh ss -tn state established '( dport = :8080 )' | grep -q 8080
+
+row C-Step07-063
+  out empty
+  err empty
+
+row C-Step07-064
+  out first 'HTTP/1.0 200 OK'
+  out last 'hello from loopback'
+  out has 'Content-type: text/plain'
+
+row C-Step07-065
+  out empty
+  err empty
+
+row C-Step07-066
+  cmd exec 3<>/dev/tcp/127.0.0.1/8080\Nprintf 'GET /hello.txt HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3\Ncat <&3\Nexec 3>&-
+  out first 'HTTP/1.0 200 OK'
+  out last 'hello from loopback'
+
+row C-Step07-067
+  cmd exec 3<>/dev/tcp/127.0.0.1/8080\Nprintf 'GET /nothing.txt HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3\Ncat <&3\Nexec 3>&-
+  out first 'HTTP/1.0 404 File not found'
+  out has 'Error code: 404'
+
+row C-Step07-068
+  cmd kill "$server"
+  out empty
+  sh for i in $(seq 25); do ss -ltn | grep -q ':8080 ' || exit 0; sleep 0.2; done; exit 1
+  var server dead
+
+# ---------------------------------------------------------------- the pretend SMTP server of the book
+scenario network/smtp-fake user=learner cwd=~/practice prepare=clean
+
+row C-Step07-069
+  cwd is ~/practice
+  out empty
+
+row C-Step07-070
+  out empty
+  file /home/learner/practice/fakesmtp.py has 'import socketserver, sys'
+  file /home/learner/practice/fakesmtp.py has 'server.serve_forever()'
+  shl cd ~/practice && python3 -c 'import ast; ast.parse(open("fakesmtp.py").read())'
+
+row C-Step07-071
+  out empty
+  sh timeout 10 bash -c 'until exec 3<>/dev/tcp/127.0.0.1/2525; do sleep 0.2; done' 2>/dev/null
+
+row C-Step07-072
+  out empty
+  var server re '^[0-9]+$'
+  var server alive
+
+row C-Step07-073
+  out empty
+  err empty
+
+row C-Step07-074
+  out empty
+  sh ss -tn state established '( dport = :2525 )' | grep -q 2525
+
+row C-Step07-075
+  out empty
+  err empty
+
+row C-Step07-076
+  out is "220 localhost fake SMTP ready\n250 OK\n250 OK\n250 OK\n354 End data with <CR><LF>.<CR><LF>\n250 Queued\n221 Bye"
+
+row C-Step07-077
+  out empty
+  err empty
+
+row C-Step07-078
+  cmd exec 3<>/dev/tcp/127.0.0.1/2525\Nprintf 'HELO myhost\r\nMAIL FROM:<me@example.test>\r\nRCPT TO:<you@example.test>\r\nDATA\r\nThis is an email.\r\n.\r\nQUIT\r\n' >&3\Ncat <&3\Nexec 3>&-
+  out is "220 localhost fake SMTP ready\n250 OK\n250 OK\n250 OK\n354 End data with <CR><LF>.<CR><LF>\n250 Queued\n221 Bye"
+
+row C-Step07-079
+  cmd exec 3<>/dev/tcp/127.0.0.1/2525\Nprintf 'HELO\r\nQUIT\r\n' >&3\Ncat <&3\Nexec 3>&-
+  out is "220 localhost fake SMTP ready\n501 HELO needs a host name\n221 Bye"
+
+row C-Step07-080
+  cmd kill "$server"
+  out empty
+  sh for i in $(seq 25); do ss -ltn | grep -q ':2525 ' || exit 0; sleep 0.2; done; exit 1
+  var server dead
+
+# ---------------------------------------------------------------- ssh and scp to the SSH peer (key login)
+scenario network/ssh-login user=learner cwd=~/practice prepare=scp
+
+row C-Step07-081 session=tty timeout=40
+  expect 'myuser@remotehost:~\$ '
+  type whoami
+  expect '^myuser$'
+  type pwd
+  expect '^/home/myuser$'
+  type hostname
+  expect '^remotehost$'
+  screen nore '[Pp]assword'
+  type exit
+  expect 'Connection to remoteserver closed\.'
+
+row C-Step07-082
+  out empty
+  err empty
+  shl test "$(ssh -o BatchMode=yes myuser@remoteserver cat /home/myuser/a.txt)" = "$(cat ~/practice/myfiles/a.txt)"
+  shl test "$(ssh -o BatchMode=yes myuser@remoteserver cat /home/myuser/sub/b.txt)" = "$(cat ~/practice/myfiles/sub/b.txt)"
+
+# ---------------------------------------------------------------- first connection: fingerprint question, then password
+scenario network/ssh-first user=learner cwd=~/practice prepare=ssh-first-connection
+
+row C-Step07-083 session=tty timeout=40
+  expect "The authenticity of host 'remotehost \(" 20
+  expect 'ED25519 key fingerprint is SHA256:[A-Za-z0-9+/]+' 5
+  expect 'Are you sure you want to continue connecting' 5
+  type yes
+  expect "Warning: Permanently added 'remotehost'" 10
+  expect "myuser@remotehost's password:" 10
+  type mypassword
+  expect 'myuser@remotehost:~\$ ' 15
+  shl ssh-keygen -F remotehost
+  wait none
+
+row C-Step07-084 session=tty timeout=30
+  cmd exit
+  ends C-Step07-083
+  screen has 'Connection to remotehost closed.'
+
+# ---------------------------------------------------------------- rsync to the SSH peer
+scenario network/rsync-remote user=learner cwd=~/practice prepare=rsync-remote
+
+row C-Step07-085
+  out has 'sending incremental file list'
+  out has 'deleting extra.txt'
+  out has 'index.html'
+  out has 'css/site.css'
+  out re 'sent \d+ bytes\s+received \d+ bytes'
+  shl test "$(ssh -o BatchMode=yes myuser@mysite.com 'cd public_html && find . -type f | sort | tr "\n" " "')" = "./css/site.css ./index.html "
+  shl test "$(ssh -o BatchMode=yes myuser@mysite.com cat public_html/index.html)" = "<h1>home</h1>"
+
+# ---------------------------------------------------------------- rsync to a local folder
+scenario network/rsync-local user=learner cwd=~/practice prepare=rsync-local
+
+row C-Step07-086
+  out has 'sending incremental file list'
+  out has 'deleting extra.txt'
+  file /var/nginx/staging/website/index.html same /home/learner/dev/website/index.html
+  file /var/nginx/staging/website/css/site.css same /home/learner/dev/website/css/site.css
+  file /var/nginx/staging/website/extra.txt missing
+  file /var/nginx/staging/website/.git missing
+  file /var/nginx/staging/website/.bak missing
+
+# ---------------------------------------------------------------- rsync practice on two scratch directories
+scenario network/rsync-practice user=learner cwd=~/practice prepare=clean
+
+row C-Step07-087
+  cmd @rows C-Step07-088 C-Step07-089 C-Step07-090 C-Step07-091 C-Step07-092 C-Step07-093 C-Step07-094 C-Step07-095
+  out has '(DRY RUN)'
+  out line 'directories match'
+  file /home/learner/practice/staging/css/site.css same /home/learner/practice/website/css/site.css
+
+row C-Step07-088
+  setup rm -rf website staging
+  cwd is ~/practice
+  out empty
+
+row C-Step07-089
+  out empty
+  sh test -d /home/learner/practice/website/css -a -d /home/learner/practice/staging
+
+row C-Step07-090
+  out empty
+  file /home/learner/practice/website/index.html is '<h1>home</h1>'
+
+row C-Step07-091
+  out empty
+  file /home/learner/practice/website/css/site.css is 'body {}'
+
+row C-Step07-092
+  out has 'css/site.css'
+  out has 'index.html'
+  out re '\(DRY RUN\)$'
+  sh test -z "$(ls /home/learner/practice/staging)"
+
+row C-Step07-093
+  out empty
+  err empty
+
+row C-Step07-094
+  out empty
+  file /home/learner/practice/staging/index.html same /home/learner/practice/website/index.html
+  file /home/learner/practice/staging/css/site.css same /home/learner/practice/website/css/site.css
+
+row C-Step07-095
+  out is 'directories match'
+
+row C-Step07-096
+  setup rm -rf staging && mkdir staging
+  cmd @rows C-Step07-092 C-Step07-093 C-Step07-094 C-Step07-095
+  out order 'css/site.css' 'index.html' '(DRY RUN)' 'directories match'
+  out line 'directories match'
+
+row C-Step07-097
+  cmd echo stray > staging/extra.txt\Nrsync --dry-run --recursive --verbose --delete website/ staging
+  out has 'deleting extra.txt'
+  out re '\(DRY RUN\)$'
+  file /home/learner/practice/staging/extra.txt exists
+
+row C-Step07-098
+  cmd rsync --recursive --verbose --delete website/ staging
+  out has 'deleting extra.txt'
+  file /home/learner/practice/staging/extra.txt missing
+  shl cd ~/practice && diff -r website staging
+
+row C-Step07-099
+  setup rm -rf staging && mkdir staging
+  cmd rsync --recursive website staging
+  out empty
+  file /home/learner/practice/staging/website/index.html exists
+  file /home/learner/practice/staging/website/css/site.css exists
+  file /home/learner/practice/staging/index.html missing
+
+# ---------------------------------------------------------------- reading the network settings
+scenario network/config user=learner cwd=~/practice
+
+row C-Step07-100
+  out has 'lo: flags=73<UP,LOOPBACK,RUNNING>'
+  out has 'inet 127.0.0.1  netmask 255.0.0.0'
+  out re '^eth0: flags=.*<UP,BROADCAST,RUNNING,MULTICAST>'
+
+row C-Step07-101
+  out line 'nameserver 127.0.0.1'
+
+row C-Step07-102
+  out re '^127\.0\.0\.1\s+localhost$'
+
+row C-Step07-103
+  cmd @rows C-Step07-104 C-Step07-105 C-Step07-106
+  out has '1: lo: <LOOPBACK,UP,LOWER_UP>'
+  out line 'nameserver 127.0.0.1'
+  out re '^127\.0\.0\.1\s+localhost$'
+
+row C-Step07-104
+  out re '^1: lo: <LOOPBACK,UP,LOWER_UP>'
+  out re '^\s+inet 127\.0\.0\.1/8 '
+
+row C-Step07-105
+  out line 'nameserver 127.0.0.1'
+
+row C-Step07-106
+  out re '^127\.0\.0\.1\s+localhost$'
+
+row C-Step07-107
+  cmd @rows C-Step07-104 C-Step07-105 C-Step07-106
+  out re '^\s+inet 127\.0\.0\.1/8 '
+  out line 'nameserver 127.0.0.1'
+  out re '^127\.0\.0\.1\s+localhost$'
+
+row C-Step07-108
+  cmd ip addr
+  out re '^1: lo: '
+  out re '^\s+inet 127\.0\.0\.1/8 '
+  out re '^2: eth0.*\n(.*\n)*?\s+inet (?!127)[0-9.]+/[0-9]+ .*scope global'
+
+row C-Step07-109
+  cmd ifconfig lo
+  out re '^lo: flags=73<UP,LOOPBACK,RUNNING>'
+  out has 'inet 127.0.0.1  netmask 255.0.0.0'
