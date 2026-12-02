@@ -281,7 +281,9 @@ this:
 **Try it:** the book has a practice directory so you can type these commands safely. The practice
 files are not inside the PDF or EPUB; they live in the book's GitHub repository. If you only have
 a printed or downloaded copy, run `git clone https://github.com/dullroar/ten-steps-to-linux-survival`
-and `cd ten-steps-to-linux-survival`. That folder is the "book directory" in every "Try it". *Start*
+and `cd ten-steps-to-linux-survival`. In the Docker practice lab, which has no network, clone the
+copy that the lab carries instead: `git clone /opt/lab/start/ten-steps-to-linux-survival.git && cd
+ten-steps-to-linux-survival`. That folder is the "book directory" in every "Try it". *Start*
 the practice directory from the book directory with `bash exercises/linux/workspace.sh start`, then
 `cd "$(bash exercises/linux/workspace.sh path)"`. Run `ps -AH > tree.txt`. Your list will differ
 from the one above, but it must begin with the same `PID TTY TIME CMD` header, and `grep bash
@@ -345,6 +347,11 @@ On Windows there are generally two ways to establish SSH sessions with "UNIX" sy
 
 \drnet{ssh}
 \drunx{Cygwin}
+
+**Note:** The third line does not do what it looks like. The `user%password` form belongs to
+`smbclient`, not to `ssh`. OpenSSH takes `myuser%mypassword` as the user name, asks for the password
+of that account (which does not exist) and ends with `Permission denied`. Type the password at the
+prompt instead.
 
 **Try it:** the practice machine has no remote host, but `ssh -G` only reads the configuration and
 makes no connection. Run `ssh -G remotehost | grep '^hostname'` and you see `hostname remotehost`.
