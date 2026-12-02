@@ -1,6 +1,6 @@
 ---
 id: 08-audit-admin
-status: pending
+status: done
 depends_on: [01-coverage-contract]
 touches:
   - exercises/linux/coverage/catalog/admin.tsv
@@ -9,7 +9,7 @@ gate: python3 exercises/linux/coverage/check.py audit admin
 requirements: [R1, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "Gate: python3 exercises/linux/coverage/check.py audit admin -> audit ok: admin, 120 rows, 0 problems (2026-12-01). By kind: exercise 89, error 8, variation 8, check 8, keys 2, output 2, blocked 2, script 1 (Step10.md 102 rows, Appendices.md 18). Step10.md and Appendices.md are identical at b30be8b and now, so base_loc equals cur_loc. Blocked: C-Step10-055 (sudo reboot) and C-Step10-056 (sudo shutdown -h now). Difficult row: C-Appendices-017 (Appendices.md:523, the installrdp script): dated packages and a dead git:// URL, plus sudo echo redirections that fail for a non-root user; the lab needs a root environment, a local apt repository, a local git repository and a real CMake source tree."
 ---
 
 # Inventory the reader actions in Step10.md, Appendices.md
