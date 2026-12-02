@@ -1,6 +1,6 @@
 ---
 id: 14-lab-editor
-status: pending
+status: in_progress
 depends_on: [09-reader-image]
 touches:
   - Step06.md
@@ -22,4 +22,4 @@ Run each sequence from its printed starting state. Supply input and check the re
 
 ## Resume notes
 
-Record the last verified result and the next action here if interrupted.
+Last verified 2026-12-01: `bash exercises/linux/env/docker.sh check editor` twice (4m14s, 3m04s): replay 126 rows run, 0 failed, 0 bound rows without a scenario; legacy vi group 10/10 ok; no containers left. The only failure is `check.py results`: C-Step06-033 (`action` is `$`, which check.py splits away, so no command can be related to it; the replay itself passes the row: `$` lands on 1,30). Blocked on an orchestrator decision: allow the catalog `action` of C-Step06-033 to be reworded (for example `$ (dollar sign)`), or fix `related()` in check.py. Next action once decided: rerun the gate twice, set status done, fill evidence.
