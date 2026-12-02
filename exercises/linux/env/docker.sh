@@ -93,10 +93,10 @@ group_image() { # GROUP -> prints the image to use
 }
 
 # ---- per-invocation resources -------------------------------------------------
-RUN_KEY=""; PFX=""; NET=""; USE_NET=0; LABELS=()
+RUN_KEY=""; PFX=""; NET=""; USE_NET=0; LABELS=(); PEER_ALIASES=" "
 begin_run() { # KEY: unique per invocation unless a stable key is given
     RUN_KEY=${1:-$(date +%s)-$$-$RANDOM}
-    PFX=tsl-$RUN_KEY; NET=$PFX-net; USE_NET=0
+    PFX=tsl-$RUN_KEY; NET=$PFX-net; USE_NET=0; PEER_ALIASES=" "
     LABELS=(--label io.tensteps.lab.owner=ten-steps-linux --label "io.tensteps.lab.run=$RUN_KEY" --label "io.tensteps.lab.suite=${LAB_SUITE:-none}")
 }
 cleanup_rc=0
@@ -166,7 +166,7 @@ container_args() { # KIND AS "GROUPS" [extra caps...]
 
 # ---- peers: containers on a private --internal network ----------------------------
 peers_up() { # GROUP... (image per group)
-    local g n d img aliases a args t end ids=()
+    local g n d img aliases a args t end dup
     for g in "$@"; do
         for n in $(peer_names "$g"); do
             if [ $USE_NET = 0 ]; then
@@ -176,6 +176,11 @@ peers_up() { # GROUP... (image per group)
             fi
             d=$(labs_host)/$g/peers/$n
             aliases=$(conf_get "$d/peer.conf" alias "$n")
+            # Two labs may ship the same peer (start reuses the network lab's SSH host). One name must
+            # reach one host, or the host key would change between two connections: start it once.
+            dup=0; for a in ${aliases//,/ }; do case $PEER_ALIASES in *" $a "*) dup=1 ;; esac; done
+            if [ $dup = 1 ]; then say "peer: $g/$n shares its names with a peer that is already up; not started twice"; continue; fi
+            for a in ${aliases//,/ }; do PEER_ALIASES+="$a "; done
             args=(); for a in ${aliases//,/ }; do args+=(--network-alias "$a"); done
             img=$(group_image "$g")
             say "peer: $g/$n aliases $aliases"
@@ -204,8 +209,30 @@ peers_down() { # stop peers politely, check exit status of their stop hook
 }
 
 # ---- machines: a disposable container whose PID 1 is the lab's own init ---------------
-SUPERVISORS=()
-stop_supervisors() { local p; for p in "${SUPERVISORS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null; done; SUPERVISORS=(); }
+supervise() { # NAME STATEDIR MAXBOOTS   (internal: "docker.sh __supervise ...")
+    # Restart the machine after a reboot (exit 129). Halt (130), 0 and anything else leave it down.
+    local name=$1 sd=$2 max=$3 code b
+    trap '' HUP
+    echo $$ > "$sd/supervisor.pid"
+    while :; do
+        code=$(docker wait "$name" 2>/dev/null) || exit 0
+        echo "$(date +%H:%M:%S) exit $code" >> "$sd/log"
+        if [ "$code" = 129 ]; then
+            b=$(cat "$sd/boots"); [ "$b" -lt "$max" ] || exit 0
+            echo $((b + 1)) > "$sd/boots"
+            docker start "$name" >/dev/null 2>&1 || exit 0
+        else
+            echo "$code" > "$sd/last-exit"; exit 0
+        fi
+    done
+}
+supervisor_pid() { # STATEDIR -> prints the pid and returns 0 if the supervisor runs
+    local p; p=$(cat "$1/supervisor.pid" 2>/dev/null) || return 1
+    [ -n "$p" ] && kill -0 "$p" 2>/dev/null && echo "$p"
+}
+stop_supervisors() { # the supervisors of this run's machines (a failed "up" cleans up after itself)
+    local f; for f in "$STATE/machines/$PFX-m-"*/supervisor.pid; do [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null; done; return 0
+}
 machine_dir() { echo "$(labs_host)/$1/machines/$2"; }
 machine_names() { local d; for d in "$(labs_host)/$1"/machines/*/; do [ -d "$d" ] && basename "$d"; done 2>/dev/null; }
 mname() { echo "$PFX-m-$1-$2"; }
@@ -236,18 +263,11 @@ machine_up() { # GROUP NAME
     docker create --name "$name" --entrypoint "$init" --stop-signal "$stop_sig" --stop-timeout 20 \
         "${a[@]}" "${extra[@]}" -e "LAB_GROUP=$g" -e "LAB_MACHINE=$n" "$img" >/dev/null || die "cannot create machine $g/$n"
     docker start "$name" >/dev/null || die "cannot start machine $g/$n"
-    ( trap '' HUP; while :; do
-          code=$(docker wait "$name" 2>/dev/null) || exit 0
-          echo "$(date +%H:%M:%S) exit $code" >> "$sd/log"
-          if [ "$code" = 129 ]; then
-              b=$(cat "$sd/boots"); [ "$b" -lt "${LAB_MACHINE_MAX_BOOTS:-20}" ] || exit 0
-              echo $((b + 1)) > "$sd/boots"
-              docker start "$name" >/dev/null 2>&1 || exit 0
-          else
-              echo "$code" > "$sd/last-exit"; exit 0
-          fi
-      done ) >/dev/null 2>&1 &
-    SUPERVISORS+=($!); echo $! > "$sd/supervisor.pid"
+    # The restart supervisor is a program of its own in its own session (setsid): it must outlive
+    # this command, the shell that ran it and the terminal that shell had. It writes its own pid.
+    rm -f "$sd/supervisor.pid"
+    setsid nohup "$self" __supervise "$name" "$sd" "${LAB_MACHINE_MAX_BOOTS:-20}" </dev/null >/dev/null 2>&1 &
+    end=$((SECONDS + 10)); until [ -s "$sd/supervisor.pid" ]; do [ $SECONDS -ge $end ] && break; sleep 0.1; done
     machine_wait_ready "$g" "$n" "$(conf_get "$d/machine.conf" timeout 60)" || { docker logs "$name" >&2 2>&1; die "machine $g/$n did not become ready"; }
 }
 machine_exec() { # GROUP NAME AS [-t] -- CMD...
@@ -276,6 +296,10 @@ machine_wait() { # GROUP NAME state STATE T | boots N T | ready T
         ready) machine_wait_ready "$g" "$n" "$1" ;;
     esac
 }
+machine_instance() { # one machine name for each user and each checkout; LAB_MACHINE_INSTANCE overrides it
+    if [ -n "${LAB_MACHINE_INSTANCE:-}" ]; then echo "$LAB_MACHINE_INSTANCE"
+    else echo "reader-$(id -u)-$(printf '%s' "$repo" | sha256sum | cut -c1-6)"; fi
+}
 machine_cmd() { # reader-facing: docker.sh machine up|shell|exec|status|state|boots|wait|down GROUP [NAME]
     local sub=${1:-}; shift || true
     local as=learner
@@ -287,7 +311,7 @@ machine_cmd() { # reader-facing: docker.sh machine up|shell|exec|status|state|bo
     if [ -z "$n" ]; then n=$(machine_names "$g" | head -1); fi
     [ -n "$n" ] || die "lab $g declares no machine" 66
     resolve_tag
-    begin_run "${LAB_MACHINE_INSTANCE:-reader}-${TAG#*:}-$g"   # stable key: the reader finds it again
+    begin_run "$(machine_instance)-${TAG#*:}-$g"   # stable key: the reader finds it again
     # A reader machine outlives this command: only "down" (or a failed "up") removes it.
     case $sub in
         up)
@@ -301,11 +325,13 @@ machine_cmd() { # reader-facing: docker.sh machine up|shell|exec|status|state|bo
         exec)  RUN_KEY=""; [ "${1:-}" = -- ] && shift; machine_exec "$g" "$n" "$as" -- "$@"; exit $? ;;
         status) RUN_KEY=""; echo "state $(machine_state "$g" "$n") boots $(machine_boots "$g" "$n") exit-code $(docker inspect -f '{{.State.ExitCode}}' "$(mname "$g" "$n")" 2>/dev/null || echo -)"; exit 0 ;;
         state)  RUN_KEY=""; machine_state "$g" "$n"; exit 0 ;;
+        name)   echo "$(mname "$g" "$n")"; RUN_KEY=""; exit 0 ;;
+        supervisor) RUN_KEY=""; supervisor_pid "$(mstate_dir "$g" "$n")"; exit $? ;;
         boots)  RUN_KEY=""; machine_boots "$g" "$n"; exit 0 ;;
         wait)   RUN_KEY=""; machine_wait "$g" "$n" "$@"; exit $? ;;
         down) [ -f "$(mstate_dir "$g" "$n")/supervisor.pid" ] && kill "$(cat "$(mstate_dir "$g" "$n")/supervisor.pid")" 2>/dev/null
               peers_down >/dev/null 2>&1 || true; cleanup_run; rm -rf "$(mstate_dir "$g" "$n")"; RUN_KEY=""; exit $cleanup_rc ;;
-        *) die "usage: docker.sh machine up|shell|exec|status|state|boots|wait|down GROUP [NAME]" 64 ;;
+        *) RUN_KEY=""; die "usage: docker.sh machine up|shell|exec|status|state|name|supervisor|boots|wait|down GROUP [NAME]" 64 ;;
     esac
 }
 
@@ -604,8 +630,20 @@ cmd_selftest() {
     ( LAB_LABS_DIR=$ST "$self" check selftest >"$STATE/par2.log" 2>&1 ) & local p2=$!
     wait $p1; local r1=$?; wait $p2; local r2=$?
     [ $r1 = 0 ] && [ $r2 = 0 ] && ok "two concurrent checks passed" || { bad "concurrent checks failed ($r1 $r2); see $STATE/par*.log"; }
-    # 6. nothing of this suite is left over
-    left=$(docker ps -aq --filter "label=io.tensteps.lab.suite=$suite"; docker network ls -q --filter "label=io.tensteps.lab.suite=$suite")
+    # 6. the reader path of a lab machine (admin): up from a shell that exits, a PTY session, reboot comes
+    #    back, halt stays down, down cleans up. Also: the default machine name is per user and checkout.
+    local nm uid h
+    uid=$(id -u); h=$(printf '%s' "$repo" | sha256sum | cut -c1-6)
+    nm=$(env -u LAB_MACHINE_INSTANCE "$self" machine name admin box 2>/dev/null)
+    case $nm in tsl-reader-"$uid"-"$h"-*-admin-m-admin-box) ok "default machine name carries the user id and a checkout hash ($nm)" ;; *) bad "default machine name is $nm" ;; esac
+    nm=$(LAB_MACHINE_INSTANCE=mine "$self" machine name admin box 2>/dev/null)
+    case $nm in tsl-mine-*-admin-m-admin-box) ok "LAB_MACHINE_INSTANCE overrides the name" ;; *) bad "override gives $nm" ;; esac
+    out=$(LAB_MACHINE_INSTANCE=$suite LAB_LABS_DIR=$LABS_DIR_DEFAULT python3 -I "$here/reader_machine_test.py" "$self" admin box 2>&1); st=$?
+    echo "$out" | sed 's/^/     /' >&2
+    [ $st = 0 ] && ok "reader machine test passes" || bad "reader machine test failed ($st)"
+    LAB_MACHINE_INSTANCE=$suite "$self" machine down admin box >/dev/null 2>&1
+    # 7. nothing of this suite is left over
+    left=$(docker ps -aq --filter "label=io.tensteps.lab.suite=$suite" ; docker ps -aq --filter "name=tsl-$suite-"; docker network ls -q --filter "label=io.tensteps.lab.suite=$suite")
     [ -z "$left" ] && ok "no container of this suite is left" || bad "left over: $left"
     [ $rc = 0 ] && say "selftest: PASS" || say "selftest: FAIL"
     return $rc
@@ -619,6 +657,7 @@ case $cmd in
     root)     cmd_shell --rootenv "$@" ;;
     run)      cmd_run "$@" ;;
     machine)  need_docker; machine_cmd "$@" ;;
+    __supervise) supervise "$@" ;;
     check)    cmd_check "$@" ;;
     test)     cmd_test ;;
     smoke)    cmd_smoke ;;

@@ -133,6 +133,8 @@ sudo shutdown -h now                                      # the machine stops an
 bash exercises/linux/env/docker.sh machine down GROUP     # remove it
 ```
 
+`sudo reboot` ends your session and the machine boots again by itself, even after the shell that ran `machine up` has exited or its terminal is closed: the launcher starts a small restart supervisor of its own (a separate process in its own session) that waits for the machine and starts it again only after a reboot. `sudo shutdown -h now` ends the session and the machine stays down until you run `machine up` again (after `machine down`). Each user and each checkout gets its own machine: the default name carries your user id and a short hash of the checkout path. To choose the name yourself set `LAB_MACHINE_INSTANCE`. `machine name GROUP` prints the container name. The test `reader_machine_test.py` (run by `docker.sh selftest`) follows these commands on a real terminal.
+
 Files you change outside `/run` and `/tmp` survive a reboot. Processes and files in `/run` and `/tmp` do not. `machine down` is the cleanup.
 
 ### Check the lab

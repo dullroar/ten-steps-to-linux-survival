@@ -31,6 +31,10 @@ PING fd-fp3.wg1.b.yahoo.com (98.138.253.109) 56(84) bytes of data.
 rtt min/avg/max/mdev = 59.933/62.581/70.935/3.191 ms
 ```
 
+**Note:** In the practice lab there is no internet, so the sites named in this chapter (`www.yahoo.com`,
+`google.com`, `foocorp.com` and the like) answer from small stand-ins on your own machine. You may see
+`127.0.0.2` where the book shows a public address. The commands and the way you read them stay the same.
+
 One difference with `ping` is that by default in Linux `ping` doesn't stop until the user presses
 `Ctrl-C` (which sends the [`SIGINT` interrupt](https://en.wikipedia.org/wiki/Unix_signal) to the
 program). In this way it acts more like `ping -t` in `CMD.EXE` Also, be aware that on Cygwin `ping`
