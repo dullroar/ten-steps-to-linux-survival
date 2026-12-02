@@ -4,13 +4,14 @@
 set -eu
 . "$(dirname "$(readlink -f "$0")")/../../lib/accounts.sh"
 lab_ensure_myuser
+grp=$(id -gn myuser)   # mygroup in the common image (files lab), myuser if the account is made here
 share=/srv/winbox/myshare
 rm -rf /srv/winbox
-install -d -o myuser -g myuser -m 0755 /srv/winbox "$share" "$share/configs"
+install -d -o myuser -g "$grp" -m 0755 /srv/winbox "$share" "$share/configs"
 printf '<configuration>\n  <app name="lab"/>\n</configuration>\n' > "$share/configs/app.config"
 printf '<configuration>\n  <web port="80"/>\n</configuration>\n' > "$share/configs/web.config"
 printf 'not a config file\n' > "$share/configs/readme.txt"
-chown -R myuser:myuser "$share"
+chown -R "myuser:$grp" "$share"
 mkdir -p /var/log/lab/samba /run/samba /var/lib/samba/private /var/cache/samba /var/lock/samba
 cat > "$LAB_SERVICE_DIR/smb.conf" <<C
 [global]
