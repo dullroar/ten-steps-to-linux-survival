@@ -1,0 +1,8 @@
+# Packages of the operations lab (Step08 processes and logs, Step09 man, info, apropos).
+# groff supplies man7/groff_man.7, which `man man` includes (groff-base alone prints
+# "man: can't resolve man7/groff_man.7" on stderr).
+groff
+# A section 5 manual page whose one-line description holds the word "edit":
+# editorconfig-format (5) - EditorConfig File Format. It gives `apropos edit | grep "(5)"`
+# a real line (the Ubuntu base has none).
+editorconfig
