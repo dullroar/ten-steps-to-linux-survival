@@ -1,0 +1,147 @@
+# Container verification record
+
+Run me when: you review whether the printed Linux examples were replayed in the reader image, or you change the lab, the catalog or a chapter. This record is the result of step 18 (`18-combined-replay`) of the plan `docker-self-study`. It sits beside the older [verification.md](verification.md), which describes the first plan (commit `8fa3620`, host replay) and stays as a regression record.
+
+The record states what ran, in which image and with what result. It does not repeat the lab READMEs; each lab README (`labs/GROUP/README.md`) lists that lab's lessons, fixtures and adaptations. The coverage contract is `coverage/README.md`. Date of the replay: 2026-12-02.
+
+## Result
+
+| Item | Value |
+| --- | --- |
+| Catalog rows (7 shards) | 1156 (the frozen shards at step 09 had 1153; the labs added three rows: C-Step05-055, C-Step08-056, C-Appendices-019) |
+| Rows with a replay result | 1100 (every bound row: kinds exercise, error, script, keys, variation and check) |
+| Rows with a stated disposition and no action | 56 (artwork 2, narrative 15, platform-excluded 8, glossary 2, output 29: displayed output that the bound rows prove) |
+| Passing replay rows | 1100 of 1100 (`status pass`, at least one real assertion, the catalog's expected status) |
+| Intended-error rows (the printed failure, asserted by its own status and diagnostic) | 41, all passing |
+| `blocked` rows, exit status 2 rows | 0, 0 |
+| Legacy case suite in the image (`verify.py --all`) | 91 cases, 12 of 12 groups pass |
+| `test_verify.py` in the image | 15 tests pass |
+| Unresolved items | none |
+
+Totals per group. "Baseline" is the frozen catalog of the audit steps (git commit `e65a6f7`); "current" is the catalog at the end of this step. No baseline row was deleted, renumbered or moved to another kind (`git diff` of the shards, checked by script: the id and `base_loc` of every baseline row are unchanged, and no row changed `kind`).
+
+| Group | Baseline rows | Current rows | New rows | Replayed (bound) | Intended errors | Rows with no action |
+| --- | --- | --- | --- | --- | --- | --- |
+| start | 104 | 104 | 0 | 94 | 4 | 10 (artwork 2, platform-excluded 7, narrative 1) |
+| files | 386 | 386 | 0 | 379 | 14 | 7 (narrative 6, platform-excluded 1) |
+| search | 189 | 190 | 1 (C-Step05-055) | 188 | 7 | 2 (`output`) |
+| editor | 151 | 151 | 0 | 126 | 1 | 25 (narrative 4, glossary 2, output 19 that only show screens already proven by the key rows) |
+| network | 109 | 109 | 0 | 107 | 3 | 2 (`output`) |
+| operations | 94 | 95 | 1 (C-Step08-056) | 87 | 4 | 8 (narrative 4, output 4) |
+| admin | 120 | 121 | 1 (C-Appendices-019) | 119 | 8 | 2 (`output`) |
+| all | 1153 | 1156 | 3 | 1100 | 41 | 56 |
+
+The kind of every row is listed in `coverage/catalog/GROUP.tsv`; the checker (`coverage/check.py results all REPORT`) prints the counts by kind: start 104 (artwork 2, check 12, error 4, exercise 56, keys 11, narrative 1, platform-excluded 7, script 5, variation 6); files 386 (check 23, error 14, exercise 316, keys 5, narrative 6, platform-excluded 1, script 5, variation 16); search 190 (check 12, error 7, exercise 146, keys 1, output 2, script 2, variation 20); editor 151 (check 12, error 1, exercise 29, glossary 2, keys 69, narrative 4, output 19, variation 15); network 109 (check 9, error 3, exercise 74, keys 7, output 2, script 1, variation 13); operations 95 (check 6, error 4, exercise 58, keys 8, narrative 4, output 4, variation 11); admin 121 (check 8, error 8, exercise 92, keys 2, output 2, script 1, variation 8).
+
+Rows without an action were all read again in this step. Each one is artwork, a Windows or BSD transcript, a sentence that names a tool and asks for nothing, output that another row proves, or advice to browse the Internet. None hides a Linux command with operands. The reason text of C-Step02-200 pointed at line numbers that a chapter edit had moved; it now names the bound rows C-Step02-201, -220 and -221.
+
+## Tools and images
+
+| Tool | Version or ID |
+| --- | --- |
+| Reader image (this tree before this record) | `tsl-reader:22724338bd451c28`, image ID `sha256:da49213a3405c61605d9b1a38d13e10d8bca68569936535efef78c676e4047a0`. The tag is a hash of the book sources, `samples/` and `exercises/`, so adding this record changes it; the step file lists the tag of the final gate run. |
+| Admin layer image | `tsl-lab-admin:885887d003ad7c20` (built from the reader image; `traceroute` purged, real `finit`) |
+| Base | `ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b` |
+| OS in the image | Ubuntu 24.04.5 LTS |
+| Bash, Python | 5.2.21(1)-release, 3.12.3 |
+| vi | `vim.basic`, vim 9.1.0016 |
+| coreutils, findutils, grep, tar | 9.4-3ubuntu6.3, 4.9.0-5build1, 3.11-4build1, 1.35+dfsg-3ubuntu0.4 |
+| procps, man-db, info | 4.0.4-4ubuntu3.3, 2.12.0-4build2, 7.1-3build2 |
+| openssh-client, curl, sudo | 9.6p1-3ubuntu13.20, 8.5.0-2ubuntu10.16, 1.9.15p5 |
+| zip, unzip | 3.0-13ubuntu0.3, 6.0-28ubuntu4.1 |
+| Docker engine and CLI on the host | 29.10.0 (build fdd4b8e) |
+
+`bash exercises/linux/env/docker.sh info` prints the tag, the image ID, the base digest and these versions for the current tree.
+
+## What ran
+
+| Command | Result |
+| --- | --- |
+| `python3 exercises/linux/coverage/check.py audit all` | ok, 1156 rows, 0 problems (after the last chapter and catalog edit) |
+| `bash exercises/linux/env/docker.sh smoke` | PASS |
+| `bash exercises/linux/env/docker.sh test` | PASS (workspace test, `test_verify.py`, `verify.py --all`, dispatcher self-test) |
+| `bash exercises/linux/env/docker.sh check all` | PASS; run several times (see the step file for each run) |
+| `python3 exercises/linux/check_inventory.py` | inventory ok: 283 entries |
+| `python3 exercises/linux/coverage/test_check.py`, `python3 course/test_check.py`, `python3 scripts/check_context.py` | pass |
+| `python3 exercises/linux/check_book.py` | not run: this machine has no `xelatex` or `makeindex` (the publishing gates of steps 23 and 24 own it) |
+
+The first `check all` on the merged branch (before any repair) failed only for the network group, see integration defect 1 below.
+
+## Two reader sessions in different orders
+
+Session A ran `docker.sh check all` (groups start, files, search, editor, network, operations, admin, then the legacy suite and the merged results check). Session B ran at the same time, one `docker.sh check GROUP` after the other in the reverse order (admin, operations, network, editor, search, files, start). Each session had its own run keys, containers, networks and report folders. Both passed. The seven report pairs were compared row by row on status, assertion count, expected status, observed status, command and scenario: 1100 rows in each session, 0 differences, and no container, network or volume of either run was left over.
+
+## Interactive session on a real terminal
+
+`docker.sh shell` was driven on a pseudo-terminal (`env/pty_drive.py`, the same driver as the smoke test): identity (`learner`, uid 1000, `~/practice`), `lab list`, `lab list files`, `lab prepare` for one lesson of every group (start samples, files listing, search scratch, editor words, network clean, operations decoy, admin etc), one intended error (`cat /nonexistent/file`, status 1, `No such file or directory`), `lab reset` and the restored `Foo/a`, a refused `sudo -n true` (status 1), and `exit`. 15 of 15 steps passed. `docker.sh root admin` was entered once: `root`, `sudo -n id -un`, `lab prepare admin etc`, `traceroute` absent, `apt-get` present. Every lesson of every group was also prepared as the learner in the order printed by `lab list` and in reverse order, with no failure.
+
+## Integration defects found and repaired in this step
+
+1. Network group failed on the merged branch (`services/50-smb/start` died with `install: invalid group 'myuser'`). The files lab's `build.sh` makes the account `myuser` in the common image with the primary group `mygroup`; the Samba start script assumed a group `myuser`. Fixed in `labs/network/services/50-smb/start` (use `id -gn myuser`). Both rows stay true: `cd ~myuser` and `mygroup` listings (files), `smbclient` as `myuser`/`mypassword` and `ssh` as `myuser` on the peer (network, start).
+2. A lab machine started the way a reader starts it did not come back after `sudo reboot` (the restart supervisor was a background subshell in the process group of the launching shell; it died with that group). The supervisor is now a program of its own (`docker.sh __supervise`) started with `setsid`, so it outlives the shell and its terminal. Proof: `env/reader_machine_test.py` (part of `docker.sh selftest`) follows the printed reader commands. Before the repair (old launcher): after `machine up` from a shell whose process group was then killed, `sudo reboot` left the machine `exited`, status 129, boot 1. After: running, boot 2. The test then re-enters on a PTY (marker in the persistent layer is still there, marker in `/tmp` is gone, PID 1 is newer), types `sudo shutdown -h now`, observes the session end, the machine `exited` with status 130 and still two boots 20 seconds later, a refused `machine shell` with a hint, and `machine down` removing the container and the supervisor. Also found: an unknown `machine` sub-command removed the machine (the cleanup trap kept the run key); now it prints the usage and leaves the machine alone.
+3. The default machine name was shared (`reader-...`). It is now `reader-UID-HASH` (user id and the first six hex digits of the SHA-256 of the checkout path). `LAB_MACHINE_INSTANCE` still overrides it. `docker.sh machine name GROUP` prints it. The self-test checks both forms.
+4. Step07 had no note that public names resolve to lab stand-ins. One short note was added after the first example (`ping www.yahoo.com`) and nowhere else. Shard locators of Step07 moved by four lines and were updated; the network group passes again.
+5. `docker.sh shell all` started two peers (the network lab's and the start lab's, the same SSH host) with the same names, so `remotehost` could reach either one with a different host key. The launcher now starts a peer only if none of its names is taken in that run.
+6. The dispatcher self-test case "check start fails while labs/start is absent" was stale since the start lab exists. It now runs against the fixture folder, which has no start lab.
+
+## Checks for competing names, ports, accounts, cwd and stale images
+
+Services and loopback addresses of the network lab (DNS on 127.0.0.1, stand-ins for google.com and yahoo.com on 127.0.0.2, foocorp.com on 127.0.0.3, Samba on 127.0.0.4, SMTP on 127.0.0.5, plus the web, whois and apt services) belong to one lab; no other lab has a service. The peers share their names (defect 5, repaired). Accounts: `learner` (1000), `myuser`/`mygroup` (files build; the network lab reuses it), `git` (files root setup), the peer's accounts; no other lab creates an account. `/var/log/dmesg` is written by the files lab and extended by exactly one line by the operations lab (the build order is the directory name order; the operations build fails if the file is missing or holds more than one line with `error`, and both labs assert their view of the file). Packages: the union of the `packages.txt` files is in the common image; only the admin lab removes a package (`traceroute`) and only in its own layer image, which `shell admin`, `root admin`, `machine up admin` and `check admin` use; the other groups use the common image. The layer tag hashes the common tag, so a changed tree never reuses an old layer. Lessons: each lab README states the start state of each lesson; the learner-side `lab prepare` of every lesson of every group ran in forward and reverse order without failure; the start lab names its dependency on the network lab's `ssh-keys` lesson. The cwd of each lesson is `~/practice` (or `~/sandbox/NAME` for the files lab's stand-ins for `~`), set by `lab prepare` and printed in the lab's README.
+
+## Independent review of the final book against the baseline catalog
+
+Method: (a) the catalog of step 09 and the catalog now were compared by script (ids, `base_loc`, kind, expected status, action, tools, start state, observable, reason). (b) Every line of every chapter outside fences that mentions Try it, Check, Variation, Vary or "variation" was matched to a row covering that line. (c) Every inline code span in prose that starts with a known command word and has operands, outside any row's lines, was listed and read. (d) The book diff from the baseline `b30be8b` (nine chapters, 96 lines added, 41 removed) was read in full. (e) The sample below.
+
+Findings:
+
+- No baseline row lost, no exclusion invented: no kind changed; the 56 rows with no action were re-read (above).
+- Marker gap (item 5): the checker's enumerator does not see `**Try it (HTTP):**` (Step07 about line 508) and `**Try it (SMTP):**` (about line 529). Every action under both is catalogued and bound: C-Step07-057 to -068 (HTTP: `cd`, the file and the server, `server=$!`, `sleep 1`, the three fd lines, the check, the variation, `kill "$server"`) and C-Step07-069 to -080 (SMTP, with the script as a row of kind script). Each runs against a real local server on a real TCP connection. No other non-standard marker spelling exists: the other lines that the search found are sentences ("Let's try it again with `sudo`", "book directory in every Try it", "a variation on input redirection" in Step05, which says it is outside the scope of the book) with no action; "For a variation, run ..." sentences (Step-1, Step00, Step09) have prose rows. The checker needs no change for the book as it stands; a future `Try it (...)` marker in another chapter would stay invisible to it.
+- Prose commands with operands that no row covers: `sudo echo "..." > /etc/ld.so.conf.d/freerdp.conf` (Appendices, quoted as the corrected defect), `man find`, `git pull`, `cd ~user`, `rm -r *` (a warning), `vi newfilename`, `ping -t` (Windows) and `git clone https://...` (the reader outside the lab; the in-lab clone is C-Step-1-005). All are mentions, not instructions to the reader.
+- Network rows that assert only empty output or elapsed time (`cd`, `sleep 1`, closing a descriptor): each is followed by a row that proves the effect (C-Step07-062 checks the established TCP connection with `ss`; C-Step07-064 reads the reply through the descriptor that was opened; C-Step07-066 and -067 open and close their own connection and read the reply). Accepted.
+- Rows asserting only the shape of output that is the author's machine (files: home listings, `/etc/init.d`, dates, sizes, `df` device names): accepted, the lab README lists them, and the book already says that a listing "will not match" (Step02, first Check). Rows that print the learner's own name or home where the book shows the author's (`echo $USER` `myuser`, `echo $HOME`): no note added. The Try it text says "the same name" and "your home", not the author's name, and a note on every such line would change the book wholesale. The start README lists them.
+- Operations rows marked `book=False` (C-Step08-012, C-Step09-004, -007, -008, -009, -034, -035): each maps to a printed instruction (`cut -f2 -d" "` pipeline; `man man`, `man ifconfig`, `man passwd`, `man info`, and the `grep -e "^ *-l"` Try it with its `-a` variation); the derived form only adds `| head -n 1` so no pager opens. Accepted.
+- The two admin machine rows C-Step10-055 and -056 now have `expected_status` `n/a` (they were `0`). The owner decision of 2026-12-01 makes the observable the end of the session and the machine's own restart or halt; the status of `sudo reboot` is not observable because init ends the session first (the launcher's exit status is 143). The change is disclosed here for the owner; every other `expected_status` is unchanged.
+- No printed snippet has drifted from the chapter: `exercises/linux/check_inventory.py` passes, and rows of kind `#cmd` run the text that `/book` prints at the row's locator.
+
+### Review sample
+
+Five or more rows from every shard (deterministic random draw, seed `s18`) plus every row of an excluded kind that is not Windows boilerplate; for each, the book text at `cur_loc`, the catalog row and the command that the report shows as run were compared by eye.
+
+| Shard | Rows | Verdict |
+| --- | --- | --- |
+| start | C-Step-1-011, C-Step01-003, C-Step01-025, C-Step-1-013, C-Step-1-016 (error, status 255, a real PTY ssh with `myuser%mypassword`), and the excluded rows C-Step00-001, -002, -006, C-Step01-016, -022, -023, -059 (Windows CMD or FreeBSD csh) | concordant. The reason of each excluded row is true; C-Step01-023 (a Windows form named in a sentence) points to the Linux row at line 249. |
+| files | C-Step02-154, -341, -346, -006, -046, and the excluded C-Step02-200 (FreeBSD `% ls -l /etc`; the Linux command is run in C-Step02-201, -220, -221) | concordant. The reason text was repaired (stale line numbers). |
+| search | C-Step05-044, C-Step03-008, C-Step05-041, C-Step03-010 (error, status 1, the printed `find` with `-exec /home/myuser/...` runs as printed and fails on the missing path), C-Step05-053 | concordant |
+| editor | C-Step06-146, -124, -034, -126, -078 (keys on a real PTY), and the excluded C-Step06-070, -089, -098, -118, -121, -140 | concordant. C-Step06-121 (`fmt`) names a manual page and no operand. |
+| network | C-Step07-052 (a real `smbclient` against a real Samba), -107, -039, -044, -006 (ping with Ctrl-C on a PTY) | concordant. The Check row C-Step07-107 now sits at a line four lines later because of the new note. |
+| operations | C-Step08-001, -035, -004, -007, C-Step09-027, and the excluded C-Step08-054, -055, C-Step09-038, -039 | concordant |
+| admin | C-Step10-042 (error, status 127), -017 (`apt-get remove traceroute`, real package state), -030, -067, -033 | concordant |
+
+Other spot checks of the stored assertions: the network scenario rows C-Step07-057 to -068 (above) and C-Step07-001 and -006 (a real PTY, Ctrl-C, the ping statistics line and the reply count from the screen).
+
+## Book adaptations made by steps 11 to 18
+
+For the owner to review. Each keeps the original catalog ID bound to the final printed action.
+
+| File | What | Why |
+| --- | --- | --- |
+| Step-1.md | The Try it names the in-lab clone `git clone /opt/lab/start/ten-steps-to-linux-survival.git && cd ten-steps-to-linux-survival` beside the GitHub command. A Note says the third SSH line (`user%password`) is `smbclient` syntax; OpenSSH sends it as a user name and ends with `Permission denied`. | The lab has no network. The printed line did not do what it looked like (checked on a real PTY: status 255). |
+| Step01.md | Bash 5.2 wording for a missing interpreter (`cannot execute: required file not found`); `FOO=myval ~/practice/myscript` in two samples instead of the author's `/home/myuser/myscript`; `ls elsewhere/Dis` and Tab. | Current Bash words; the author's home does not exist; the file had been moved by the step before so Tab completed nothing. |
+| Step02.md | The Note on `less` keys (`/`, `?`, `n`, `N`, `G`, `g`); one sentence on the `en_US.UTF-8` order of `sort -k 3 *`; `cd ~/practice/scratch`. | In `less` a bare `p` and `0` do not work as the Note said; the locale order differs from the author's; the printed `cd scratch` failed from the preceding directory. |
+| Step05.md | The Try it starts with an empty scratch directory. | The counts 2 and 4 are true only where no other `a` and `b` match. |
+| Step06.md | Notes on `vi` reopening where it was left, `:q` with unsaved changes (`E37`), `view` (`E45`), the arrow keys in a modern `vim`, the file-info line, `[dos]` in a modern `vim`, `grep` status 1 for a count of `0`, nano 7.2 labels. | Modern `vim` and `nano` behave differently from the author's old versions; the original operation stays. |
+| Step08.md | `kill %1` after the first `sleep`; `kill` sends `SIGTERM`; why the `cut -f2` field is empty today; `top` refreshes every three seconds and quits with `q`; `status` is past `head -20` in `/proc/$$`; a note that `dmesg` is refused in containers while `/var/log/dmesg` works. | Real behaviour of procps-ng 4.0.4 and of a container; the printed pipeline cannot work as the book says. |
+| Step09.md | The `info find` picture is from an older `info`; `info man` answers `No menu item 'man'` where no such manual is installed. | Real output in the lab. |
+| Step10.md | `find / -name '*pattern*'`; a Note on `command-not-found`; a Note on quoted names in `ls` errors; a Note that the practice lab has a machine with a real init for `sudo reboot` and `sudo shutdown -h now` (`docker.sh machine up admin`, `machine shell admin`). | A stale pattern; modern messages; the owner decision of 2026-12-01 on reboot and halt. |
+| Appendices.md | `echo ... | sudo tee` instead of `sudo echo ... >` in the `installrdp` script, with a "Corrected" note; a "In the practice lab" passage (local `git clone`, trimmed package list) and a Try it that runs the script. | `sudo echo > file` writes with the user's own permissions and fails; the lab has no network and the original packages no longer exist. |
+| Step07.md (this step) | One Note after the first `ping www.yahoo.com` example: the sites named in the chapter answer from stand-ins on your own machine (for example `127.0.0.2`). | The lab has no internet; a reader would see a loopback address answer for a public site. |
+
+Legacy cases changed by the lab steps: `cases/intro/ps.case` (status 0 or 1 for `ps -a` without a terminal), `cases/process/X-proc-kill.case`, `cases/shell/X-shell-shebang-bad.case` and two `defects.md` files. Catalog rows corrected after real execution (kind `d` of the lab rulings): about 34 observables, eight actions (C-Step-1-005, C-Step01-024, -031, -072, C-Step02-223, -371, C-Step10-100, C-Appendices-018) and the two expected statuses above; the lab READMEs and the step files list each with its reproduced output. The three rows added in this plan after the freeze are C-Step05-055, C-Step08-056 and C-Appendices-019.
+
+## Housekeeping
+
+Stale `tsl-reader`, `tsl-lab-*` images from parallel lab work were removed after the final gate run; the step file records how many and how much space. Nothing without the lab's tag prefix or label was touched, and `docker system prune` was never used.
+
+## Unresolved items
+
+None.

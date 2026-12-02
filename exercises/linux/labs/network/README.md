@@ -83,3 +83,7 @@ labs/start/peers/remotehost/stop         the same with stop
 - Assertions are in the table: output text, files and their bytes, state on the peer (through `ssh`), the captured mail (`mailcheck.py`), server logs, listening sockets and the exit status at that point. `setup` and `rootsetup` lines are harness lines that restore the start state of a row (for example emptying a log) and are not reader actions. `NETLAB_ONLY=scenario,scenario` and `NETLAB_DUMP=file` help when debugging inside a container.
 
 Fixtures the replay uses come from `build.sh` (key pair, `email`, staging directory), the services, `root-setup.sh` and the lessons above, never from the replay alone.
+
+## The account `myuser` is shared with the files lab
+
+The files lab's `build.sh` makes `myuser` (group `mygroup`, home `/home/myuser`) in the common image. `lib/accounts.sh` makes the account only when it is missing, and the Samba share and the SSH peer use whatever primary group the account has (`id -gn myuser`). Do not assume a group named `myuser`: the first merged run of `check network` failed with `install: invalid group 'myuser'` in `services/50-smb/start` for that reason.
