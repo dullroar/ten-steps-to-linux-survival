@@ -18,3 +18,34 @@ def has_line(r, pattern):
 
 def numbered(prefix, a, b):
     return ["%s%d" % (prefix, i) for i in range(a, b + 1)]
+
+
+BOOK_FILE = "/book/Step02.md"
+_PROMPT = re.compile(r"^(?:~\S*|/\S+|\S+@\S+:\S*) \$ ?(.*)$|^# (.*)$|^\$ (.*)$")
+
+
+def printed(cmd, after=None, nth=1, book=BOOK_FILE):
+    """The output lines the book prints under the prompt line that holds CMD.
+
+    after: text of an earlier line; the search starts there. nth: which match.
+    The output stops at the next prompt line or the end of the fence."""
+    lines = open(book).read().split("\n")
+    start = 0
+    if after:
+        start = next(i for i, l in enumerate(lines) if after in l)
+    found = 0
+    for i in range(start, len(lines)):
+        m = _PROMPT.match(lines[i])
+        if not m:
+            continue
+        text = next(g for g in m.groups() if g is not None)
+        if text.rstrip() == cmd:
+            found += 1
+            if found == nth:
+                out = []
+                for l in lines[i + 1:]:
+                    if l.startswith("```") or _PROMPT.match(l):
+                        break
+                    out.append(l.rstrip())
+                return out
+    raise LookupError("the book does not print %r" % cmd)

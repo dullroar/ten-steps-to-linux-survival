@@ -41,6 +41,7 @@ PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 BOOK = "/book"
 MARK = "@@lab-end@@"
 TERM = "xterm-256color"
+PROMPT = r"^learner@\S+:\S*\$$"   # a shell prompt line on the screen
 
 
 def _env(user):
@@ -195,7 +196,7 @@ class Terminal:
                                 "-c", cwd, "bash -l")
         if rc != 0:
             raise RuntimeError("tmux did not start: " + err)
-        self.wait(r"\$ $", 15)
+        self.wait(PROMPT, 15)
 
     def _tm(self, *args):
         return run_as("learner", "tmux", "-L", self.sock, "-f", self.conf, *args)
@@ -203,6 +204,11 @@ class Terminal:
     # screen and keys
     def screen(self):
         rc, out, err = self._tm("capture-pane", "-p", "-t", "s")
+        return [l.rstrip() for l in out.split("\n")]
+
+    def history(self):
+        """Everything the terminal printed, scrollback included."""
+        rc, out, err = self._tm("capture-pane", "-p", "-S", "-", "-t", "s")
         return [l.rstrip() for l in out.split("\n")]
 
     def text(self):
@@ -288,13 +294,14 @@ def K(rid, command, fn, **kw):
 
 class Scenario:
     def __init__(self, name, lesson, rows, cwd="~/practice", user_cwd=None, root_cwd=None,
-                 root_prepare=False, doc=""):
+                 root_prepare=False, doc="", term=(80, 10)):
         self.name = name              # files/NAME in the catalog binding
         self.lesson = lesson          # the prepare.sh lesson that seeds the fixtures
         self.rows = rows
         self.cwd = cwd                # where the learner session starts
         self.root_cwd = root_cwd      # where the root session starts (if any root row)
         self.root_prepare = root_prepare
+        self.term = term              # (columns, lines) of the pseudo-terminal
         self.doc = doc
 
 
@@ -364,7 +371,7 @@ class Runner:
             for seq, row in enumerate(sc.rows, 1):
                 if row.fn is not None:
                     if term is None:
-                        term = Terminal(expand(row.kw.get("cwd", sc.cwd), "learner"))
+                        term = Terminal(expand(row.kw.get("cwd", sc.cwd), "learner"), *sc.term)
                     self.run_keys(sc, seq, row, term)
                 else:
                     user = row.kw.get("as_user", "learner")
@@ -495,10 +502,11 @@ class Runner:
         term.failed = []
         info = {}
         try:
-            term.key("C-c")
-            time.sleep(0.2)
-            term.type("cd %s" % expand(row.kw.get("cwd", sc.cwd), "learner"))
-            term.clear()
+            if not row.kw.get("cont"):          # a new action starts at a clean prompt in its directory
+                term.key("C-c")
+                time.sleep(0.2)
+                term.type("cd %s" % expand(row.kw.get("cwd", sc.cwd), "learner"))
+                term.clear()
             info = row.fn(term) or {}
         except (AssertionError, RuntimeError) as exc:
             term.failed.append(str(exc))
