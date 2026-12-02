@@ -1,0 +1,5 @@
+# Sudo rules of the admin lab's root exercise environment (and of the lab machine).
+# The learner may run anything without a password, as in the book's `sudo` examples.
+# EDITOR and VISUAL are kept, so that `sudo crontab -e -u otheruser` opens the reader's editor.
+learner ALL=(ALL) NOPASSWD:ALL
+Defaults env_keep += "EDITOR VISUAL"

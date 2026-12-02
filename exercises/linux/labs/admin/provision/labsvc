@@ -1,0 +1,14 @@
+#!/bin/bash
+# labsvc: a small service of the lab machine that needs a moment to stop cleanly (it "flushes"
+# for two seconds after SIGTERM, like a database writing its last pages). finit starts it with
+# the machine and stops it on the way down. Its log is on the machine's persistent layer.
+log=/var/log/labsvc.log
+echo "$(date +%T) started pid $$" >> "$log"
+stopping() {
+    echo "$(date +%T) SIGTERM received, flushing" >> "$log"
+    sleep 2
+    echo "$(date +%T) stopped cleanly pid $$" >> "$log"
+    exit 0
+}
+trap stopping TERM
+while :; do sleep 1 & wait $!; done

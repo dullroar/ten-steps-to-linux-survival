@@ -1,0 +1,63 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          samba
+# Required-Start:    $network $local_fs $remote_fs
+# Required-Stop:     $network $local_fs $remote_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: start Samba daemons (nmbd and smbd)
+### END INIT INFO
+#
+# The book's /etc/init.d/samba (Linux Mint 17, Samba 4.1) started and stopped both Samba
+# daemons. Ubuntu 24.04 ships /etc/init.d/smbd and /etc/init.d/nmbd, not this name. This is a
+# real LSB-style script of the same name: it manages the real nmbd and smbd of the samba package
+# with start-stop-daemon, and prints the same kind of result line as the book shows.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+. /lib/lsb/init-functions   # status_of_proc
+
+DAEMONS="nmbd smbd"
+RUNDIR=/run/samba
+
+# Debian 8 style result line: "[ ok ] Stopping Samba daemons: nmbd smbd." or "[FAIL] ..."
+report() { # VERB STATUS
+    if [ "$2" = 0 ]; then printf '[ ok ] %s Samba daemons: %s.\n' "$1" "$DAEMONS"
+    else printf '[FAIL] %s Samba daemons: %s failed!\n' "$1" "$DAEMONS"; fi
+    return "$2"
+}
+
+start_daemons() {
+    mkdir -p "$RUNDIR" /var/log/samba
+    rc=0
+    for d in $DAEMONS; do
+        start-stop-daemon --start --quiet --oknodo --pidfile "$RUNDIR/$d.pid" \
+            --exec "/usr/sbin/$d" -- --daemon || rc=1
+    done
+    report Starting $rc
+}
+
+stop_daemons() {
+    rc=0
+    for d in $DAEMONS; do
+        start-stop-daemon --stop --quiet --oknodo --retry TERM/10/KILL/5 \
+            --pidfile "$RUNDIR/$d.pid" --name "$d" || rc=1
+        rm -f "$RUNDIR/$d.pid"
+    done
+    report Stopping $rc
+}
+
+case "$1" in
+    start)   start_daemons ;;
+    stop)    stop_daemons ;;
+    restart|force-reload) stop_daemons; start_daemons ;;
+    status)
+        rc=0
+        for d in $DAEMONS; do
+            status_of_proc -p "$RUNDIR/$d.pid" "/usr/sbin/$d" "$d" || rc=$?
+        done
+        exit $rc
+        ;;
+    *)
+        echo "Usage: /etc/init.d/samba {start|stop|restart|force-reload|status}" >&2
+        exit 2
+        ;;
+esac

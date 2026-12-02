@@ -536,9 +536,9 @@ sudo apt-get -y install build-essential git-core cmake libssl-dev \
 cmake -DCMAKE_BUILD_TYPE=Debug -DWITH_SSE2=ON .
 make
 sudo make install
-sudo echo "/usr/local/lib/freerdp" > /etc/ld.so.conf.d/freerdp.conf
-sudo echo "/usr/local/lib64/freerdp" >> /etc/ld.so.conf.d/freerdp.conf
-sudo echo "/usr/local/lib" >> /etc/ld.so.conf.d/freerdp.conf
+echo "/usr/local/lib/freerdp" | sudo tee /etc/ld.so.conf.d/freerdp.conf > /dev/null
+echo "/usr/local/lib64/freerdp" | sudo tee -a /etc/ld.so.conf.d/freerdp.conf > /dev/null
+echo "/usr/local/lib" | sudo tee -a /etc/ld.so.conf.d/freerdp.conf > /dev/null
 sudo ldconfig
 which xfreerdp
 xfreerdp --version
@@ -556,6 +556,27 @@ enough behind the new RDP protocol version 8 support that I want to use the late
 `freerdp` from GitHub for performance reasons. But now it's up to me to track and update the
 software (if I care).
 
-**Try it:** do not run this script as it is. It needs `sudo`, the network and a long build. The
-exercise `X-app-script` uses local stub commands in the same shape (`cd`, a `\` continuation,
-`which`, a version check). Change its package list and run it again.
+**Corrected:** the original script had `sudo echo "..." > /etc/ld.so.conf.d/freerdp.conf` here. That
+only works as `root`: the `>` is done by *your* shell, before `sudo` runs, so an ordinary user gets
+`Permission denied`. Piping into `sudo tee` does the write as `root`.
+
+**In the practice lab** the script runs for real, with three changes because the lab has no network and
+this is 2026. The `git clone` line uses a local copy of a small project that stands in for FreeRDP (a
+shared library and an `xfreerdp` program built with `cmake`):
+
+```bash
+git clone /opt/lab/admin/FreeRDP.git
+sudo apt-get -y install build-essential cmake libssl-dev libcunit1-dev
+```
+
+The second line replaces the long package list. `git-core` is now just `git`, and
+`libgstreamer0.10-dev` and `libgstreamer-plugins-base0.10-dev` no longer exist in Ubuntu. The X11,
+sound, printing and video libraries are only needed by the real FreeRDP. `libcunit1-dev` is a real
+package the lab has not installed yet, so `apt-get` really installs it from the lab's local repository.
+
+**Try it:** in the root exercise environment (`docker.sh root --as learner admin`) run
+`lab prepare admin installrdp`, `cd ~/practice/admin/installrdp` and `sudo bash ./installrdp`. It ends with
+the path of `xfreerdp` and a version line, and the program runs because `ldconfig` found the library it
+installed. Then remove a name from the package list (for example ` libcunit1-dev`) and run the script again.
+The second run prints `fatal: destination path 'FreeRDP' already exists` (the script does not check) and
+still ends with the version line.

@@ -1,6 +1,6 @@
 ---
 id: 17-lab-admin
-status: pending
+status: done
 depends_on: [09-reader-image]
 touches:
   - Step10.md
@@ -13,7 +13,7 @@ gate: bash exercises/linux/env/docker.sh check admin
 requirements: [R1, R2, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-01: bash exercises/linux/env/docker.sh check admin exits 0, twice in a row (check admin: PASS; results admin: 121 rows, 0 problems; replay 117 pass in 15 container scenarios plus 2 host machine rows = 119 bound rows, 8 intended errors; legacy scripts and appendix groups pass; audit admin ok; check_inventory ok). Pair: sudo apt-get install traceroute with traceroute absent before -> status 0, Setting up traceroute, traceroute --version and a loopback trace run. Adaptations: installrdp built from a local bare repository with a trimmed package list and a tee fix for sudo echo >; find pattern quoting; command-not-found and quoted ls notes; reboot/shutdown in the finit lab machine (note in Step10.md). See labs/admin/README.md."
 ---
 
 # Make the admin examples work at the reader’s prompt

@@ -1,0 +1,3 @@
+# The common image has traceroute (the network lab uses it). The admin lab starts without it:
+# the book's `sudo apt-get install traceroute` must really install it from the local repository.
+traceroute

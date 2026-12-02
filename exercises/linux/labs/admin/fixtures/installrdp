@@ -1,0 +1,15 @@
+#!/bin/bash
+sudo apt-get -y install git
+cd ~
+git clone /opt/lab/admin/FreeRDP.git
+cd FreeRDP
+sudo apt-get -y install build-essential cmake libssl-dev libcunit1-dev
+cmake -DCMAKE_BUILD_TYPE=Debug -DWITH_SSE2=ON .
+make
+sudo make install
+echo "/usr/local/lib/freerdp" | sudo tee /etc/ld.so.conf.d/freerdp.conf > /dev/null
+echo "/usr/local/lib64/freerdp" | sudo tee -a /etc/ld.so.conf.d/freerdp.conf > /dev/null
+echo "/usr/local/lib" | sudo tee -a /etc/ld.so.conf.d/freerdp.conf > /dev/null
+sudo ldconfig
+which xfreerdp
+xfreerdp --version
