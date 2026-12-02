@@ -1,6 +1,6 @@
 ---
 id: 11-lab-start
-status: pending
+status: done
 depends_on: [09-reader-image, 15-lab-network]
 touches:
   - Step-1.md
@@ -15,7 +15,7 @@ gate: bash exercises/linux/env/docker.sh check start
 requirements: [R1, R2, R3]
 claimed_by: ""
 claimed_at: ""
-evidence: ""
+evidence: "2026-12-01 gate `bash exercises/linux/env/docker.sh check start` exit 0, run twice in a row (image tsl-reader:53e5db7e8827fc89): replay 0 rows failed; legacy intro and shell 2 of 2 groups passed; `results start: 104 rows ... 0 problem(s)`. Counts: 94 bound rows passed (56 exercise, 12 check, 11 keys, 6 variation, 5 script, 4 intended errors: Step-1-016 status 255, Step01-008 and 013 status 127, Step01-055 status 127), 15 scenarios, 10 rows with a disposition and no result. One pair: C-Step-1-016 `ssh myuser%mypassword@remotehost` on a real terminal -> asks `myuser%mypassword@remotehost's password:` three times, ends `Permission denied (publickey,password).`, observed status 255. Adaptations: container git clone from a fixture repository (Step-1.md prints it next to the GitHub URL); ssh user%password note in Step-1.md; Bash 5.2 shebang wording in Step01.md; ~/practice/myscript instead of the author's /home/myuser/myscript; `ls elsewhere/Dis` + Tab (the file had moved); intro/ps case accepts status 1 of `ps -a` (passes with and without a terminal). Details: exercises/linux/labs/start/README.md."
 ---
 
 # Make the start examples work at the reader’s prompt
@@ -26,4 +26,4 @@ Run each sequence from its printed starting state. Supply input and check the re
 
 ## Resume notes
 
-Record the last verified result and the next action here if interrupted.
+Done 2026-12-01. Gate passed twice. Nothing left; see evidence.
