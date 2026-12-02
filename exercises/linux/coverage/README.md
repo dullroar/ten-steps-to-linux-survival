@@ -160,7 +160,7 @@ A replay writes one tab-separated report. The first line is the header below (ex
 | `assertions` | The number of checks that were evaluated for this row. A `pass` needs at least 1. |
 | `expected_status` | Copied from the catalog. It must equal the catalog value, so a report cannot relax an expectation. |
 | `observed_status` | The exit status of the row's own command. A later command cannot replace it. `n/a` only when the catalog says `n/a`. |
-| `command` | The command or keys the replay ran for this row. Its first word must appear in the row's `action` (or in the source command). |
+| `command` | The command or keys the replay ran for this row. Its first word must appear in the row's `action` (or in the source command). If the `action` has no word at all (a key such as the vi key `$`), the command must start with the exact action or hold it as a separate whitespace-delimited token. |
 | `diagnostic` | The observed error text or error class. Required for an `error` row. |
 | `scenario` | The scenario, `GROUP/NAME`. |
 | `seq` | The position of the row in its scenario, 1, 2, 3 ... in catalog order. |

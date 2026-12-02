@@ -571,6 +571,13 @@ def read_report(path):
 
 
 def related(command, action, source_cmd):
+    tokens = [t for t in re.split(r"[\s|;&()`$<>]+", action) if t]
+    if not tokens and action.strip():
+        # A key-only action such as the vi key $ has no word to compare.
+        # The report command must then hold the exact action as a token.
+        act = action.strip()
+        cmd = command.strip()
+        return cmd.startswith(act) or act in cmd.split()
     word = first_word(command)
     if not word:
         return False

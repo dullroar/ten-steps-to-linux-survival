@@ -490,6 +490,18 @@ class ResultsTests(Base):
         next(r for r in w.report if r["row"] == rid)["command"] = "true"
         self.assertFails(w.results(), "unrelated")
 
+    def test_key_only_action_needs_the_literal_key(self):
+        w = World(self)
+        target = w.find(cur_loc="Demo.md:7#cmd")
+        target["action"] = "$"
+        rep = next(r for r in w.report if r["row"] == target["id"])
+        rep["command"] = "$ (vi move.txt)"
+        self.assertEqual(w.results(), [])
+        rep["command"] = "vi move.txt"
+        self.assertFails(w.results(), "unrelated")
+        rep["command"] = "true"
+        self.assertFails(w.results(), "unrelated")
+
     def test_pass_with_zero_assertions(self):
         w = World(self)
         for bad in ("0", "", "many"):
