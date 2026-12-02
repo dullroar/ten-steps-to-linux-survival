@@ -1,0 +1,5 @@
+#!/bin/bash
+exec 3<>/dev/tcp/127.0.0.5/25 || exit 1
+read -r -t 5 -u 3 line || exit 1
+case $line in 220*) ;; *) exit 1 ;; esac
+printf 'QUIT\r\n' >&3

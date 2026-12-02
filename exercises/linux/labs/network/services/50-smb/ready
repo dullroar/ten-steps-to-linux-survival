@@ -1,0 +1,2 @@
+#!/bin/bash
+smbclient //127.0.0.4/myshare -U myuser%mypassword -c 'ls configs' >/dev/null 2>&1

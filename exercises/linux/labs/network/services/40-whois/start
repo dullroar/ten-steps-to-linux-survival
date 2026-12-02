@@ -1,0 +1,8 @@
+#!/bin/bash
+# Local whois server on 127.0.0.6:43, and /etc/whois.conf that sends .com queries to it.
+set -eu
+here=$(dirname "$(readlink -f "$0")")
+: > /var/log/lab/whois-queries.log; chmod 0644 /var/log/lab/whois-queries.log
+setsid nohup python3 "$here/whois.py" 127.0.0.6 43 "$here/record.txt" /var/log/lab/whois-queries.log >> /var/log/lab/network-whois.out 2>&1 < /dev/null &
+echo $! > "$LAB_SERVICE_DIR/pid"
+printf '%s\n' '\.com$ 127.0.0.6' > /etc/whois.conf

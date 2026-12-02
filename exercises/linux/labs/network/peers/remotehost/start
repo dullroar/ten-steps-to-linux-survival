@@ -1,0 +1,33 @@
+#!/bin/bash
+# SSH peer. Fresh ephemeral host keys on every start. Accounts: learner and
+# myuser. Login with the lab key (accepted for both) or with a password
+# (myuser: mypassword, learner: learnerpw). rsync is installed (common image).
+# Other labs reuse this peer by exec'ing this script from their own peers/ folder.
+set -eu
+here=$(dirname "$(readlink -f "$0")")
+. "$here/../../lib/accounts.sh"
+d=$LAB_SERVICE_DIR
+lab_ensure_myuser
+printf '%s:%s\n' myuser "$LAB_MYUSER_PASSWORD" learner "$LAB_LEARNER_PEER_PASSWORD" | chpasswd
+install -d -m 0755 /run/sshd
+rm -f "$d"/ssh_host_*
+ssh-keygen -q -t ed25519 -N '' -C "ephemeral host key $(date +%s)" -f "$d/ssh_host_ed25519_key"
+cat > "$d/sshd_config" <<C
+Port 22
+ListenAddress 0.0.0.0
+HostKey $d/ssh_host_ed25519_key
+PidFile $d/sshd.pid
+AuthorizedKeysFile /opt/lab/network/authorized_keys
+UsePAM no
+PasswordAuthentication yes
+PubkeyAuthentication yes
+KbdInteractiveAuthentication no
+PermitRootLogin no
+StrictModes no
+PrintMotd no
+PrintLastLog no
+AcceptEnv LANG LC_*
+Subsystem sftp internal-sftp
+C
+/usr/sbin/sshd -t -f "$d/sshd_config"
+/usr/sbin/sshd -f "$d/sshd_config" -E /var/log/lab/sshd.log

@@ -269,8 +269,9 @@ name). `less` is a paginator, where the `Space`, `Page Down` or down arrow keys 
 \index{pagination!\texttt{less} command}
 \index{pagination!\texttt{more} command}
 
-**Note:** The `vi` search (`/`, `?`, `n` and `p`) and navigation (`G`, `0`) keys work within `less`,
-too. In general `less` is a great lightweight way to motor around in a text file without editing it.
+**Note:** The `vi` search (`/`, `?`, `n` and `N`) and navigation (`G` for the end, `g` for the top)
+keys work within `less`, too. In general `less` is a great lightweight way to motor around in a text
+file without editing it.
 \dreds{vi}
 
 We can also look at just the end or *tail* of a file (often the most interesting when looking at
@@ -575,7 +576,9 @@ long form prints the same eight lines.
 **Note:** Some systems (the "C" locale in a container, for example) count the leading blanks as
 part of the key. Then `sort -k 2 *` and `sort -k 3 *` print a different order than above. Add
 `-b` (`--ignore-leading-blanks`), as in the `sort -b -k 3` line, to get the order printed in this
-chapter on every system. Variation: run `LC_ALL=C sort -k 2 * | head -n 2` and again with `-b`.
+chapter on every system. (In the practice container's `en_US.UTF-8` locale only the last four lines
+of `sort -k 3 *` differ: `Combine brakes  400` comes after the three `Truck   tires   400` lines,
+and `-b` puts it back.) Variation: run `LC_ALL=C sort -k 2 * | head -n 2` and again with `-b`.
 
 ## Rearranging Deck Chairs{.unnumbered}
 
@@ -1170,7 +1173,7 @@ of the group `git`:
 ```bash
 $ ls -l /etc | head -n 5
 $ ls -ld /usr/bin
-$ cd scratch
+$ cd ~/practice/scratch
 $ echo "echo hi" > foo
 $ chmod 744 foo
 $ ls -l foo

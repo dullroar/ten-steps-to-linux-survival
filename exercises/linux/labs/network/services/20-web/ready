@@ -1,0 +1,2 @@
+#!/bin/bash
+curl -sf -o /dev/null http://127.0.0.2/ && curl -sf -o /dev/null http://127.0.0.3/installs/install.sh
