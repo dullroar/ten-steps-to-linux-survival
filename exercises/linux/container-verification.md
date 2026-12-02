@@ -147,3 +147,170 @@ Stale `tsl-reader`, `tsl-lab-*` images from parallel lab work were removed after
 ## Unresolved items
 
 None.
+
+## Clean release verification
+
+Result of step 24 (`24-clean-release`), the last step of the plan `docker-self-study`. Date: 2026-12-02. Verbose logs, transcripts, the extracted book texts and the scratch clone stay outside the checkout.
+
+### Input and method
+
+| Item | Value |
+| --- | --- |
+| Input revision | `5b2659007ffc0f9cfc6e9066e3b9ab6b708ad1de` (tip of `plan/docker-self-study`, steps 01 to 23 merged; subject "Keep two Try it paragraphs on one PDF page; finish step 23") |
+| Scratch clone | `git clone` of the plan worktree into a folder outside the checkout, full history (162 commits), planning baseline `b30be8b` present and an ancestor of the input (`git merge-base --is-ancestor`); `git status` clean before and after |
+| Reader-side environment | an empty folder as `HOME`, `LAB_STATE_DIR` inside it, `env -i` with a minimal `PATH`; Docker used the machine's daemon only |
+| Driver gate | the same gate in the plan worktree with the user's own home |
+| Reader texts | `pdftotext -layout` of the three shipped PDFs; the three shipped EPUB files unpacked (a Python `zipfile` extract, because `unzip` is absent) and each XHTML chapter turned into plain text with `pandoc -f html -t plain`. Every command typed in the walkthrough was taken from these texts, not from the Markdown sources, labs or scenario tables |
+| Terminals | tmux sessions (real pseudo-terminals, 110 by 45), commands sent as keystrokes, screens captured |
+
+Literal gate (from the repository root, with TeX Live on `PATH`):
+
+```sh
+python3 scripts/check_context.py && python3 exercises/linux/check_inventory.py && python3 exercises/linux/coverage/check.py audit all && bash exercises/linux/env/docker.sh smoke && bash exercises/linux/env/docker.sh test && bash exercises/linux/env/docker.sh check all && python3 course/check.py all && python3 course/publishing/check_editions.py && python3 exercises/linux/check_book.py
+```
+
+| Place | Revision | Exit | Duration |
+| --- | --- | --- | --- |
+| Scratch clone, empty learner home | `5b26590` | 0 | 793 s |
+| Plan worktree (driver gate) | `5b26590` | 0 | 793 s (the two ran at the same time, so each was slower than a single run) |
+
+Both runs: inventory ok (283 entries); `audit all` ok (1158 rows, 0 problems); `smoke` PASS; `test` PASS (workspace test, 15 verifier tests, 91 legacy cases in 12 of 12 groups, dispatcher self-test with the reader machine test); `check all` PASS; `course/check.py all` ok; `check_editions` ok ("six artifacts, fresh scratch build equals the shipped editions"); `check_book` "book build check passed". Both gate runs left the scratch tree clean. Adding this section changes the image content hash (the tree under `exercises/` is baked in), so the gate was run again in the plan worktree after the last edit of this file; the step file lists that run, its commit and its image tag. Only this record and the step file changed after the runs above.
+
+### Images and tools
+
+| Item | Value |
+| --- | --- |
+| Reader image | `tsl-reader:c60e3f203117ef58`, image ID `sha256:863fa58c42a89d5201efa05fa61693796ef5d891b67a23c39ea1e983e63ca7d4`, content hash `74aecc4d8198550d7dcd1670555ffc975558f5c1b60bb6f3c195fbf6034b054e` |
+| Admin layer image | `tsl-lab-admin:b572e986cef89c0f`, `sha256:eefbef7793281724fdc1c327dca64075c74495ae70081122137efd7147dd3ca0` |
+| Self-test image | `tsl-lab-selftest:212aab19b49c6ac8`, `sha256:0269d0ff6d6d3ed4c5842863e17665020be562e0b874af486a4b41cd0d794032` |
+| Base | `ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b`, Ubuntu 24.04.5 LTS |
+| Host tools | Docker 29.10.0 (client and engine), Pandoc 3.1.3, XeTeX 3.141592653-2.6-0.999998 (TeX Live 2026), Python 3.12.3, GNU Bash 5.2.21(1), pdftotext 24.02.0 |
+| In the image (`docker.sh info`) | Bash 5.2.21-2ubuntu4, Python 3.12.3-0ubuntu2.1, vim 2:9.1.0016-1ubuntu7.20 (`vi` is `vim.basic`), coreutils 9.4-3ubuntu6.3, findutils 4.9.0-5build1, grep 3.11-4build1, tar 1.35+dfsg-3ubuntu0.4, procps 2:4.0.4-4ubuntu3.3, man-db 2.12.0-4build2, info 7.1-3build2, openssh-client 1:9.6p1-3ubuntu13.20, curl 8.5.0-2ubuntu10.16, sudo 1.9.15p5-3ubuntu5.24.04.4, zip 3.0-13ubuntu0.3, unzip 6.0-28ubuntu4.1 |
+
+The image tag is the content hash, so the same tree gives the same tag in the scratch clone and in the worktree.
+
+### Stable counts
+
+| Count | Value |
+| --- | --- |
+| Catalog rows by group | start 106, files 386, search 190, editor 151, network 109, operations 95, admin 121; all 1158 (step 18 had 1156; the two `host-bootstrap` rows of start came in later steps) |
+| Catalog rows by kind (all groups) | exercise 771, keys 103, variation 89, check 82, error 41, script 14, and the rows with no action below |
+| Bound rows run and passed | 1100 of 1100 (start 94, files 379, search 188, editor 126, network 107, operations 87, admin 119; `status pass`, at least one assertion, expected status met); 0 failed; 0 bound rows without a scenario |
+| Intended-error rows | 41, all passing (start 4, files 14, search 7, editor 1, network 3, operations 4, admin 8) |
+| Rows with no action (exclusions) | 58: artwork 2, narrative 15, platform-excluded 8, glossary 2, host-bootstrap 2, output 29 |
+| Legacy cases | 91 cases, 12 of 12 groups pass; `test_verify.py` 15 tests |
+| Study guide units | 102 (start 14, files 20, search 12, editor 13, network 16, operations 10, admin 17) |
+| Curriculum modules | 28 (M01 to M28) plus the capstone |
+| Companion tests | `course/test_check.py` and `check_editions.py --self-test` pass (step 23 evidence; not part of the literal gate) |
+
+### The six tracked downloads
+
+| File | Pages or size | Checks |
+| --- | --- | --- |
+| `build/pdf/TenStepsToLinuxSurvival.pdf` | 223 pages, 823715 bytes | title "Ten Steps to Linux Survival"; contents list present |
+| `build/pdf/TenStepsToLinuxSurvivalStudyGuide.pdf` | 260 pages, 558433 bytes | title "Ten Steps to Linux Survival Study Guide"; contents list holds all 102 unit lines |
+| `build/pdf/TenStepsToLinuxSurvivalCurriculum.pdf` | 36 pages, 133989 bytes | title "Ten Steps to Linux Survival Curriculum"; contents list holds all 28 module lines |
+| `build/epub/TenStepsToLinuxSurvival.epub` | 423475 bytes, 27 files, 18 spine items, 107 navigation entries | `dc:title` as above, language en-US, `mimetype` first |
+| `build/epub/TenStepsToLinuxSurvivalStudyGuide.epub` | 366254 bytes, 133 files, 125 spine items, 128 navigation entries (102 units) | same |
+| `build/epub/TenStepsToLinuxSurvivalCurriculum.epub` | 189025 bytes, 21 files, 13 spine items, 47 navigation entries (28 modules) | same |
+
+All six are tracked, sit at the paths of the specification, are distinct (six different SHA-256 values) and are readable (`pdftotext`, `pdfinfo`, unpacked EPUB). In the three EPUB files every internal `href` and fragment resolves (145, 384 and 72 links, 0 dead).
+
+Cross-volume references followed from the printed names to the named place in the other volume's built file (PDF page found by the heading line in the page text, EPUB by the section element of the heading):
+
+| Pointer printed in | Target | PDF | EPUB |
+| --- | --- | --- | --- |
+| Guide and curriculum | book section "Looking at Files" | page 48 | `ch005.xhtml#looking-at-files` |
+| Guide and curriculum | book section "How to Get There from Here" | page 20 | `ch002.xhtml#how-to-get-there-from-here` |
+| Guide and curriculum | book section "Why Does This Matter?" | page 26 | `ch003.xhtml#why-does-this-matter` |
+| Guide | book section "Colophon" | page 211 | `ch015.xhtml#colophon` |
+| Guide and curriculum | book sections "vi", "Start Me Up", "Undo Me", "Let's Connect", "All Part of the Process" | pages 119, 191, 122, 148, 157 | found as section elements |
+| Curriculum | guide units U-Step02, U-Step-1, U-Step-1-ssh, U-Step06, U-Step08-kill, U-Step10-machine, U-Step07-http | pages 47, 10, 17, 144, 209, 245, 194 | `ch025.xhtml#u-step02`, `ch009.xhtml#u-step-1`, `ch011.xhtml#u-step-1-ssh`, and the rest found |
+| Guide | curriculum module M06 | page 13 | `ch008.xhtml#m06` |
+| Curriculum | curriculum modules M01, M06, M14, M22, M26 | pages 9, 13, 19, 25, 29 | found |
+
+Every one of the 73 distinct book section names in the guide and 75 (PDF) or 81 (EPUB) in the curriculum, and all 102 unit IDs printed in the curriculum, exist in the other volume (checked by script in both formats, ignoring typographic quotes and line-end hyphens). The introduction of the book (PDF and EPUB) names the lab (`docker.sh build` and `docker.sh shell`, the Docker quick start in `exercises/linux/README.md`) and both companions by title and file name, and says that they are in the same releases and in the `build/` folder.
+
+### Reader walkthrough
+
+All typed from the extracted texts, as the learner with an empty home, on pseudo-terminals. Every step matched the printed output except where a finding below says so.
+
+| Step | Source (volume, format, unit) | Observed |
+| --- | --- | --- |
+| Build the lab | Curriculum PDF, "Get the repository and open the lab": `docker.sh build` | image `tsl-reader:c60e3f203117ef58` |
+| Start, select a lesson | Study Guide PDF, U-Step-1: `docker.sh shell start`, `lab list`, `lab prepare start clean`, `whoami` (learner), `uname -rv`, the local `git clone`, `workspace.sh start`, `ls` (Foo, Invoices), `verify.py intro` | `ok intro/ps`, `ok intro/ssh`, `1 of 1 groups passed` |
+| Local network peer | Study Guide PDF, U-Step-1-ssh: `lab prepare network ssh-keys`, `ssh remotehost` (host-key question, yes), `hostname` (remotehost), `whoami`, `ssh` as myuser to remotehost, `ssh -G`, `lab prepare network ssh-first-connection` and a password login | the peer `remotehost` answered on the private network; all prompts and names as printed |
+| Intended error from a unit | same unit, variation one: `ssh` to remotehost with the printed user name `myuser%mypassword` and a wrong password three times, then `echo status=$?` | three `Permission denied` lines, `Permission denied (publickey,password).`, `status=255` as printed |
+| PTY lesson (vi keys) | Study Guide PDF, U-Step06: `vi insert.txt`, `i`, `hello`, Esc, `:wq`; `cat insert.txt`; then `lab prepare editor quit`, `vi q.txt`, `x`, `:q`, `:q!` | bottom lines `"insert.txt" [New]` 0,0-1; `-- INSERT --` 0,1; 1,6; 1,5 after Esc; file holds `hello`, `rc=0`; `E37: No write since last change (add ! to override)`; `q.txt` still `abcd` |
+| Reset between sessions | Study guide and curriculum: `echo kept > ~/keep.txt`, `exit`, `docker.sh shell start` again | `ls: cannot access` the learner's `keep.txt`; the clone and the earlier files were gone; no container left |
+| Capstone (fresh session) | Curriculum PDF, "Capstone": `docker.sh shell operations`, Start block, Tasks 1 to 5, Rubric | see below |
+| Study guide unit, PDF text | U-Step06, U-Step-1-ssh (above) | as printed |
+| Study guide unit, EPUB text | U-Step08-kill: `sleep 61 &`, `pgrep -x sleep`, `echo $!`, `kill $!`, second `pgrep`, `echo status=$?`, `lab prepare operations decoy`, the broken `ps -A \| grep vi \| kill` pipeline | same number twice, `Terminated`, `status=1`; decoy listed, `cut` prints an empty line, `kill: usage: ...`, decoy still listed; `pkill -x vi-decoy` |
+| Reboot and shutdown | Study Guide PDF, U-Step10-machine: `machine up admin`, `machine shell admin`, files, `sudo reboot`, `machine status admin`, `machine shell admin`, `ls`, `sudo shutdown -h now`, `machine status admin`, `machine shell admin`, `machine down admin`, `machine up admin` | after the reboot `state running boots 2 exit-code 0`, `~/keep.txt` present, `/tmp/gone.txt` gone; after the shutdown `state exited boots 2 exit-code 130` and `docker.sh: machine admin/box is not running (state exited); use: docker.sh machine up admin box`; `machine down` removed it |
+
+Capstone, run as published (the commands copied from the curriculum PDF text), predictions written to a log file before each task:
+
+| Check | Printed value | Observed |
+| --- | --- | --- |
+| `wc -l < invoices` | 11 | 11 |
+| `wc -l < report.txt` | 4 | 4 |
+| `head -n 1 report.txt` | 3 | 3 |
+| awk sum of `report.txt` | 14003 | 14003 (report.txt is 3, 1500, 3300, 9200) |
+| `grep -c "Permission denied" error.txt` | 1 | 1 (`cat: /etc/shadow: Permission denied`) |
+| `cat status.txt` | 1 | 1 |
+| `wc -l < pid.txt` | 1 | 1 |
+| `cat gone.txt` | 1 | 1 |
+| `grep -c -e "--all" option.txt` | 1 | 1 (`option.txt` holds `-a, --all`) |
+| Log criterion | prediction before each task, a line for every result that differed | met (the one difference, the wording of the option line, was logged) |
+
+Score 20 of 20 (passing score 16). After `exit` and a new `docker.sh shell operations`, `~/practice` held only Foo and Invoices again.
+
+### No external network
+
+Established after the images were built, on the learner's session (the session container the reader gets from `docker.sh shell start`):
+
+- The session and its peer were on a Docker network created by the launcher with `internal=true` (subnet 172.18.0.0/16, no gateway); the session container had `privileged=false`, no mounts, `CapDrop ALL`, `no-new-privileges`, and the launcher's labels (`io.tensteps.lab.owner`, `io.tensteps.lab.run`).
+- In the session: `curl -m 5 http://1.1.1.1/` ended with curl status 7 ("Failed to connect"); `ping -c 1 8.8.8.8` said `Network is unreachable`; `getent hosts example.org` returned status 2 (no answer); `ip route` showed only the private subnet (no default route).
+- The same launch path serves `check all`, which passed in the same run with the images already built.
+
+The machine's own networking was not changed.
+
+### Failures exercised
+
+| Kind | What | Result |
+| --- | --- | --- |
+| Expected, in the lab | `ssh` with a Samba-style user name (status 255); `vi` `:q` with unsaved changes (E37); `cat /etc/shadow` as the learner (status 1); the printed `ps \| grep vi \| kill` pipeline (usage message, decoy survives); `cat insert.txt` before it exists; `ls /tmp/gone.txt` after a reboot; `machine shell` on a halted machine (refused with a hint) | as the units print |
+| Expected, in the gate | 41 intended-error rows (above); the self-tests that prove the checkers fail on a broken tree | pass |
+| Observed (a finding) | `lab reset` typed in `~/practice` prints two `getcwd` lines on standard error (see finding 1) | status 0, the practice root is rebuilt |
+
+### Findings from the walkthrough
+
+None stops a reader from finishing the course. Neither needs a product edit to be completed, but both are visible to every reader.
+
+1. `lab reset` run while the current directory is `~/practice` prints `shell-init: error retrieving current directory: getcwd: cannot access parent directories: No such file or directory` and a second `chdir:` line, then `Practice root ready:` with the practice path, status 0, and leaves the shell in the rebuilt directory. Reproducer: `bash exercises/linux/env/docker.sh run -- bash -c 'cd ~/practice; lab reset; echo rc=$?'`. Where a reader meets it: eight units of the Study Guide (PDF and EPUB; for example U-Step08-kill, whose first Container Bash block is `lab reset`, `cd ~/practice`) and every "Reset: type `lab reset`" sentence (33 mentions), because the lab shell starts in `~/practice`. The curriculum capstone avoids it with `cd ~` first (step 22 found it). The cause is the `lab reset` command deleting the directory the caller stands in; the responsible step is the one that wrote the `lab` dispatcher (lab steps 04 to 05), or the guide steps 19 to 21 if the answer is to print `cd ~` first. It does not change any result.
+2. In the Curriculum PDF a unit ID can break after a hyphen at the end of a line (for example `U-Step08-` and `logs`); the text is still findable by the module, and the EPUB has no such break. A copy of the ID from the PDF needs the line break removed. Cosmetic.
+
+Not a finding: PDF code blocks mark a continued line with a small arrow; the Study Guide's front matter says to type it as one line, and every wrapped command that was typed worked that way.
+
+### Requirement results
+
+| Requirement | Result | Evidence |
+| --- | --- | --- |
+| R1 Account for every printed Linux example | Met | `audit all` ok: 1158 rows, 0 problems, per-group kind counts above; 1100 bound rows, 58 rows with a stated disposition; baseline `b30be8b` is in the history |
+| R2 Same lab for learners and tests | Met | the lab built from a fresh clone with an empty home; started from the published `docker.sh` commands on pseudo-terminals as `learner`; fixtures through `lab prepare`; no host home, devices, Docker socket or writable host mount; a new launch started clean (`keep.txt` gone); only this run's containers and networks existed and none remained |
+| R3 Behaviour proved in the built image | Met | `smoke`, `test` and `check all` pass: 1100 of 1100 rows with real assertions, 41 intended errors by their own status and diagnostic; reboot and shutdown on a real init observed (boots 2, exit code 130) |
+| R4 Study guide tied to verified practice | Met | 102 units, every bound row mapped (`course/check.py all`); one unit repeated from the PDF text (U-Step06, U-Step-1-ssh, U-Step-1, U-Step10-machine) and one from the EPUB text (U-Step08-kill) using only reader instructions |
+| R5 A course an independent learner can finish | Met | 28 modules; the capstone completed from a fresh session as published and scored 20 of 20 with the printed rubric |
+| R6 Book, guide and curriculum in PDF and EPUB | Met, with the limits below | six distinct tracked artifacts; `check_editions` rebuilt in scratch and equals the shipped files; titles, contents lists, section order and links checked; cross-volume pointers followed in both formats; the introduction and the companions' front matter name the repository, the releases and the launcher |
+
+### Not verified or assumed
+
+- EPUB validity: `epubcheck` is not installed. What was checked is the container shape, the metadata, the spine, the navigation entries and all internal links and fragments. A conforming validator was not run.
+- EPUB layout in a real e-reader and PDF layout beyond the text and the checks of step 23 (pages were not re-rendered here).
+- The published route clones from the repository on GitHub and downloads the files from its releases page. Neither was contacted; the local clone of the plan branch took their place, and the lab's own in-lab clone (`/opt/lab/start/...`) was used as printed.
+- Internet-dependent printed text outside the lab (a real SSH to a real host, real mail, a real RDP package) is not part of this record; the book and the units state what the lab stands in for.
+- Only the images of this run (tags above) were used; the older `tsl-*` tags that were already present were left as they were.
+
+### Housekeeping
+
+The walkthrough ran under tmux sessions of its own (removed at the end). Containers, networks and volumes made by the launcher for these runs were gone after `exit`, `machine down` and the end of the gates; `docker system prune` was not used and the current image set was kept. `git status` of the scratch clone was clean after everything (only the ignored `scripts/__pycache__`); the plan worktree stayed clean apart from the edits of this step.
