@@ -1,6 +1,6 @@
 @inventory Step01-b03 Step01-b04
 @fixture practice
-@note The script names an interpreter that does not exist. The file exists, but the run fails. Linux says "bad interpreter"; FreeBSD says "Command not found". The check accepts either wording.
+@note The script names an interpreter that does not exist. The file exists, but the run fails. Bash 5.2 says "cannot execute: required file not found" (older Bash: "bad interpreter"); FreeBSD says "Command not found". The check accepts any of these wordings.
 @script
 printf '%s\n' '#!/nonexistent/dash' 'echo Hello, World!' > hello.sh
 chmod u+x hello.sh
