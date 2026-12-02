@@ -14,6 +14,7 @@ runs `make -B companions` there and then checks, for each volume and format:
 
   * the file exists, is not empty and differs from the other five;
   * metadata: title, author, language (and the rights line in the EPUB);
+  * no unit, module or coverage ID is split across a line in the PDF text;
   * the PDF has real text and enough pages, a contents list, every unit of the
     study guide (or module of the curriculum) in source order, and internal
     links that all land on a named destination;
@@ -374,6 +375,29 @@ def pdf_body_text(text, header_titles):
             lines.pop(0)
         pages.append("\n".join(lines))
     return "\n".join(pages)
+
+
+def split_identifiers(text, known):
+    """Identifiers (unit IDs, module IDs, coverage IDs) that the extracted PDF
+    text shows broken across a line. A coverage range may break at its `..`.
+    `known` is the set of unit and module IDs of the sources."""
+    found = []
+    for page_no, page in enumerate(text.split("\f"), 1):
+        lines = [l.strip() for l in page.split("\n") if l.strip()]
+        for a, b in zip(lines, lines[1:]):
+            first = a.split()[-1].lstrip("(`'\"\u201c\u2018")
+            first = first.split("..")[-1]
+            lead = re.match(r"[A-Za-z0-9]+", b.split()[0])
+            if not lead or not re.match(r"^[UC]-[A-Za-z0-9-]*$", first):
+                continue
+            if re.fullmatch(r"C-[A-Za-z]+(?:-?\d+)?-\d{3,}", first):
+                continue  # a complete coverage ID at the end of the line
+            # pdftotext may drop the hyphen at the break, so try both.
+            joined = first.rstrip("-") + "-" + lead.group(0)
+            is_coverage = re.fullmatch(r"C-[A-Za-z0-9-]*-\d{3,}", joined)
+            if is_coverage or joined in known:
+                found.append("page %d: %r continues on the next line with %r" % (page_no, first, lead.group(0)))
+    return found
 
 
 def pdf_link_problems(path):
@@ -747,6 +771,9 @@ def check_pdf(volume, path, expect, problems):
         if bad is not None:
             problems.fail("%s: %s is missing from the text or out of order (contents list and text must both follow the source order)"
                           % (rel, items[bad][0]))
+    known = {i for i, _ in expect.units} | {i for i, _ in expect.modules}
+    for item in split_identifiers(text, known)[:10]:
+        problems.fail("%s: an identifier is split across a line break: %s" % (rel, item))
     dead, bad_uris, wanted = pdf_link_problems(path)
     for name in dead:
         problems.fail("%s: internal link to missing destination %r" % (rel, name))

@@ -165,6 +165,20 @@ class EditionChecks(unittest.TestCase):
             problems, _ = ce.Epub(dst).link_problems()
             self.assertTrue(any(message in p for p in problems), (label, problems))
 
+    def test_identifier_split_across_lines_is_caught(self):
+        known = {"U-Step08-logs", "U-Step08"}
+        bad = ("Guide: unit U-Step08, unit U-Step08-\nlogs and C-Step02-\n014 and unit U-Step08\nlogs.\n"
+               "Coverage C-Step02-014..C-Step02-\n020 and C-Step01-005..C-Step01-\n010.\f")
+        self.assertEqual(len(ce.split_identifiers(bad, known)), 5, ce.split_identifiers(bad, known))
+        good = ("Guide: unit U-Step08 and unit U-Step08-logs, covering C-Step02-014..\n"
+                "C-Step02-020 and module M07\nlogs are fine.\f")
+        self.assertEqual(ce.split_identifiers(good, known), [])
+        # The real PDFs hold no split identifier.
+        for volume in ce.VOLUMES:
+            text = ce.pdf_text(os.path.join(self.scratch, ce.rel_artifact(volume, "pdf")))
+            ids = {i for i, _ in self.expect.units} | {i for i, _ in self.expect.modules}
+            self.assertEqual(ce.split_identifiers(text, ids), [])
+
     def test_dead_pdf_link_is_caught(self):
         # A link annotation whose named destination does not exist, in a
         # minimal uncompressed file (the real PDFs keep these in streams).

@@ -291,14 +291,76 @@ local function code_block(block)
     "\\begin{CompanionCode}\n" .. text .. "\n\\end{CompanionCode}")
 end
 
+-- Stable identifiers must not break across lines in the PDF: unit IDs
+-- (U-Step02-links), module IDs (M07) and coverage IDs (C-Step02-014). A
+-- coverage range (C-Step02-014..C-Step02-020) may break only at the "..".
+local ID_PATTERNS = {
+  { "C%-[%w%-]*%-%d%d%d+%.%.C%-[%w%-]*%-%d%d%d+", "range" },
+  { "C%-[%w%-]*%-%d%d%d+", "id" },
+  { "U%-[%w%-]*%w", "id" },
+  { "M%d%d", "word" },
+}
+
+local function id_tex(kind, text)
+  if kind == "range" then
+    local a, b = text:match("^(.-)%.%.(.*)$")
+    return "\\mbox{" .. a .. "}..\\hspace{0pt}\\mbox{" .. b .. "}"
+  end
+  return "\\mbox{" .. text .. "}"
+end
+
+local function protect_ids(str)
+  if not FORMAT:match("latex") then return nil end
+  local text = str.text
+  if not (text:find("U%-") or text:find("C%-") or text:find("M%d%d")) then return nil end
+  local out, pos = {}, 1
+  while pos <= #text do
+    local best, bs, be, bkind
+    for _, pat in ipairs(ID_PATTERNS) do
+      local s, e = text:find(pat[1], pos)
+      if s and (not best or s < bs) then
+        local ok = true
+        if pat[2] == "word" then  -- a whole token, not part of a longer word
+          local before = s > 1 and text:sub(s - 1, s - 1) or ""
+          local after = text:sub(e + 1, e + 1)
+          ok = not before:match("[%w%-]") and not after:match("[%w%-]")
+        elseif s > 1 and text:sub(s - 1, s - 1):match("[%w]") then
+          ok = false
+        end
+        if ok then best, bs, be, bkind = pat, s, e, pat[2] end
+      end
+    end
+    if not best then
+      out[#out + 1] = pandoc.Str(text:sub(pos))
+      break
+    end
+    if bs > pos then out[#out + 1] = pandoc.Str(text:sub(pos, bs - 1)) end
+    out[#out + 1] = pandoc.RawInline("latex", id_tex(bkind, text:sub(bs, be)))
+    pos = be + 1
+  end
+  if #out == 1 and out[1].t == "Str" then return nil end
+  return out
+end
+
+-- Inline code that is exactly an identifier is kept whole as well.
+local function protect_code(code)
+  if not FORMAT:match("latex") then return nil end
+  local t = code.text
+  if t:match("^U%-[%w%-]*%w$") or t:match("^C%-[%w%-]*%-%d%d%d+$") or t:match("^M%d%d$") then
+    return pandoc.RawInline("latex", "\\mbox{\\texttt{" .. t .. "}}")
+  end
+  return nil
+end
+
 function Pandoc(doc)
   local v = doc.meta.volume
   if v then volume = pandoc.utils.stringify(v) end
   if volume and not TITLES[volume] then die("unknown volume " .. volume) end
-  return doc:walk({
+  doc = doc:walk({
     Inlines = rewrite_inlines,
     CodeBlock = code_block,
-    Code = inline_code,
     Table = style_table,
   })
+  -- Whole-ID code first (before inline_code adds break points), then text.
+  return doc:walk({ Code = protect_code }):walk({ Code = inline_code }):walk({ Str = protect_ids })
 end
