@@ -1,0 +1,5 @@
+jobs: 1
+max_attempts: 3
+step_timeout_minutes: 30
+gate_timeout_minutes: 15
+gate_shell: bash

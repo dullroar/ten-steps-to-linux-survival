@@ -1,0 +1,11 @@
+---
+id: s2
+status: pending
+depends_on: [s1]
+touches:
+  - src/a.py
+lane: integration
+gate: test -s fixture
+---
+
+# Fixture step s2
