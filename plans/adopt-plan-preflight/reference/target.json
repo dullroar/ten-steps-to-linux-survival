@@ -86,6 +86,14 @@
     }
   },
   "pin": "11adb408ed5b43cc79aca476c6a4cdb1eac663c9",
+  "routed": {
+    "builder": "scripts/build_context_indexes.py",
+    "doc_index": "docs/README.md",
+    "indexes": [
+      "docs/README.md",
+      "docs/design/README.md"
+    ]
+  },
   "workflow": ".github/workflows/plan-preflight.yml",
   "workflows": []
 }
