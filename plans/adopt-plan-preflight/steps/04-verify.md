@@ -1,6 +1,6 @@
 ---
 id: 04-verify
-status: pending
+status: done
 depends_on: [03-integrate]
 touches:
   - plans/adopt-plan-preflight/records/verify.json
@@ -11,9 +11,9 @@ requirements: [R1]
 agent: script
 run: python3 plans/adopt-plan-preflight/tools/child.py verify
 gate: python3 plans/adopt-plan-preflight/tools/child.py check-verify && python3 scripts/check_context.py
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: script cli-default
+claimed_at: "2026-12-09T15:32:46Z"
+evidence: gate passed 2026-12-09 (driver-verified)
 ---
 
 # Verify the installed checker
