@@ -1,0 +1,91 @@
+{
+  "base_sha": "d36ac849b763bf2fb4e0672f796d918cd33681d3",
+  "checker_before": null,
+  "context_check": true,
+  "lint": {
+    "commands": [],
+    "configs": [],
+    "tools": []
+  },
+  "payload": {
+    "scripts/plan_preflight.py": {
+      "sha256": "c9d3809c2913d2dd372876ab2e97b29f6bb911f6d97ca7b639aecd65c99b51dd",
+      "stored": "reference/00.blob"
+    },
+    "tests/fixtures/plan_preflight/clean/steps/s1.md": {
+      "sha256": "4fb4c86138543f05bdda6ebeeca0fcf056d050ca676416fbad64a2b3b58f4aad",
+      "stored": "reference/01.blob"
+    },
+    "tests/fixtures/plan_preflight/clean/steps/s2.md": {
+      "sha256": "92635981823bc89998bbcf3bd56972aa96ecc885f04a86ccf2d5ff4fd50e8fe0",
+      "stored": "reference/02.blob"
+    },
+    "tests/fixtures/plan_preflight/clean/steps/s3.md": {
+      "sha256": "414be81de8432267a860a6f3197a73e43d403d951afed2e46d1997342e5a26a0",
+      "stored": "reference/03.blob"
+    },
+    "tests/fixtures/plan_preflight/clean/steps/s4.md": {
+      "sha256": "c44bd42566e2ce0d4b6189eaa951602113e66c7d1da1d068f0f8e6ba2077f86c",
+      "stored": "reference/04.blob"
+    },
+    "tests/fixtures/plan_preflight/done-steps/steps/s1.md": {
+      "sha256": "4fb4c86138543f05bdda6ebeeca0fcf056d050ca676416fbad64a2b3b58f4aad",
+      "stored": "reference/05.blob"
+    },
+    "tests/fixtures/plan_preflight/done-steps/steps/s2.md": {
+      "sha256": "f7ce110aa23b8edd2ad36cb3590e39395c8fb0f0a4c5a6b3344b3a708c49a331",
+      "stored": "reference/06.blob"
+    },
+    "tests/fixtures/plan_preflight/done-steps/steps/s3.md": {
+      "sha256": "98ccff3335e9bdd86f63ad6007ac9c1811af7e4789335564aadda24ee58e8a67",
+      "stored": "reference/07.blob"
+    },
+    "tests/fixtures/plan_preflight/lane-safe/steps/s1.md": {
+      "sha256": "efd24f2d95aba967cfcd932c78f050ceaf484bd065883953505c7c02098e09b4",
+      "stored": "reference/08.blob"
+    },
+    "tests/fixtures/plan_preflight/lane-safe/steps/s2.md": {
+      "sha256": "06f129bea67881d2c587fea97970a4f88467915a6586350bfaa75b756c4d6023",
+      "stored": "reference/09.blob"
+    },
+    "tests/fixtures/plan_preflight/lane-safe/steps/s3.md": {
+      "sha256": "fdaf2249709ce2366480b3687a2abcd831bec38ca8a18fd028512d517991def1",
+      "stored": "reference/10.blob"
+    },
+    "tests/fixtures/plan_preflight/latent-lane/steps/s1.md": {
+      "sha256": "4fb4c86138543f05bdda6ebeeca0fcf056d050ca676416fbad64a2b3b58f4aad",
+      "stored": "reference/11.blob"
+    },
+    "tests/fixtures/plan_preflight/latent-lane/steps/s2.md": {
+      "sha256": "06f129bea67881d2c587fea97970a4f88467915a6586350bfaa75b756c4d6023",
+      "stored": "reference/12.blob"
+    },
+    "tests/fixtures/plan_preflight/latent-lane/steps/s3.md": {
+      "sha256": "fdaf2249709ce2366480b3687a2abcd831bec38ca8a18fd028512d517991def1",
+      "stored": "reference/13.blob"
+    },
+    "tests/fixtures/plan_preflight/latent-lane/steps/s4.md": {
+      "sha256": "67523958fc1b0389f39809d110a93e46f84183b04035d27b803df39ba39dfad7",
+      "stored": "reference/14.blob"
+    },
+    "tests/fixtures/plan_preflight/latent-overlap/steps/s1.md": {
+      "sha256": "4fb4c86138543f05bdda6ebeeca0fcf056d050ca676416fbad64a2b3b58f4aad",
+      "stored": "reference/15.blob"
+    },
+    "tests/fixtures/plan_preflight/latent-overlap/steps/s2.md": {
+      "sha256": "f7ce110aa23b8edd2ad36cb3590e39395c8fb0f0a4c5a6b3344b3a708c49a331",
+      "stored": "reference/16.blob"
+    },
+    "tests/fixtures/plan_preflight/latent-overlap/steps/s3.md": {
+      "sha256": "ba33e3064cd3f38b0ced1a4344e324744bde4d722d6340e7cd83163a7441d940",
+      "stored": "reference/17.blob"
+    },
+    "tests/test_plan_preflight.py": {
+      "sha256": "b82eb7e636a007b5d7deb066bd629be5a5219cca02f9830621b46df328842997",
+      "stored": "reference/18.blob"
+    }
+  },
+  "pin": "11adb408ed5b43cc79aca476c6a4cdb1eac663c9",
+  "workflow": ".github/workflows/plan-preflight.yml",
+  "workflows": []
+}

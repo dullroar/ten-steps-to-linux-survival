@@ -1,0 +1,11 @@
+---
+id: s4
+status: pending
+depends_on: [s2, s3]
+touches:
+  - src/end.py
+lane: none
+gate: test -s fixture
+---
+
+# Fixture step s4
