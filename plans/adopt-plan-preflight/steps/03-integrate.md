@@ -1,6 +1,6 @@
 ---
 id: 03-integrate
-status: pending
+status: blocked
 depends_on: [02-install]
 touches:
   - .github/workflows/plan-preflight.yml
