@@ -23,7 +23,5 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
   Read me when: you adopt the plan preflight checker in this repository.
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
-* [test-ci-coverage/plan.md](./test-ci-coverage/plan.md)
-  Read me when: you need to shorten the ten-steps-to-linux-survival test gate and preserve coverage.
 
 <!-- END GENERATED INDEX -->
