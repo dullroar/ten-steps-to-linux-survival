@@ -111,12 +111,14 @@ def read_inventory(path):
         return list(csv.DictReader(fh, delimiter="\t"))
 
 
-def check(path):
+def check(path, blocks=None, rows=None):
     errors = []
-    blocks = all_blocks()
-    if not os.path.exists(path):
-        return ["inventory file is missing: %s" % path]
-    rows = read_inventory(path)
+    if blocks is None:
+        blocks = all_blocks()
+    if rows is None:
+        if not os.path.exists(path):
+            return ["inventory file is missing: %s" % path]
+        rows = read_inventory(path)
     seen = {}
     for n, row in enumerate(rows, 2):
         if None in row or any(v is None for v in row.values()):
@@ -171,11 +173,14 @@ def ids_with_exercise(rows):
             if r["kind"] in ("exercise", "intentional-failure") and r["exercise"].strip()}
 
 
-def self_test():
+def self_test(blocks=None, rows=None):
     """Drop one entry in a temporary copy and require a failure."""
-    rows = read_inventory(TSV)
+    if rows is None:
+        rows = read_inventory(TSV)
     if len(rows) < 2:
         return ["self-test needs at least two entries"]
+    if blocks is None:
+        blocks = all_blocks()
     tmpdir = tempfile.mkdtemp(prefix="inventory-test-")
     try:
         copy = os.path.join(tmpdir, "inventory.tsv")
@@ -183,14 +188,14 @@ def self_test():
             w = csv.DictWriter(fh, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
             w.writeheader()
             w.writerows(rows[1:])
-        errs = check(copy)
+        errs = check(copy, blocks)
         if not any(e.startswith("missing entry for %s" % rows[0]["id"]) for e in errs):
             return ["self-test: omitted entry %s was not detected" % rows[0]["id"]]
         with open(copy, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
             w.writeheader()
             w.writerows(rows + [rows[0]])
-        errs = check(copy)
+        errs = check(copy, blocks)
         if not any("duplicate id" in e for e in errs):
             return ["self-test: duplicate id was not detected"]
     finally:
@@ -203,15 +208,21 @@ def main(argv):
         for rid, b in all_blocks().items():
             print("%s\t%s\t%s\t%s\t%s\t%d\t%s" % (rid, b[0], b[1], b[2][:40], b[3], b[5], b[4][:70]))
         return 0
-    errors = check(TSV)
+    blocks = all_blocks()
+    if os.path.exists(TSV):
+        rows = read_inventory(TSV)
+        errors = check(TSV, blocks, rows)
+    else:
+        rows = None
+        errors = ["inventory file is missing: %s" % TSV]
     if not errors:
-        errors = self_test()
+        errors = self_test(blocks, rows)
     if errors:
         for e in errors[:60]:
             print("FAIL:", e)
         print("%d problem(s)" % len(errors))
         return 1
-    print("inventory ok: %d entries" % len(read_inventory(TSV)))
+    print("inventory ok: %d entries" % len(rows))
     return 0
 
 
