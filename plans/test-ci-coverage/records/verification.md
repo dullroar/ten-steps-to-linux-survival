@@ -24,3 +24,11 @@ All 127 static and synthetic unittest IDs matched. All 23 preflight subtests mat
 The companion check matched the six shipped artifacts and verified distinct rebuild dependencies. All 12 edition self-tests passed, with expected failure messages from the damaged copies. The book check built all five formats, matched the generated README, and verified the same 14 chapter headings, 87 Try it examples, 63 Check lines and output references. The tracked reader inputs and artifacts remained byte-identical. Publishing ran separately from the static timing pairs with the existing TeX Live 2026, Pandoc 3.1.3 and Poppler installation. The figures are one run per side for each publishing command.
 
 The existing preflight workflow runs on push and pull request. Its checkout pin, permissions, events and named job are identical. The exact PR candidate and archive revision require successful hosted preflight. Live machine replay, Docker labs, optional Kindle generation and vendored reveal.js upstream tests were outside these comparisons. Their check paths and inputs remained in place.
+
+## Hosted implementation candidate
+
+[PR #18](https://github.com/dullroar/ten-steps-to-linux-survival/pull/18) had base `57662843f9aa9b9af83920a129f60ac3d4e361ab`, implementation head `1fae68e09b47e84b4db850b305e781b010bc26f5` and synthetic candidate `f03fcecc29f8aa3ea234eecd5c7e1b233a3260e0`. The candidate had the recorded base and head parents and its tree matched the head tree.
+
+- `.github/workflows/plan-preflight.yml` attempt 1 completed with `preflight` (success). The job log confirms checkout `f03fcecc29f8aa3ea234eecd5c7e1b233a3260e0`. [Actions run](https://github.com/dullroar/ten-steps-to-linux-survival/actions/runs/49043122770)
+
+The archive update requires an independent exact-head run before merge. The PR keeps that final hosted result and merge record.
