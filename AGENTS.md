@@ -14,6 +14,12 @@ User instructions take precedence over repository guidance. When sources conflic
 instruction, this file, `docs/design/`, the named plan, domain documentation and references,
 `memory/`, implementation and tests, historical notes.
 
+<!-- BEGIN SHARED IMPLEMENTATION RULE -->
+## Implementation rule
+
+Before planning or changing code, confirm the need and trace the callers and data. Choose a solution in this order: existing repository code, standard library or platform features, installed dependencies, then a small complete implementation. Justify each new dependency, abstraction or option with a current requirement. Remove obsolete code when the contract permits it. Preserve security, accessibility, validation, error handling, correctness and effective tests.
+<!-- END SHARED IMPLEMENTATION RULE -->
+
 ## Context ownership
 
 - Universal rules belong here.
@@ -37,6 +43,18 @@ Do not duplicate a fact across layers. Correct its canonical source.
 ## Validation
 
 Run the smallest check that proves the change, then `python scripts/check_context.py` for any change to context files.
+
+### Test setup and ownership
+
+- Load and validate shared immutable inputs once per run or isolated worker. Give each test its own mutable files, state and environment.
+- Check the existing assertion owner before adding a test. Preserve each distinct input, failure and execution boundary.
+- Before retiring an assertion, map it to a retained owner and update links from every requirement and gate it covers.
+
+### Local and hosted verification
+
+Record `git rev-parse HEAD` and the working-tree status with each result. Run the hosted `preflight` job's command on that exact checkout: `python3 scripts/plan_preflight.py --all`. The workflow checks out the candidate and runs this command on pull requests and pushes. A local result does not establish a hosted result; identify the hosted run and its checkout separately.
+
+Use the complete local gate in [container verification](exercises/linux/container-verification.md) when applicable. For course and edition changes, also use the commands in [course guidance](course/README.md) and [publishing guidance](course/publishing/README.md). Report each command, result, skipped check and reason. A withheld Docker, machine or lab replay is unverified, not a pass. Edition builds need their documented tools and scratch space; never edit the generated reader README as contributor guidance.
 
 ## Safety
 

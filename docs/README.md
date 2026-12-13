@@ -2,6 +2,8 @@
 
 Open only the document whose **Read when** line matches the task.
 
+Some ideas here were taken from [Ponytail](https://github.com/DietrichGebert/ponytail) with great gratitude.
+
 <!-- BEGIN GENERATED CONTEXT INDEX -->
 
 * [design/README.md](./design/README.md).

@@ -10,7 +10,7 @@ Reduce repeated parsing, fixture construction and equivalent assertions where th
 
 Default branch `master`. These entries come from the tracked tree. Confirm branch protection, exact checks, timings and the complete local inventory in step 01.
 
-- [.github/workflows/plan-preflight.yml](../../.github/workflows/plan-preflight.yml) runs on pull_request, push with jobs preflight. Entry points include `python3 scripts/plan_preflight.py --all`.
+- [.github/workflows/plan-preflight.yml](../../../.github/workflows/plan-preflight.yml) runs on pull_request, push with jobs preflight. Entry points include `python3 scripts/plan_preflight.py --all`.
 
 Trace `course/check.py`, `course/publishing/check_editions.py`, `exercises/linux/check_inventory.py` and `exercises/linux/coverage/check.py` into curriculum and study-guide YAML, lab inventory and published targets. Count reads, reuse a per-command snapshot, and map lesson, exercise and lab IDs to each retained assertion.
 
