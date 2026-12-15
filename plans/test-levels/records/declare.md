@@ -7,6 +7,8 @@ gist: "Read me when: you check how the full test level of this repository was de
 base-commit: 6dd2881337b03b6b34669af012dfe7f19beb47c8
 runner-commit: 866c80f162ca8697a345dbeb5933a33c8434e8ce
 validator: ok
+full-level: passed
+verdict: fresh
 
 ## Commands of the full level
 
