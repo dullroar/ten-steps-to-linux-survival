@@ -1,6 +1,6 @@
 ---
 id: f01-declare
-status: pending
+status: done
 depends_on: []
 touches:
   - test-levels.toml
@@ -11,9 +11,9 @@ touches:
 lane: none
 requirements: [R1]
 gate: test -s test-levels.toml && python3 tests/test_levels_parity.py && ! grep -q 'levels.regression' test-levels.toml && grep -q '^validator: ok$' plans/test-levels/records/declare.md && grep -q '^full-level: passed$' plans/test-levels/records/declare.md && grep -q '^verdict: fresh$' plans/test-levels/records/declare.md && grep -Eq '^base-commit: [0-9a-f]{40}$' plans/test-levels/records/declare.md && grep -Eq '^runner-commit: [0-9a-f]{40}$' plans/test-levels/records/declare.md && (test ! -f scripts/build_indexes.py || python3 scripts/build_indexes.py --check) && python3 scripts/plan_preflight.py plans/test-levels && (test ! -f scripts/check_context.py || python3 scripts/check_context.py) && git diff --check
-claimed_by: ""
-claimed_at: ""
-evidence: ""
+claimed_by: claude cli-default
+claimed_at: "2026-12-15T17:42:00Z"
+evidence: gate passed 2026-12-15 at tree 0c9dafd6f734 (driver-verified)
 ---
 
 # Declare the full level from the release checks
@@ -49,5 +49,7 @@ Set `status: done`. Fill `evidence` with the gate command, the result and the da
 If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
+
+Worker, 2026-12-15: declaration commit `022d5d7`. Ran `levels.py validate` (levels: ok); `checkpoint.py check ... --level full` on `022d5d7` (CHECK PASSED, 734.6 s total, longest command 384.3 s, so `timeout_minutes = 21` stays above 3x); `evidence.py status` (verdict fresh, 0 commits since). The first run was killed by the 10-minute background limit, not by a failure. Skipped: `check_editions.py` and `check_book.py` (no `xelatex`/`makeindex`; named as `not-in-full` in the record). Next verification: run both on a machine with TeX Live before release.
 
 Orchestrator, 2026-12-15: the first attempt wrote a valid declaration and stopped because `xelatex` and `makeindex` are not on this host. Do not install TeX. `exercises/linux/container-verification.md` already records `check_book.py` as "not run: this machine has no `xelatex` or `makeindex` (the publishing gates own it)", and hosted CI runs neither. Declare the full level with the other commands of the first attempt. Run `python3 course/publishing/check_editions.py` once: keep it if it passes without TeX, otherwise leave it out too. Set `exclusive = true` (the level uses Docker). Do not put the TeX commands in `ci_only` (hosted CI does not run them). In the record, add `not-in-full:` lines that name each TeX command and the reason (needs TeX Live; run by the publishing gate on a machine that has it), and measure `timeout_minutes` from the real run (three times the longest, at least 10).
