@@ -1,6 +1,6 @@
 ---
 id: f01-declare
-status: blocked
+status: pending
 depends_on: []
 touches:
   - test-levels.toml
@@ -50,4 +50,4 @@ If you cannot finish, write "Resume notes" below. Keep the status `in_progress`.
 
 ## Resume notes
 
-(none)
+Orchestrator, 2026-12-15: the first attempt wrote a valid declaration and stopped because `xelatex` and `makeindex` are not on this host. Do not install TeX. `exercises/linux/container-verification.md` already records `check_book.py` as "not run: this machine has no `xelatex` or `makeindex` (the publishing gates own it)", and hosted CI runs neither. Declare the full level with the other commands of the first attempt. Run `python3 course/publishing/check_editions.py` once: keep it if it passes without TeX, otherwise leave it out too. Set `exclusive = true` (the level uses Docker). Do not put the TeX commands in `ci_only` (hosted CI does not run them). In the record, add `not-in-full:` lines that name each TeX command and the reason (needs TeX Live; run by the publishing gate on a machine that has it), and measure `timeout_minutes` from the real run (three times the longest, at least 10).
