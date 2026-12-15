@@ -1,0 +1,16 @@
+schema_version = 1
+
+[levels.full]
+commands = [
+  "python3 scripts/check_context.py",
+  "python3 exercises/linux/check_inventory.py",
+  "python3 exercises/linux/coverage/check.py audit all",
+  "bash exercises/linux/env/docker.sh smoke",
+  "bash exercises/linux/env/docker.sh test",
+  "bash exercises/linux/env/docker.sh check all",
+  "python3 course/check.py all",
+  "python3 scripts/plan_preflight.py --all",
+]
+timeout_minutes = 21
+exclusive = true
+ci_workflow = ".github/workflows/plan-preflight.yml"
