@@ -1,6 +1,6 @@
 ---
 id: f01-declare
-status: pending
+status: blocked
 depends_on: []
 touches:
   - test-levels.toml
