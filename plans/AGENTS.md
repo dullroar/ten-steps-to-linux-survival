@@ -19,11 +19,7 @@ Read the list. Open only the plans whose "Read me when" line matches your task.
 
 <!-- BEGIN GENERATED INDEX -->
 
-* [adopt-plan-preflight/plan.md](./adopt-plan-preflight/plan.md)
-  Read me when: you adopt the plan preflight checker in this repository.
 * [for-each-plan/plan.md](./for-each-plan/plan.md)
   Read me when: you want to see the format of a plan. (Template only. Copy this folder to start a plan.)
-* [test-levels/plan.md](./test-levels/plan.md)
-  Read me when: you declare the full level of a book or content repository, or you read the shared facts of this child plan.
 
 <!-- END GENERATED INDEX -->
