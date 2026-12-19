@@ -1,0 +1,11 @@
+# Dependabot opens one pull request each month for each group below.
+# Security fixes do not wait for this schedule. They are a setting of the repository.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
