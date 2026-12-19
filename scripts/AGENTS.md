@@ -6,7 +6,7 @@ This folder holds deterministic scripts for agents and CI: run, test, debug and 
 
 - Each script starts with a comment block that has a line `Run me when: <situation>` in its first 25 lines.
 - Scripts must give the same result for the same input. Print clear errors and use exit code 0 only for success.
-- Never put secrets or personal paths in a script. Read them from the environment.
+- Do not put secrets or personal paths in a script, because Git tracks scripts. Read them from the environment.
 - This file is generated. Run `python3 scripts/build_indexes.py` after any change. Do not edit the list below by hand.
 
 Read the list. Run only the scripts whose "Run me when" line matches your task.

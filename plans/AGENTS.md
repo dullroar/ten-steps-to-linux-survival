@@ -10,8 +10,8 @@ This folder holds the plans for agents. Humans read `docs/` instead.
 - Run a plan in its own Git worktree, on its own branch. Keep implementation commits on the plan and step branches.
 - Steps that run at the same time must not touch the same files (see `touches` in the step front matter).
 - A plan must survive a stop at any time. Another agent must be able to continue from the files in the repository. Record status and evidence in the step files.
-- Runtime output goes outside the repository, in `~/repo-work/<repo>/<plan>/`. Never track it.
-- Never put PII, secrets or personal paths in a plan.
+- Runtime output goes outside the repository, in `~/repo-work/<repo>/<plan>/` (`%USERPROFILE%\repo-work\<repo>\<plan>\` on Windows). Do not track it, because logs can hold private data.
+- Do not put PII, secrets or personal paths in a plan, because Git tracks plans and they can become public.
 - Write in Simplified Technical English (ASD-STE100).
 - This file is generated. Run `python3 scripts/build_indexes.py` after any change. Do not edit the list below by hand.
 

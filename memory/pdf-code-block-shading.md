@@ -1,5 +1,5 @@
 ---
-gist: "Read when: PDF code blocks lose shading or highlighting after a pandoc or xelatex upgrade, or header.tex is edited."
+gist: "Read me when: PDF code blocks lose shading or highlighting after a pandoc or xelatex upgrade, or header.tex is edited."
 ---
 
 # PDF code-block shading depends on header.tex
